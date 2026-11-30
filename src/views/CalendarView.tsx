@@ -24,7 +24,7 @@ import { CANONICAL_CATEGORIES, categoryColorVar, categoryDisplayName } from "@/l
 import { formatDuration } from "@/lib/format";
 import { getCategories, getSettings, updateSetting, type DaySlice } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
-import { strings } from "@/locales";
+import { dateLocale, strings } from "@/locales";
 
 const t = strings.views;
 
@@ -223,7 +223,7 @@ function Breadcrumb({ rung, date, onYear }: { rung: Rung; date: Date; onYear: ()
             →
           </span>
           <span aria-current="page" className="border-b-2 border-edge pb-0.5 text-fg">
-            {date.toLocaleDateString(undefined, { month: "long" })}
+            {date.toLocaleDateString(dateLocale, { month: "long" })}
           </span>
         </>
       )}
@@ -326,7 +326,7 @@ function WallIcon() {
   );
 }
 
-const MONTH_NAME_FMT = new Intl.DateTimeFormat(undefined, { month: "long" });
+const MONTH_NAME_FMT = new Intl.DateTimeFormat(dateLocale, { month: "long" });
 
 /** The middle rung: a dial per day, at the size that keeps R77's casing a real pixel. */
 const MonthGrid = memo(function MonthGrid({

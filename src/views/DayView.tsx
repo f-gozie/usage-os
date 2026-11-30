@@ -17,7 +17,7 @@ import { addDays, dayBounds, isSameDay } from "@/lib/dates";
 import { formatClock, formatDuration } from "@/lib/format";
 import { summarizeRun } from "@/lib/runs";
 import { type CategoryRun } from "@/lib/tauri";
-import { strings } from "@/locales";
+import { dateLocale, strings } from "@/locales";
 
 const t = strings.views;
 
@@ -92,7 +92,7 @@ export function DayView({ date, onDateChange, back }: DayViewProps) {
         title={
           isToday
             ? t.common.today
-            : date.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })
+            : date.toLocaleDateString(dateLocale, { weekday: "long", day: "numeric", month: "long" })
         }
         atLatest={isToday}
         onPrev={() => onDateChange(addDays(date, -1))}

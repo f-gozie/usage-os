@@ -273,7 +273,7 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 
 function H({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mb-3.5 font-display text-[38px] uppercase leading-[0.88]">{children}</div>
+    <div className="ob-heading mb-3.5 font-display text-[38px] uppercase leading-[0.88]">{children}</div>
   );
 }
 

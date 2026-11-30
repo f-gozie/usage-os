@@ -1,3 +1,5 @@
+import { dateLocale } from "@/locales";
+
 /** Local-day helpers for the dial. A "day" is the local calendar day (the day-start
  *  offset for night owls is deferred, D14). */
 
@@ -44,7 +46,11 @@ export function formatWeekRange(date: Date): string {
   const days = weekDays(date);
   const a = days[0];
   const b = days[6];
-  const month = (d: Date) => d.toLocaleDateString(undefined, { month: "long" });
+  if (dateLocale) {
+    const format = new Intl.DateTimeFormat(dateLocale, { day: "numeric", month: "long", year: "numeric" });
+    return format.formatRange(a, b);
+  }
+  const month = (d: Date) => d.toLocaleDateString(dateLocale, { month: "long" });
   if (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()) {
     return `${a.getDate()}–${b.getDate()} ${month(b)} ${b.getFullYear()}`;
   }
@@ -55,8 +61,8 @@ export function formatWeekRange(date: Date): string {
 /** "Saturday" / "21 June 2026" parts for the header. */
 export function formatDayParts(date: Date): { weekday: string; full: string } {
   return {
-    weekday: date.toLocaleDateString(undefined, { weekday: "long" }),
-    full: date.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }),
+    weekday: date.toLocaleDateString(dateLocale, { weekday: "long" }),
+    full: date.toLocaleDateString(dateLocale, { day: "numeric", month: "long", year: "numeric" }),
   };
 }
 
@@ -106,5 +112,5 @@ export function isSameMonth(a: Date, b: Date): boolean {
 
 /** "September 2026". */
 export function formatMonthYear(date: Date): string {
-  return date.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  return date.toLocaleDateString(dateLocale, { month: "long", year: "numeric" });
 }

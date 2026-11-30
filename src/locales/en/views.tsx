@@ -56,7 +56,7 @@ export const views = {
     layouts: { rows: "Month rows", wall: "Wall calendar" },
     trackedIn: (month: string) => `Tracked in ${month}`,
     tracked: "Tracked",
-    daysWithNothingTracked: (count: number) =>
+    daysWithNothingTracked: (count: number): string =>
       count === 1 ? "Day with nothing tracked" : "Days with nothing tracked",
     notRecorded: "Not recorded",
     dayLabel: {

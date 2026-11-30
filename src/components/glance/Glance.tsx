@@ -6,7 +6,7 @@ import { dayBounds } from "@/lib/dates";
 import { formatDuration } from "@/lib/format";
 import { getDay, quitApp, showMainWindow, type DayView } from "@/lib/tauri";
 import { ThemeProvider } from "@/providers/ThemeProvider";
-import { strings } from "@/locales";
+import { dateLocale, strings } from "@/locales";
 
 const t = strings.views;
 
@@ -51,7 +51,7 @@ function GlancePanel() {
     };
   }, []);
 
-  const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const now = new Date().toLocaleTimeString(dateLocale, { hour: "2-digit", minute: "2-digit" });
   const active = data?.active_secs ?? 0;
   const cats = (data?.categories ?? []).filter((c) => c.secs > 0);
   const top = cats[0];

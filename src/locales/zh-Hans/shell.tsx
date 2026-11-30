@@ -1,0 +1,69 @@
+import type { Strings } from "@/locales";
+
+export const shell: Strings["shell"] = {
+  header: {
+    weekOf: (range: string) => ["这一周", range],
+  },
+  tabs: {
+    day: "日",
+    week: "周",
+    calendar: "日历",
+    timeline: "时间线",
+    settings: "设置",
+  },
+  titleBar: {
+    tracking: "正在记录",
+    captureIssue: "记录异常",
+  },
+  footer: {
+    privacy: "你的数据绝不会离开这台电脑",
+  },
+  theme: {
+    label: "主题",
+    paper: "纸白",
+    warm: "暖暗",
+    black: "纯黑",
+  },
+  dateStepper: {
+    goTo: (latestLabel: string) => `前往${latestLabel}`,
+    refresh: "刷新",
+  },
+  errorState: {
+    tryAgain: "重试",
+  },
+  updateBanner: {
+    eyebrow: "有可用更新",
+    version: (version: string) => `UsageOS ${version}`,
+    failed: "更新失败。请重试，或从官网下载。",
+    installingPct: (pct: number) => `正在安装 ${pct}%`,
+    installing: "正在安装…",
+    install: "安装并重新启动",
+    later: "稍后",
+  },
+  captureHealth: {
+    openSystemSettings: "打开系统设置",
+    accessibility: {
+      title: "窗口标题没有被记录",
+      description:
+        "macOS 关闭了 UsageOS 读取窗口标题的权限。更新之后可能会出现这种情况，即使开关看起来仍是打开的。请在系统设置的「辅助功能」中把 UsageOS 关掉再重新打开，然后退出并重新打开 UsageOS。",
+    },
+    automation: {
+      title: "网站没有被记录",
+      description:
+        "macOS 不再允许 UsageOS 向浏览器询问当前打开的是哪个网站。浏览器更新之后可能会出现这种情况。请在系统设置的「自动化」中重新打开 UsageOS，然后退出并重新打开 UsageOS。",
+    },
+    errors: {
+      title: "记录遇到了点问题",
+      description: "UsageOS 在记录时反复出错。你已有的数据是安全的。",
+      retry: "重试",
+    },
+  },
+  loadError: {
+    day: "无法载入这一天。",
+    week: "无法载入这一周。",
+    month: "无法载入这个月。",
+    year: "无法载入这一年。",
+    timeline: "无法载入这条时间线。",
+    settings: "无法载入设置。",
+  },
+};

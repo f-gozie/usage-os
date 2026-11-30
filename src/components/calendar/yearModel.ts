@@ -1,7 +1,7 @@
 import { categoryColorVar } from "@/lib/categories";
 import { formatDuration } from "@/lib/format";
 import type { YearDay } from "@/lib/tauri";
-import { strings } from "@/locales";
+import { dateLocale, strings } from "@/locales";
 
 /** How many hours fill a bar. Fixed, not scaled to the busiest day: a bar has to mean the same
  *  thing in January as in July, or the year quietly flatters every year equally. */
@@ -24,7 +24,7 @@ export interface DayModel {
 }
 
 // One formatter for the app's lifetime: constructing one is the slow part of date formatting.
-export const DAY_DATE_FMT = new Intl.DateTimeFormat(undefined, {
+export const DAY_DATE_FMT = new Intl.DateTimeFormat(dateLocale, {
   weekday: "short",
   day: "numeric",
   month: "long",

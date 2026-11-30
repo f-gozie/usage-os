@@ -95,7 +95,7 @@ mod tests {
             leading_project: Some("usageos".into()),
             longest_focus: Some(FocusFact {
                 secs: 4320, // 1h 12m
-                when: "in the morning",
+                hour: 9,
             }),
             ..Default::default()
         }

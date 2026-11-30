@@ -11,7 +11,7 @@ import { useWeekData } from "@/hooks/useWeekData";
 import { addDays, dayBounds, formatWeekRange, isSameDay, weekDays } from "@/lib/dates";
 import { formatDuration } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { strings } from "@/locales";
+import { dateLocale, strings } from "@/locales";
 
 const t = strings.views;
 
@@ -36,7 +36,7 @@ export function WeekView({ date, onDateChange, onOpenDay }: WeekViewProps) {
 
   const deepestLabel =
     data?.deepest_day != null
-      ? days[data.deepest_day].toLocaleDateString(undefined, { weekday: "short" })
+      ? days[data.deepest_day].toLocaleDateString(dateLocale, { weekday: "short" })
       : "—";
 
   return (
@@ -95,7 +95,7 @@ export function WeekView({ date, onDateChange, onOpenDay }: WeekViewProps) {
               const slice = data.days[i];
               const isToday = isSameDay(d, today);
               const nowMinutes = isToday ? (Date.now() / 1000 - dayStarts[i]) / 60 : null;
-              const label = `${d.toLocaleDateString(undefined, { weekday: "short" })} ${d.getDate()}`;
+              const label = `${d.toLocaleDateString(dateLocale, { weekday: "short" })} ${d.getDate()}`;
               return (
                 <button
                   key={dayStarts[i]}

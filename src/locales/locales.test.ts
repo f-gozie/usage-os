@@ -1,0 +1,34 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+async function load(lang?: string) {
+  vi.resetModules();
+  window.__USAGEOS_LANG__ = lang;
+  return import("@/locales");
+}
+
+describe("locales", () => {
+  afterEach(() => {
+    window.__USAGEOS_LANG__ = undefined;
+  });
+
+  it("is English when the app sets no language", async () => {
+    const { language, strings, dateLocale } = await load();
+    expect(language).toBe("en");
+    expect(strings.shell.tabs.settings).toBe("Settings");
+    expect(dateLocale).toBeUndefined();
+  });
+
+  it("uses a translation when there is one", async () => {
+    const { language, strings, dateLocale } = await load("zh-Hans");
+    expect(language).toBe("zh-Hans");
+    expect(strings.shell.tabs.settings).toBe("设置");
+    expect(dateLocale).toBe("zh-Hans");
+  });
+
+  it("falls back to English for a language with no translation", async () => {
+    const { language, strings } = await load("de");
+    expect(language).toBe("en");
+    expect(strings.shell.tabs.settings).toBe("Settings");
+  });
+});
