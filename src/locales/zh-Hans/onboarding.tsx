@@ -83,8 +83,7 @@ export const onboarding: Strings["onboarding"] = {
     lead: "从现在起，UsageOS 会在后台安静地记录。想看的时候随时打开，没有什么需要你操心的。",
     degraded: (bold: (word: string) => ReactNode) => (
       <>
-        目前只有应用级别的数据：你能看到用了哪些应用，但看不到窗口标题、项目和网站。
-        其余权限可以随时在{bold("设置")}中授予。
+        目前只有应用级别的数据：你能看到用了哪些应用，但看不到窗口标题、项目和网站。其余权限可以随时在{bold("设置")}中授予。
       </>
     ),
     next: "打开我的一天 →",

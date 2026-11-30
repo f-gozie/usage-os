@@ -11,14 +11,15 @@ declare global {
   }
 }
 
-const translations: Record<string, Strings> = { "zh-Hans": zhHans };
+const translations: Record<string, Strings> = { en, "zh-Hans": zhHans };
 const requested = typeof window === "undefined" ? undefined : window.__USAGEOS_LANG__;
 
 /** The app's language: the Mac's, when there is a translation for it, else English. */
-export const language = requested && requested in translations ? requested : "en";
+export const language =
+  requested && Object.prototype.hasOwnProperty.call(translations, requested) ? requested : "en";
 
 /** All user-facing text, in the app's language. */
-export const strings: Strings = translations[language] ?? en;
+export const strings: Strings = translations[language];
 
 /** For date formatting. English keeps following the Mac's region settings. */
 export const dateLocale = language === "en" ? undefined : language;

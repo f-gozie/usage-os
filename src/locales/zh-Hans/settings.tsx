@@ -204,7 +204,7 @@ export const settings: Strings["settings"] = {
     version: (version) => `版本 ${version}`,
     blurb: (strong) => (
       <>
-        平静、私密地看看你的时间都去了哪里。{strong("一切都留在你的电脑 上。")}
+        平静、私密地看看你的时间都去了哪里。{strong("一切都留在这台电脑上。")}
       </>
     ),
     website: "网站",
