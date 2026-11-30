@@ -15,9 +15,9 @@ export type Theme = "paper" | "warm" | "black";
 
 export const THEMES: readonly Theme[] = ["paper", "warm", "black"] as const;
 export const THEME_LABELS: Record<Theme, string> = {
-  paper: "Paper",
-  warm: "Warm",
-  black: "Black",
+  paper: "浅色",
+  warm: "暖暗色",
+  black: "纯黑",
 };
 
 const SETTING_KEY = "theme";

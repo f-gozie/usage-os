@@ -20,14 +20,14 @@ describe("BackgroundSettings", () => {
   it("reflects the system LaunchAgent state on mount", async () => {
     getLaunchAtLogin.mockResolvedValue(true);
     render(<BackgroundSettings />);
-    const toggle = await screen.findByRole("switch", { name: "Start at login" });
+    const toggle = await screen.findByRole("switch", { name: "登录时启动" });
     expect(toggle).toHaveAttribute("aria-checked", "true");
   });
 
   it("toggling registers / unregisters start-at-login", async () => {
     getLaunchAtLogin.mockResolvedValue(false);
     render(<BackgroundSettings />);
-    const toggle = await screen.findByRole("switch", { name: "Start at login" });
+    const toggle = await screen.findByRole("switch", { name: "登录时启动" });
     expect(toggle).toHaveAttribute("aria-checked", "false");
 
     fireEvent.click(toggle);
@@ -43,7 +43,7 @@ describe("BackgroundSettings", () => {
     getLaunchAtLogin.mockResolvedValue(false);
     setLaunchAtLogin.mockRejectedValueOnce(new Error("write failed"));
     render(<BackgroundSettings />);
-    const toggle = await screen.findByRole("switch", { name: "Start at login" });
+    const toggle = await screen.findByRole("switch", { name: "登录时启动" });
 
     fireEvent.click(toggle);
     await waitFor(() => expect(toggle).toHaveAttribute("aria-checked", "false"));

@@ -3,11 +3,11 @@ import { cn } from "@/lib/utils";
 export type View = "day" | "week" | "calendar" | "timeline" | "settings";
 
 export const VIEWS: { value: View; label: string }[] = [
-  { value: "day", label: "Day" },
-  { value: "week", label: "Week" },
-  { value: "calendar", label: "Calendar" },
-  { value: "timeline", label: "Timeline" },
-  { value: "settings", label: "Settings" },
+  { value: "day", label: "日视图" },
+  { value: "week", label: "周视图" },
+  { value: "calendar", label: "日历" },
+  { value: "timeline", label: "时间线" },
+  { value: "settings", label: "设置" },
 ];
 
 export interface TabNavProps {

@@ -41,7 +41,7 @@ export function ExclusionModal({ open, onClose, onSaved }: ExclusionModalProps) 
 
   const submit = async () => {
     if (!pattern.trim()) {
-      setError(matchType === "app" ? "Pick an app first." : "This can't be empty.");
+      setError(matchType === "app" ? "请先选择应用。" : "请输入匹配内容。");
       return;
     }
     setSaving(true);
@@ -51,7 +51,7 @@ export function ExclusionModal({ open, onClose, onSaved }: ExclusionModalProps) 
       await onSaved();
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn’t add this exclusion.");
+      setError(e instanceof Error ? e.message : "无法添加排除规则。");
     } finally {
       setSaving(false);
     }
@@ -61,33 +61,33 @@ export function ExclusionModal({ open, onClose, onSaved }: ExclusionModalProps) 
     <Modal
       open={open}
       onClose={onClose}
-      title="Add exclusion"
+      title="添加排除规则"
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={saving}>
-            Cancel
+            取消
           </Button>
           <Button onClick={submit} disabled={saving || !pattern.trim()}>
-            Add exclusion
+            添加排除规则
           </Button>
         </>
       }
     >
       <div>
         <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
-          What to match
+          匹配对象
         </span>
         <SegmentedControl
-          aria-label="Match type"
+          aria-label="匹配类型"
           value={matchType}
           onChange={(v) => {
             setMatchType(v as MatchType);
             setPattern(""); // switching kind clears the picked app / typed text
           }}
           options={[
-            { value: "app", label: "App" },
-            { value: "site", label: "Website" },
-            { value: "title", label: "Window title" },
+            { value: "app", label: "应用" },
+            { value: "site", label: "网站" },
+            { value: "title", label: "窗口标题" },
           ]}
         />
       </div>
@@ -95,18 +95,18 @@ export function ExclusionModal({ open, onClose, onSaved }: ExclusionModalProps) 
       {matchType === "app" ? (
         <div>
           <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
-            App
+            应用
           </span>
           <AppPicker apps={apps} selected={appSelected} onToggle={toggleApp} />
         </div>
       ) : (
         <div>
           <TextInput
-            label={matchType === "site" ? "Website contains" : "Window title contains"}
+            label={matchType === "site" ? "网址包含" : "窗口标题包含"}
             value={pattern}
             onChange={(e) => setPattern(e.target.value)}
             autoFocus
-            placeholder={matchType === "site" ? "chase.com" : "Passwords"}
+            placeholder={matchType === "site" ? "chase.com" : "密码"}
           />
           <p className="mt-2 text-xs text-muted">
             Matches when the {matchType === "site" ? "web address" : "window title"}{" "}
@@ -118,15 +118,15 @@ export function ExclusionModal({ open, onClose, onSaved }: ExclusionModalProps) 
 
       <div>
         <span className="mb-2.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
-          How
+          处理方式
         </span>
         <RadioGroup
-          aria-label="Mode"
+          aria-label="模式"
           value={mode}
           onChange={(v) => setMode(v as Mode)}
           options={[
-            { value: "exclude", label: "Exclude", description: "Drop it entirely — no record that it ran." },
-            { value: "private", label: "Private", description: "Count the time, but save no title or web address." },
+            { value: "exclude", label: "排除", description: "完全跳过该活动。" },
+            { value: "private", label: "隐私", description: "只保留时长。" },
           ]}
         />
       </div>

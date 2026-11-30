@@ -145,7 +145,7 @@ export function Dial({
       <svg
         viewBox={`0 0 ${DIAL_VIEWBOX} ${DIAL_VIEWBOX}`}
         role="img"
-        aria-label="24-hour activity dial"
+        aria-label="24 小时活动图"
         className="block w-full"
         style={{ overflow: "visible" }}
       >
@@ -227,7 +227,7 @@ export function Dial({
       {/* centre figure */}
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
         <div className="font-display text-[42px] leading-[0.82]">{activeLabel}</div>
-        <div className="mt-[5px] text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">Active</div>
+        <div className="mt-[5px] text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">活跃</div>
       </div>
 
       {/* hover tooltip */}

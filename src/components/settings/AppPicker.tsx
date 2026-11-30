@@ -28,7 +28,7 @@ export function AppPicker({ apps, selected, onToggle, conflictFor }: AppPickerPr
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Search your apps…"
+        placeholder="搜索应用…"
         className="mb-2 w-full border-2 border-edge bg-bg px-3 py-2 text-sm font-semibold text-fg placeholder:font-medium placeholder:text-muted focus:border-c-deep focus:outline-none"
       />
       <div className="grid max-h-52 grid-cols-[repeat(auto-fill,minmax(92px,1fr))] gap-2 overflow-auto border-2 border-edge bg-bg p-2">
@@ -65,7 +65,7 @@ export function AppPicker({ apps, selected, onToggle, conflictFor }: AppPickerPr
         })}
         {filtered.length === 0 && (
           <p className="col-span-full p-2 text-xs text-muted">
-            {apps.length === 0 ? "Loading your apps…" : `No apps match “${q}”.`}
+            {apps.length === 0 ? "正在加载应用…" : `没有匹配「${q}」的应用。`}
           </p>
         )}
       </div>

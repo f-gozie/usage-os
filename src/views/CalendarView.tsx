@@ -33,7 +33,7 @@ export type YearLayout = "rows" | "wall";
 const LAYOUT_KEY = "calendar_year_layout";
 
 /** Sunday-first, matching the shipped `weekDays()` and the Week view. */
-const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const DOW = ["日", "一", "二", "三", "四", "五", "六"];
 
 export interface CalendarViewProps {
   date: Date;
@@ -147,9 +147,9 @@ export function CalendarView({ date, onDateChange, onOpenDay }: CalendarViewProp
         onNext={() => onDateChange(rung === "year" ? addYears(date, 1) : addMonths(date, 1))}
         onRefresh={state.refresh}
         onLatest={() => onDateChange(new Date())}
-        latestLabel={rung === "year" ? "This year" : "This month"}
-        prevLabel={rung === "year" ? "Previous year" : "Previous month"}
-        nextLabel={rung === "year" ? "Next year" : "Next month"}
+        latestLabel={rung === "year" ? "今年" : "本月"}
+        prevLabel={rung === "year" ? "前一年" : "前一月"}
+        nextLabel={rung === "year" ? "后一年" : "后一月"}
         leading={
           rung === "year" ? <LayoutPicker layout={layout} onChange={chooseLayout} /> : undefined
         }
@@ -220,7 +220,7 @@ function Breadcrumb({ rung, date, onYear }: { rung: Rung; date: Date; onYear: ()
             →
           </span>
           <span aria-current="page" className="border-b-2 border-edge pb-0.5 text-fg">
-            {date.toLocaleDateString(undefined, { month: "long" })}
+            {date.toLocaleDateString("zh-CN", { month: "long" })}
           </span>
         </>
       )}
@@ -232,7 +232,7 @@ function Breadcrumb({ rung, date, onYear }: { rung: Rung; date: Date; onYear: ()
  *  other rung without first discovering that a month name is clickable. */
 function RungPicker({ rung, onChange }: { rung: Rung; onChange: (next: Rung) => void }) {
   return (
-    <div className="flex border-2 border-edge" role="group" aria-label="Calendar zoom">
+    <div className="flex border-2 border-edge" role="group" aria-label="日历范围">
       {(["year", "month"] as const).map((value) => (
         <button
           key={value}
@@ -252,8 +252,8 @@ function RungPicker({ rung, onChange }: { rung: Rung; onChange: (next: Rung) => 
 }
 
 const LAYOUT_LABELS: Record<YearLayout, string> = {
-  rows: "Month rows",
-  wall: "Wall calendar",
+  rows: "月度行视图",
+  wall: "挂历视图",
 };
 
 /** Two icon buttons in the stepper's control row. Icons only, so each carries its name as an
@@ -266,7 +266,7 @@ function LayoutPicker({
   onChange: (next: YearLayout) => void;
 }) {
   return (
-    <div className="flex h-[34px] border-2 border-edge" role="group" aria-label="Year layout">
+    <div className="flex h-[34px] border-2 border-edge" role="group" aria-label="年度布局">
       {(["rows", "wall"] as const).map((value) => (
         <button
           key={value}
@@ -326,7 +326,7 @@ function WallIcon() {
   );
 }
 
-const MONTH_NAME_FMT = new Intl.DateTimeFormat(undefined, { month: "long" });
+const MONTH_NAME_FMT = new Intl.DateTimeFormat("zh-CN", { month: "long" });
 
 /** The middle rung: a dial per day, at the size that keeps R77's casing a real pixel. */
 const MonthGrid = memo(function MonthGrid({
@@ -377,12 +377,12 @@ const MonthGrid = memo(function MonthGrid({
       <div className="mb-5 flex border-[3px] border-edge">
         <StatTile
           value={formatDuration(totalActive)}
-          label={days.length > 0 ? `Tracked in ${MONTH_NAME_FMT.format(new Date(days[0].day_start * 1000))}` : "Tracked"}
+          label={days.length > 0 ? `${MONTH_NAME_FMT.format(new Date(days[0].day_start * 1000))}记录` : "已记录"}
           className="px-[18px]"
         />
         <StatTile
           value={String(emptyDays)}
-          label={emptyDays === 1 ? "Day with nothing tracked" : "Days with nothing tracked"}
+          label={emptyDays === 1 ? "无记录的天数" : "无记录的天数"}
           className="border-l-2 border-edge px-[18px]"
         />
       </div>
@@ -439,7 +439,7 @@ const MonthGrid = memo(function MonthGrid({
                     —
                   </span>
                   <span className="text-center text-[9.5px] font-semibold uppercase leading-tight tracking-[0.11em] text-muted">
-                    Not recorded
+                    未记录
                   </span>
                 </>
               ) : (
@@ -482,7 +482,7 @@ function Legend({ dbNames }: { dbNames: ReadonlyMap<string, string> }) {
       ))}
       <span className="flex items-center gap-[7px] border-2 border-dashed border-edge bg-bg px-2.5 py-[5px] text-[11.5px] font-semibold uppercase tracking-[0.1em]">
         <span className="block h-2.5 w-2.5 border border-dashed border-muted" />
-        Not recorded
+        未记录
       </span>
     </div>
   );

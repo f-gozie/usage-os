@@ -63,30 +63,30 @@ describe("SettingsView", () => {
   it("renders the four buildable groups with their content", () => {
     const { getByText } = render(<SettingsView />);
     // Group headers.
-    expect(getByText("Categories & rules")).toBeInTheDocument();
-    expect(getByText("Privacy & exclusions")).toBeInTheDocument();
-    expect(getByText("Appearance")).toBeInTheDocument();
-    expect(getByText("Your data")).toBeInTheDocument();
+    expect(getByText("分类与规则")).toBeInTheDocument();
+    expect(getByText("隐私与排除规则")).toBeInTheDocument();
+    expect(getByText("外观")).toBeInTheDocument();
+    expect(getByText("你的数据")).toBeInTheDocument();
     // A category + its rule chip.
     expect(getByText("Deep work")).toBeInTheDocument();
     expect(getByText("Cursor")).toBeInTheDocument();
     // An exclusion + the always-on incognito row.
     expect(getByText("1Password")).toBeInTheDocument();
-    expect(getByText("Excluded")).toBeInTheDocument();
-    expect(getByText(/Always on/)).toBeInTheDocument();
+    expect(getByText("已排除")).toBeInTheDocument();
+    expect(getByText(/始终启用/)).toBeInTheDocument();
     // The Background group with its start-at-login toggle.
-    expect(getByText("Background")).toBeInTheDocument();
-    expect(getByText("Start at login")).toBeInTheDocument();
+    expect(getByText("后台运行")).toBeInTheDocument();
+    expect(getByText("登录时启动")).toBeInTheDocument();
   });
 
   it("gates delete-all behind typing DELETE", () => {
     const { getByRole, getByLabelText } = render(<SettingsView />);
-    fireEvent.click(getByRole("button", { name: "Delete" }));
+    fireEvent.click(getByRole("button", { name: "删除" }));
 
-    const confirm = getByRole("button", { name: "Delete everything" });
+    const confirm = getByRole("button", { name: "删除全部" });
     expect(confirm).toBeDisabled();
 
-    fireEvent.change(getByLabelText("Type DELETE to confirm"), { target: { value: "DELETE" } });
+    fireEvent.change(getByLabelText("输入 DELETE 确认"), { target: { value: "DELETE" } });
     expect(confirm).toBeEnabled();
   });
 });

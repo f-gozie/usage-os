@@ -22,23 +22,23 @@ describe("DateStepper", () => {
     const onLatest = vi.fn();
     const { getByRole } = render(<DateStepper {...props} onLatest={onLatest} />);
 
-    fireEvent.click(getByRole("button", { name: "Go to today" }));
+    fireEvent.click(getByRole("button", { name: "跳转到Today" }));
     expect(onLatest).toHaveBeenCalledTimes(1);
   });
 
   it("disables the latest button instead of removing it, so the row never reflows", () => {
     const { getByRole, rerender } = render(<DateStepper {...props} />);
-    expect(getByRole("button", { name: "Go to today" })).toBeEnabled();
+    expect(getByRole("button", { name: "跳转到Today" })).toBeEnabled();
 
     rerender(<DateStepper {...props} atLatest />);
-    expect(getByRole("button", { name: "Go to today" })).toBeDisabled();
+    expect(getByRole("button", { name: "跳转到Today" })).toBeDisabled();
     expect(getByRole("button", { name: "Next day" })).toBeDisabled();
   });
 
   it("names the latest button after the range it returns to", () => {
     const { getByRole } = render(<DateStepper {...props} latestLabel="This week" />);
 
-    const btn = getByRole("button", { name: "Go to this week" });
+    const btn = getByRole("button", { name: "跳转到This week" });
     // The accessible name contains the visible label (WCAG 2.5.3).
     expect(btn).toHaveTextContent("This week");
   });

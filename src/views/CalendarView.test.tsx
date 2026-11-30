@@ -81,15 +81,15 @@ describe("CalendarView", () => {
     expect(getByRole("button", { name: "month" })).toHaveAttribute("aria-pressed", "true");
 
     toYear(getByRole);
-    expect(getByRole("button", { name: "Month rows" })).toBeInTheDocument();
-    expect(getByRole("button", { name: "Wall calendar" })).toBeInTheDocument();
+    expect(getByRole("button", { name: "月度行视图" })).toBeInTheDocument();
+    expect(getByRole("button", { name: "挂历视图" })).toBeInTheDocument();
   });
 
   it("switches layout and remembers the choice", async () => {
     const { getByRole } = setup();
     toYear(getByRole);
-    const rows = getByRole("button", { name: "Month rows" });
-    const wall = getByRole("button", { name: "Wall calendar" });
+    const rows = getByRole("button", { name: "月度行视图" });
+    const wall = getByRole("button", { name: "挂历视图" });
 
     expect(wall).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(rows);
@@ -141,7 +141,7 @@ describe("CalendarView", () => {
 
     toYear(getByRole);
     expect(month).toHaveAttribute("aria-pressed", "false");
-    expect(getByRole("button", { name: "Wall calendar" })).toBeInTheDocument();
+    expect(getByRole("button", { name: "挂历视图" })).toBeInTheDocument();
 
     fireEvent.click(month);
     expect(month).toHaveAttribute("aria-pressed", "true");
@@ -151,7 +151,7 @@ describe("CalendarView", () => {
   it("counts empty days, and says which ones UsageOS wasn’t running for", () => {
     const { getByRole, getByText } = setup();
 
-    expect(getByText("Day with nothing tracked")).toBeInTheDocument();
+    expect(getByText("无记录的天数")).toBeInTheDocument();
     expect(getByRole("button", { name: /UsageOS wasn’t running/ })).toBeInTheDocument();
   });
 
@@ -159,24 +159,24 @@ describe("CalendarView", () => {
     const onDateChange = vi.fn();
     const { getByRole } = setup({ onDateChange });
 
-    fireEvent.click(getByRole("button", { name: "Previous month" }));
+    fireEvent.click(getByRole("button", { name: "前一月" }));
     expect((onDateChange.mock.calls[0][0] as Date).getMonth()).toBe(7); // August
 
     onDateChange.mockClear();
     toYear(getByRole);
-    fireEvent.click(getByRole("button", { name: "Previous year" }));
+    fireEvent.click(getByRole("button", { name: "前一年" }));
     expect((onDateChange.mock.calls[0][0] as Date).getFullYear()).toBe(2025);
   });
 
   it("offers a jump back to the current range, named for the rung", () => {
     const { getByRole } = setup({ date: new Date(2026, 8, 16) });
-    expect(getByRole("button", { name: "Go to this month" })).toBeInTheDocument();
+    expect(getByRole("button", { name: "跳转到本月" })).toBeInTheDocument();
   });
 
   it("names categories the way the user renamed them, and the month it tracks", async () => {
     const { findByText, getByText } = setup();
     expect(await findByText("Deep focus")).toBeInTheDocument();
-    expect(getByText("Browsing")).toBeInTheDocument();
-    expect(getByText("Tracked in September")).toBeInTheDocument();
+    expect(getByText("浏览")).toBeInTheDocument();
+    expect(getByText("九月记录")).toBeInTheDocument();
   });
 });

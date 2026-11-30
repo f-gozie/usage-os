@@ -17,7 +17,7 @@ export interface DetailInspectorProps {
  *  as the inspect surface. */
 export function DetailInspector({
   detail,
-  emptyHint = "Click any block on the dial to see the session.",
+  emptyHint = "点击活动图上的区块查看详情。",
 }: DetailInspectorProps) {
   return (
     <div className="mt-[18px] flex min-h-16 items-center gap-[15px] border-2 border-dashed border-edge px-4 py-3.5">

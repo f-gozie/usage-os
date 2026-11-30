@@ -22,12 +22,12 @@ export function BackgroundSettings() {
   };
 
   return (
-    <SettingGroup title="Background">
+    <SettingGroup title="后台运行">
       <SettingRow
-        label="Start at login"
-        description="UsageOS starts quietly in the menu bar when you log in — your day is tracked from the moment you sit down."
+        label="登录时启动"
+        description="登录 Mac 后，UsageOS 会从菜单栏启动并开始记录。"
       >
-        <Toggle checked={enabled} onChange={toggle} aria-label="Start at login" />
+        <Toggle checked={enabled} onChange={toggle} aria-label="登录时启动" />
       </SettingRow>
     </SettingGroup>
   );

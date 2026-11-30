@@ -42,14 +42,14 @@ import { THEMES, THEME_LABELS, useTheme, type Theme } from "@/providers/ThemePro
 const CANON_ORDER = ["deep", "research", "comms", "breaks", "personal"];
 
 const RETENTION: ReadonlyArray<readonly [string, string]> = [
-  ["30", "30 days"],
-  ["90", "90 days"],
+  ["30", "30 天"],
+  ["90", "90 天"],
   ["365", "1 year"],
-  ["0", "Forever"],
+  ["0", "永久"],
 ];
 
 function errMsg(e: unknown): string {
-  return e instanceof Error ? e.message : "Something went wrong.";
+  return e instanceof Error ? e.message : "操作失败。";
 }
 
 export function SettingsView() {
@@ -88,7 +88,7 @@ export function SettingsView() {
     return (
       <div className="flex flex-col items-center gap-3 border-2 border-dashed border-edge px-6 py-20 text-center">
         <p className="text-sm font-medium text-muted">{error}</p>
-        <Pill onClick={() => void refresh()}>Retry</Pill>
+        <Pill onClick={() => void refresh()}>重试</Pill>
       </div>
     );
   }
@@ -111,7 +111,7 @@ export function SettingsView() {
       setNotice(
         removed > 0
           ? `Removed ${removed} entr${removed === 1 ? "y" : "ies"} past the new window.`
-          : "Retention window updated.",
+          : "已更新保留期限。",
       );
     } catch (e) {
       setNotice(errMsg(e));
@@ -156,7 +156,7 @@ export function SettingsView() {
 
       {/* Uncategorized apps — surface what needs sorting first (the day-one path) */}
       <SettingGroup
-        title={`Uncategorized${uncategorized.length ? ` · ${uncategorized.length}` : ""}`}
+        title={`未分类应用${uncategorized.length ? ` · ${uncategorized.length}` : ""}`}
       >
         <UncategorizedApps
           apps={uncategorized}
@@ -168,7 +168,7 @@ export function SettingsView() {
       </SettingGroup>
 
       {/* Categories & rules */}
-      <SettingGroup title="Categories & rules">
+      <SettingGroup title="分类与规则">
         {categories.map((ctx) => (
           <CategoryRow
             key={ctx.id}
@@ -178,21 +178,21 @@ export function SettingsView() {
           />
         ))}
         <AddRow
-          label="+ Add category"
+          label="＋ 添加分类"
           onAdd={() => setEditing({ category: null })}
-          hint="Rules sort your activity automatically. Edit one and everything re-sorts."
+          hint="规则会自动给活动分类。修改后，历史记录也会重新分类。"
         />
       </SettingGroup>
 
       {/* Privacy & exclusions */}
-      <SettingGroup title="Privacy & exclusions">
+      <SettingGroup title="隐私与排除规则">
         {exclusions.map((ex) => (
           <div key={ex.id} className="flex items-center gap-3 px-4 py-[13px]">
             <Tag>{ex.match_type}</Tag>
             <span className="flex-1 text-sm font-semibold">
               {ex.pattern}
               {ex.mode === "private" && (
-                <span className="ml-1.5 text-xs font-medium text-muted">— title hidden</span>
+                <span className="ml-1.5 text-xs font-medium text-muted">· 标题已隐藏</span>
               )}
             </span>
             <ModePill mode={ex.mode} />
@@ -202,58 +202,58 @@ export function SettingsView() {
           </div>
         ))}
         <div className="flex items-center gap-3 px-4 py-[13px]">
-          <Tag>System</Tag>
+          <Tag>系统</Tag>
           <span className="flex-1 text-sm font-semibold">
-            Incognito / private windows
-            <span className="ml-1.5 text-xs font-medium text-muted">— no title or URL stored</span>
+            无痕或隐私窗口
+            <span className="ml-1.5 text-xs font-medium text-muted">· 不保存标题或网址</span>
           </span>
           <span className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted">
-            🔒 Always on
+            🔒 始终启用
           </span>
         </div>
         <AddRow
-          label="+ Add exclusion"
+          label="＋ 添加排除规则"
           onAdd={() => setExclusionOpen(true)}
-          hint="Exclude leaves an app out completely. Private still counts the time, no titles."
+          hint="「排除」会跳过记录。「设为隐私」只统计时长。"
         />
       </SettingGroup>
 
       {/* Permissions — re-grantable anytime (onboarding can be skipped) */}
-      <SettingGroup title="Permissions">
+      <SettingGroup title="权限">
         <SettingRow
-          label="Accessibility"
-          description="Lets UsageOS read the title of your active window — so it can tell what you were working on, not just which app. Without it, tracking is app-only."
+          label="辅助功能"
+          description="允许读取当前窗口标题，以识别正在处理的事项。未授权时只记录应用。"
         >
           {permissions?.accessibility ? (
             <GrantedPill />
           ) : (
             <Pill onClick={() => void requestAccessibility().then(refetchPermissions).catch(() => undefined)}>
-              Grant
+              授权
             </Pill>
           )}
         </SettingRow>
         <SettingRow
-          label="Automation"
-          description="Optional — lets it check a browser window isn’t private and read the page you’re on, so a browser shows the site, not just “Browsing.” Private windows are never read. Safari and Firefox can’t be checked, so they’re recorded as time only."
+          label="自动化"
+          description="授权后可读取受支持浏览器中的普通网页地址。隐私窗口会跳过。Safari 和 Firefox 只统计时长。"
         >
           {permissions?.automation === "granted" ? (
             <GrantedPill />
           ) : (
             <Pill onClick={() => void requestAutomation().then(refetchPermissions).catch(() => undefined)}>
-              Grant
+              授权
             </Pill>
           )}
         </SettingRow>
       </SettingGroup>
 
       {/* Appearance */}
-      <SettingGroup title="Appearance">
+      <SettingGroup title="外观">
         <SettingRow
-          label="Theme"
-          description="Choose a light or dark look. Warm is a softer dark; Black is a deeper one."
+          label="主题"
+          description="可选择浅色、暖暗色或纯黑主题。"
         >
           <SegmentedControl
-            aria-label="Theme"
+            aria-label="主题"
             value={theme}
             onChange={(v) => setTheme(v as Theme)}
             options={THEMES.map((t) => ({ value: t, label: THEME_LABELS[t] }))}
@@ -262,34 +262,34 @@ export function SettingsView() {
       </SettingGroup>
 
       {/* Your data */}
-      <SettingGroup title="Your data">
+      <SettingGroup title="你的数据">
         <SettingRow
-          label="Where your data lives"
-          description="One file on your machine. Nothing is stored anywhere else."
+          label="数据存放位置"
+          description="数据保存在这台 Mac 上的一个文件中。"
         >
-          <Pill onClick={() => void revealDb()}>Show in Finder</Pill>
+          <Pill onClick={() => void revealDb()}>在访达中显示</Pill>
         </SettingRow>
         <SettingRow
-          label="Keep history for"
-          description="Anything older than this is deleted automatically. You decide how much to keep."
+          label="记录保留期限"
+          description="超过所选期限的记录会自动删除。"
         >
           <Select
-            aria-label="Keep history for"
+            aria-label="记录保留期限"
             value={currentRetention}
             onChange={(v) => void onRetention(v)}
             options={retentionOptions}
           />
         </SettingRow>
-        <SettingRow label="Export" description="Take everything with you as CSV — it's your data.">
-          <Pill onClick={() => void exportCsv()}>Export CSV</Pill>
+        <SettingRow label="导出" description="将活动记录导出为 CSV。">
+          <Pill onClick={() => void exportCsv()}>导出 CSV</Pill>
         </SettingRow>
         <SettingRow
-          label="Delete all data"
+          label="删除全部记录"
           danger
-          description="Erase everything UsageOS has recorded. This can't be undone."
+          description="永久删除所有已记录的活动。"
         >
           <Pill danger onClick={() => setDeleteOpen(true)}>
-            Delete
+            删除
           </Pill>
         </SettingRow>
       </SettingGroup>
@@ -301,9 +301,9 @@ export function SettingsView() {
       <UpdateSettings />
 
       {/* About */}
-      <SettingGroup title="About">
-        <SettingRow label="About UsageOS" description="Version, links, and the privacy promise.">
-          <Pill onClick={() => setAboutOpen(true)}>About</Pill>
+      <SettingGroup title="关于">
+        <SettingRow label="关于 UsageOS" description="版本信息、相关链接与隐私说明。">
+          <Pill onClick={() => setAboutOpen(true)}>关于</Pill>
         </SettingRow>
       </SettingGroup>
 
@@ -326,7 +326,7 @@ export function SettingsView() {
         onClose={() => setDeleteOpen(false)}
         onDeleted={async () => {
           await refresh();
-          setNotice("All recorded activity deleted.");
+          setNotice("已删除所有活动记录。");
         }}
       />
       <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
@@ -356,7 +356,7 @@ function CategoryRow({
       </span>
       <span className="flex min-w-[160px] flex-1 flex-wrap items-center gap-1.5 text-[12.5px] text-muted">
         {ctxRules.length === 0 ? (
-          <span className="italic">No rules yet</span>
+          <span className="italic">尚无规则</span>
         ) : (
           ctxRules.map((r) => {
             const isTitle = r.match_field === "title";
@@ -372,7 +372,7 @@ function CategoryRow({
           })
         )}
       </span>
-      <IconButton className="ml-auto" aria-label={`Edit ${ctx.name}`} onClick={onEdit}>
+      <IconButton className="ml-auto" aria-label={`编辑 ${ctx.name}`} onClick={onEdit}>
         ✎
       </IconButton>
     </div>

@@ -234,12 +234,31 @@ impl DayFrame {
 
 /// Build the Day view from a day's events plus category/project name lookups. `day` frames
 /// the recap's clock phrases ("in the morning") — never the bucketing.
+#[cfg(any(test, feature = "perf"))]
 pub fn build_day_view(
     events: &[ActivityLog],
     categories: &HashMap<i64, CategoryMeta>,
     projects: &HashMap<i64, String>,
     day: DayFrame,
     gaps: Vec<CoverageGap>,
+) -> DayView {
+    build_day_view_with_recap(
+        events,
+        categories,
+        projects,
+        day,
+        gaps,
+        render_template_recap,
+    )
+}
+
+pub(crate) fn build_day_view_with_recap(
+    events: &[ActivityLog],
+    categories: &HashMap<i64, CategoryMeta>,
+    projects: &HashMap<i64, String>,
+    day: DayFrame,
+    gaps: Vec<CoverageGap>,
+    render_recap: fn(&RecapFacts) -> Recap,
 ) -> DayView {
     let (active_secs, idle_secs, category_slices) = aggregate_categories(events, categories);
     let runs = build_runs(events, categories, projects);
@@ -253,7 +272,7 @@ pub fn build_day_view(
         frame: day,
         active_secs,
     });
-    let recap = render_template_recap(&facts);
+    let recap = render_recap(&facts);
 
     DayView {
         active_secs,
@@ -1438,6 +1457,111 @@ pub(crate) fn render_template_recap(facts: &RecapFacts) -> Recap {
     }
 }
 
+fn zh_duration(secs: i64) -> String {
+    match (secs / 3600, (secs % 3600) / 60) {
+        (0, 0) => format!("{secs} 秒"),
+        (0, m) => format!("{m} 分钟"),
+        (h, 0) => format!("{h} 小时"),
+        (h, m) => format!("{h} 小时 {m} 分钟"),
+    }
+}
+
+fn zh_clock(secs: i64) -> String {
+    format!("{:02}:{:02}", secs / 3600, secs % 3600 / 60)
+}
+
+fn zh_category(name: &str) -> &str {
+    match name {
+        "Work" => "工作",
+        "Browsing" => "浏览",
+        "Messaging" => "通讯",
+        "Entertainment" => "娱乐",
+        "Personal" => "个人",
+        "Other" => "其他",
+        "Uncategorized" => "未分类",
+        _ => name,
+    }
+}
+
+pub(crate) fn render_zh_recap(facts: &RecapFacts) -> Recap {
+    let mut sentences = Vec::new();
+    if let Some(leading) = &facts.leading {
+        let total = zh_duration(facts.active_secs);
+        sentences.push(match &facts.span {
+            Some(span) if span.ongoing => {
+                format!("从 {} 开始活跃，目前累计 {total}。", zh_clock(span.from))
+            }
+            Some(span) => format!(
+                "活跃时段为 {} 至 {}，累计 {total}。",
+                zh_clock(span.from),
+                zh_clock(span.to)
+            ),
+            None => format!("共记录到 {total} 的活动。"),
+        });
+        if let Some(night) = &facts.after_midnight {
+            sentences.push(format!(
+                "其中 {} 发生在午夜至 {}。",
+                zh_duration(night.secs),
+                zh_clock(night.until)
+            ));
+        }
+        sentences.push(format!(
+            "时间最多的分类是「{}」，共 {}。",
+            zh_category(&leading.name),
+            zh_duration(leading.secs)
+        ));
+        if let Some(second) = &facts.second {
+            sentences.push(format!(
+                "其次是「{}」，共 {}。",
+                zh_category(&second.name),
+                zh_duration(second.secs)
+            ));
+        }
+        for place in &facts.places {
+            let names = place
+                .places
+                .iter()
+                .map(|item| item.name.as_str())
+                .collect::<Vec<_>>()
+                .join("、");
+            sentences.push(format!(
+                "「{}」活动主要集中在 {}。",
+                zh_category(&place.category),
+                names
+            ));
+        }
+        if let Some(focus) = &facts.longest_focus {
+            sentences.push(format!("最长连续活动持续了 {}。", zh_duration(focus.secs)));
+        }
+        if let Some(gap) = &facts.longest_break {
+            sentences.push(format!(
+                "最长离开时段始于 {}，持续 {}。",
+                zh_clock(gap.from),
+                zh_duration(gap.secs)
+            ));
+        }
+        if let Some(project) = &facts.leading_project {
+            sentences.push(format!("用时最多的项目是「{project}」。"));
+        }
+    } else if is_unrecorded(facts.unwatched_secs) {
+        sentences.push("UsageOS 当天没有运行。".to_string());
+    } else if facts.day_over {
+        sentences.push("当天没有活动记录。".to_string());
+    } else {
+        sentences.push("今天还没有活动记录。".to_string());
+    }
+    if !is_unrecorded(facts.unwatched_secs) && facts.unwatched_secs >= RECAP_GAP_MENTION_SECS {
+        sentences.push(format!(
+            "UsageOS 有 {} 未运行，汇总覆盖已记录时段。",
+            zh_duration(facts.unwatched_secs)
+        ));
+    }
+    Recap {
+        text: sentences.concat(),
+        generated_by: "template".to_string(),
+    }
+}
+
 /// Spell a duration out in full words for the AI prompt ("4 hours 53 minutes") — never the "47m"
 /// shorthand, which the model misreads as "47 million". Prompt-only; the recap sentences use [`prose_secs`].
 fn human_secs_long(secs: i64) -> String {
@@ -1457,7 +1581,7 @@ fn human_secs_long(secs: i64) -> String {
 /// conflate them — it only phrases this, never computes (hard rule 6).
 pub(crate) fn format_recap_prompt(facts: &RecapFacts) -> String {
     let mut lines =
-        vec!["The day's facts, already computed — narrate only these, change nothing:".to_string()];
+        vec!["The day's facts, already computed — narrate only these in Simplified Chinese, change nothing:".to_string()];
     lines.push(format!(
         "- Total active time: {}",
         human_secs_long(facts.active_secs)
@@ -1505,7 +1629,7 @@ pub(crate) fn format_recap_prompt(facts: &RecapFacts) -> String {
 /// - 1: the initial shipped recap (D51).
 /// - 2: instructions stop opening with "today"/the day name; narrate in the past tense.
 /// - 3: voice tuned (eval-driven) — calm, human prose that drops the "leading category / runner-up / total active time" scaffolding, with faithfulness + verbatim-name guards.
-pub(crate) const RECAP_CACHE_VERSION: u32 = 3;
+pub(crate) const RECAP_CACHE_VERSION: u32 = 4;
 
 /// A stable content fingerprint of a day's recap facts, the key for the recap cache (D52). It
 /// hashes the EXACT prompt the model narrates (identical facts → identical key) plus the cache

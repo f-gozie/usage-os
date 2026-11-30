@@ -11,13 +11,13 @@ import {
 import { autoUpdateEnabled, setAutoUpdateEnabled } from "@/lib/updater";
 
 const STEPS = [
-  "Welcome",
-  "Your privacy",
-  "Accessibility",
-  "Automation",
-  "Background",
-  "Updates",
-  "Ready",
+  "欢迎",
+  "隐私",
+  "辅助功能",
+  "自动化",
+  "后台运行",
+  "更新",
+  "设置完成",
 ];
 
 /**
@@ -97,14 +97,12 @@ export function Onboarding({ onComplete }: { onComplete: () => void }) {
               <>
                 <BuildingWordmark />
                 <div className="ob-copy">
-                  <Eyebrow>A private, on-device time tracker</Eyebrow>
+                  <Eyebrow>在本机记录使用时间</Eyebrow>
                   <H>
-                    Where did your <span className="text-c-research">day</span> go?
+                    你的 <span className="text-c-research">一天</span> 是怎么度过的？
                   </H>
                   <Lead>
-                    Your computer already knows how you spent today. UsageOS quietly keeps track, then
-                    tells you the story — where you focused, what pulled you away, and where the
-                    hours actually went.
+                    UsageOS 在后台记录你的电脑使用情况，让你回顾今天专注做了什么、被什么打断，以及时间花在哪里。
                   </Lead>
                 </div>
               </>
@@ -112,42 +110,41 @@ export function Onboarding({ onComplete }: { onComplete: () => void }) {
 
             {step === 1 && (
               <>
-                <Eyebrow>Your privacy</Eyebrow>
+                <Eyebrow>隐私</Eyebrow>
                 <H>
-                  Nothing leaves
+                  数据只保存在
                   <br />
-                  this machine.
+                  这台 Mac 上
                 </H>
                 <Lead>
-                  No cloud, no account, no telemetry. There is no server at all — your data is one
-                  file on your machine, and the code is open for anyone to read.
+                  无需账号、云服务或遥测。记录保存在这台 Mac 上的一个文件中，源代码公开。
                 </Lead>
                 <div className="mt-2 flex border-2 border-edge">
-                  <Num value="100%" valueClass="text-c-comms" label="On device" />
-                  <Num value="0" label="Servers" />
-                  <Num value="MIT" valueClass="text-c-research" label="Open source" />
+                  <Num value="100%" valueClass="text-c-comms" label="本机处理" />
+                  <Num value="0" label="服务器" />
+                  <Num value="MIT" valueClass="text-c-research" label="开源" />
                 </div>
               </>
             )}
 
             {step === 2 && (
               <>
-                <Eyebrow>Permission 1 of 2 · why</Eyebrow>
+                <Eyebrow>权限 1 / 2</Eyebrow>
                 <H>
-                  Read what
+                  了解你正在
                   <br />
-                  you’re working on
+                  使用的窗口
                 </H>
                 <Why
                   items={[
-                    ["var(--c-deep)", "It reads the title of the window you’re using — so it can tell what you were working on, not just which app was open."],
-                    ["var(--c-comms)", "That’s all it reads. It never sees what’s actually on your screen."],
-                    ["var(--c-research)", "Titles stay on this machine, and you can hide any app you don’t want tracked."],
+                    ["var(--c-deep)", "读取当前窗口标题，以识别你正在处理的项目。"],
+                    ["var(--c-comms)", "此权限只用来读取标题，无需录屏。"],
+                    ["var(--c-research)", "标题保存在本机。你可以排除不想记录的应用。"],
                   ]}
                 />
                 <GrantBox
-                  label="Accessibility"
-                  sub="Opens System Settings → Privacy."
+                  label="辅助功能"
+                  sub="打开「系统设置 → 隐私与安全性」。"
                   granted={accessibility}
                   onGrant={grantAccessibility}
                 />
@@ -156,30 +153,28 @@ export function Onboarding({ onComplete }: { onComplete: () => void }) {
 
             {step === 3 && (
               <>
-                <Eyebrow>Permission 2 of 2 · why</Eyebrow>
+                <Eyebrow>权限 2 / 2</Eyebrow>
                 <H>
-                  See the sites
+                  记录你
                   <br />
-                  you visit
+                  访问的网页
                 </H>
                 <Why
                   items={[
-                    ["var(--c-deep)", "It reads the address of the page you’re on — so it knows you were reading docs, not scrolling Reddit."],
-                    ["var(--c-comms)", "Works in Chrome, Brave, Edge, Arc, Vivaldi and Opera — you’re asked once for each. Private windows are never read."],
-                    ["var(--c-research)", "Optional — without it, and always in Safari and Firefox, your browser time still counts, just not which pages it went to."],
+                    ["var(--c-deep)", "读取当前浏览器标签页的地址，以便按网站和页面统计。"],
+                    ["var(--c-comms)", "支持 Chrome、Brave、Edge、Arc、Vivaldi 和 Opera，每个浏览器授权一次。隐私窗口会跳过。"],
+                    ["var(--c-research)", "此权限可选。未授权的浏览器以及 Safari、Firefox 只记录使用时长。"],
                   ]}
                 />
                 <GrantBox
-                  label="Automation"
-                  sub="Prompts your browser the first time."
+                  label="自动化"
+                  sub="首次使用时会显示系统授权提示。"
                   granted={automation}
                   onGrant={grantAutomation}
                 />
                 {noBrowser && !automation && (
                   <p className="mt-3 text-xs font-medium leading-normal text-muted">
-                    No browser is open, so there’s nothing to ask yet. Open your browser — UsageOS
-                    will request access the first time you use it, or grant it here once it’s
-                    running.
+                    请先打开 Chrome 等受支持的浏览器，再回来点击授权。
                   </p>
                 )}
               </>
@@ -187,52 +182,52 @@ export function Onboarding({ onComplete }: { onComplete: () => void }) {
 
             {step === 4 && (
               <>
-                <Eyebrow>In your menu bar</Eyebrow>
+                <Eyebrow>菜单栏</Eyebrow>
                 <H>
-                  Runs quietly in
+                  在后台
                   <br />
-                  the background
+                  持续记录
                 </H>
                 <Why
                   items={[
-                    ["var(--c-deep)", "UsageOS lives in your menu bar. Close the window and tracking keeps going — no Dock icon hanging around."],
-                    ["var(--c-comms)", "Start at login and your day is tracked from the moment you sit down. Nothing to remember, nothing to open."],
-                    ["var(--c-research)", "Off by default — turn it on here (recommended), or later in Settings."],
+                    ["var(--c-deep)", "UsageOS 挂在菜单栏中。关闭窗口后仍会继续记录。"],
+                    ["var(--c-comms)", "开启登录时启动后，每次登录 Mac 都会自动开始记录。"],
+                    ["var(--c-research)", "默认关闭，可在这里或稍后在设置中开启。"],
                   ]}
                 />
                 <GrantBox
-                  label="Start at login"
-                  sub="Adds UsageOS to your Login Items."
+                  label="登录时启动"
+                  sub="将 UsageOS 添加到登录项。"
                   granted={startAtLogin}
                   onGrant={enableStartAtLogin}
-                  grantLabel="Enable"
-                  grantedLabel="Enabled ✓"
+                  grantLabel="开启"
+                  grantedLabel="已开启 ✓"
                 />
               </>
             )}
 
             {step === 5 && (
               <>
-                <Eyebrow>One last thing</Eyebrow>
+                <Eyebrow>最后一步</Eyebrow>
                 <H>
-                  Keep it
+                  检查
                   <br />
-                  up to date
+                  软件更新
                 </H>
                 <Why
                   items={[
-                    ["var(--c-deep)", "UsageOS can ask GitHub once a day whether a newer version exists. It sends only the version number — never your activity or any tracked data."],
-                    ["var(--c-comms)", "It’s how fixes reach you, and every update is signed so a tampered one can’t install."],
-                    ["var(--c-research)", "Off by default. Turn it on here (recommended), or anytime in Settings."],
+                    ["var(--c-deep)", "UsageOS 可每天向 GitHub 查询新版本。请求只包含版本号。"],
+                    ["var(--c-comms)", "官方更新经过签名验证。"],
+                    ["var(--c-research)", "此本地构建请保持自动更新关闭，以免被官方英文版覆盖。"],
                   ]}
                 />
                 <GrantBox
-                  label="Automatic updates"
-                  sub="Recommended. Change anytime in Settings."
+                  label="自动更新"
+                  sub="本地中文版请保持关闭。"
                   granted={autoUpdate}
                   onGrant={enableAutoUpdate}
-                  grantLabel="Enable"
-                  grantedLabel="Enabled ✓"
+                  grantLabel="开启"
+                  grantedLabel="已开启 ✓"
                 />
               </>
             )}
@@ -240,16 +235,14 @@ export function Onboarding({ onComplete }: { onComplete: () => void }) {
             {step === 6 && (
               <>
                 <Motif ready />
-                <Eyebrow>You’re all set</Eyebrow>
-                <H>That’s it.</H>
+                <Eyebrow>设置完成</Eyebrow>
+                <H>可以开始使用了</H>
                 <Lead>
-                  UsageOS is tracking quietly from here. Open it whenever you want to look — there’s
-                  nothing to keep up with.
+                  UsageOS 会在后台记录活动。可以随时从菜单栏打开查看。
                 </Lead>
                 {!(accessibility && automation) && (
                   <p className="mt-3.5 text-xs font-medium leading-normal text-muted">
-                    Running with app-level data for now — you’ll see apps but not titles, projects
-                    or sites. Grant the rest anytime in <b>Settings</b>.
+                    当前权限下部分活动只显示应用。可随时前往 <b>设置</b>.
                   </p>
                 )}
               </>
@@ -262,39 +255,39 @@ export function Onboarding({ onComplete }: { onComplete: () => void }) {
               <span aria-hidden className="invisible">·</span>
             ) : (
               <FootButton variant="out" onClick={back}>
-                ← Back
+                ← 返回
               </FootButton>
             )}
 
             {step === 0 && (
-              <FootButton onClick={next}>Get started →</FootButton>
+              <FootButton onClick={next}>开始 →</FootButton>
             )}
-            {step === 1 && <FootButton onClick={next}>Continue →</FootButton>}
+            {step === 1 && <FootButton onClick={next}>继续 →</FootButton>}
             {step === 2 &&
               (accessibility ? (
-                <FootButton onClick={next}>Continue →</FootButton>
+                <FootButton onClick={next}>继续 →</FootButton>
               ) : (
-                <FootButton variant="ghost" onClick={next}>Maybe later</FootButton>
+                <FootButton variant="ghost" onClick={next}>稍后授权</FootButton>
               ))}
             {step === 3 &&
               (automation ? (
-                <FootButton onClick={next}>Continue →</FootButton>
+                <FootButton onClick={next}>继续 →</FootButton>
               ) : (
-                <FootButton variant="ghost" onClick={next}>Skip</FootButton>
+                <FootButton variant="ghost" onClick={next}>跳过</FootButton>
               ))}
             {step === 4 &&
               (startAtLogin ? (
-                <FootButton onClick={next}>Continue →</FootButton>
+                <FootButton onClick={next}>继续 →</FootButton>
               ) : (
-                <FootButton variant="ghost" onClick={next}>Not now</FootButton>
+                <FootButton variant="ghost" onClick={next}>暂不启用</FootButton>
               ))}
             {step === 5 &&
               (autoUpdate ? (
-                <FootButton onClick={next}>Continue →</FootButton>
+                <FootButton onClick={next}>继续 →</FootButton>
               ) : (
-                <FootButton variant="ghost" onClick={next}>Not now</FootButton>
+                <FootButton variant="ghost" onClick={next}>暂不启用</FootButton>
               ))}
-            {step === 6 && <FootButton onClick={onComplete}>Open my day →</FootButton>}
+            {step === 6 && <FootButton onClick={onComplete}>查看今天 →</FootButton>}
           </div>
         </div>
       </div>
@@ -354,7 +347,7 @@ function GrantBox({
   sub,
   granted,
   onGrant,
-  grantLabel = "Grant access",
+  grantLabel = "授权",
   grantedLabel,
 }: {
   label: string;

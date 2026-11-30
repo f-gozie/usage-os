@@ -150,12 +150,13 @@ fn get_day(
     let events = db::get_activity_logs(&conn, start_time, end_time)?;
     let (categories, projects) = load_lookup_maps(&conn)?;
     let gaps = day_coverage_gaps(&conn, start_time, end_time)?;
-    Ok(rollup::build_day_view(
+    Ok(rollup::build_day_view_with_recap(
         &events,
         &categories,
         &projects,
         day_frame(start_time, end_time),
         gaps,
+        rollup::render_zh_recap,
     ))
 }
 
@@ -230,7 +231,11 @@ async fn get_recap(
             &recap.generated_by,
         )?;
     }
-    Ok(recap)
+    if recap.generated_by == ai::GENERATED_BY_MODEL {
+        Ok(recap)
+    } else {
+        Ok(rollup::render_zh_recap(&facts))
+    }
 }
 
 /// One slice per day for the Week and Month views. `day_starts` are local midnights (DST-correct,
@@ -595,7 +600,7 @@ fn open_settings_pane(pane: permissions::SettingsPane) -> Result<(), AppError> {
     Ok(())
 }
 
-/// Show + focus the main window, hiding the glance popover (its "Open UsageOS" affordance).
+/// Show + focus the main window, hiding the glance popover (its "打开 UsageOS" affordance).
 #[tauri::command]
 #[specta::specta]
 fn show_main_window(app: AppHandle) -> Result<(), AppError> {
@@ -631,7 +636,7 @@ fn set_launch_at_login(enabled: bool) -> Result<(), AppError> {
 
 // ── Menubar tray + glance popover ─────────────────────────────────────────────
 
-/// Show + focus the main window (tray "Open" + the glance "Open UsageOS").
+/// Show + focus the main window (tray "Open" + the glance "打开 UsageOS").
 fn show_main(app: &AppHandle) {
     // Regular first, then show — the other way round the window can appear without focus.
     set_dock_visible(app, true);
@@ -762,8 +767,8 @@ fn build_tray_menu(
             MenuItemBuilder::with_id("fix-permissions", "Fix recording permissions…").build(app)?;
         builder = builder.item(&fix).separator();
     }
-    let open = MenuItemBuilder::with_id("open", "Open UsageOS").build(app)?;
-    let quit = MenuItemBuilder::with_id("quit", "Quit UsageOS").build(app)?;
+    let open = MenuItemBuilder::with_id("open", "打开 UsageOS").build(app)?;
+    let quit = MenuItemBuilder::with_id("quit", "退出 UsageOS").build(app)?;
     builder.items(&[&open, &quit]).build()
 }
 

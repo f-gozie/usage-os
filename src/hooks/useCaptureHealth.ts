@@ -33,29 +33,29 @@ export function pickProblem(
   if (!accessibility) {
     return {
       kind: "accessibility",
-      title: "Window titles aren't being recorded",
+      title: "窗口标题未记录",
       description:
-        "macOS switched off UsageOS's access to window titles — this can happen after an update, even while the checkbox still looks on. In System Settings, switch Accessibility for UsageOS off and back on, then quit and reopen UsageOS.",
-      actionLabel: "Open System Settings",
+        "请在系统设置的「隐私与安全性 → 辅助功能」中关闭再开启 UsageOS 的权限，然后退出并重新打开中文版。",
+      actionLabel: "打开系统设置",
       action: actions.accessibility,
     };
   }
   if (!automationOk) {
     return {
       kind: "automation",
-      title: "Sites aren't being recorded",
+      title: "网页未记录",
       description:
-        "macOS stopped UsageOS from asking your browser which site is open — this can happen after a browser update. In System Settings, switch UsageOS back on under Automation, then quit and reopen UsageOS.",
-      actionLabel: "Open System Settings",
+        "请在系统设置的「隐私与安全性 → 自动化」中允许 UsageOS 访问你的浏览器，然后退出并重新打开中文版。",
+      actionLabel: "打开系统设置",
       action: actions.automation,
     };
   }
   if (!healthy) {
     return {
       kind: "errors",
-      title: "Tracking hit a snag",
-      description: "UsageOS ran into repeated errors while recording. Your existing data is safe.",
-      actionLabel: "Retry",
+      title: "记录遇到问题",
+      description: "记录活动时多次出错，已有数据仍保存在本机。",
+      actionLabel: "重试",
       action: actions.retry,
     };
   }

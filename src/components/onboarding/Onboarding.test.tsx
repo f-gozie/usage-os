@@ -32,57 +32,57 @@ describe("Onboarding", () => {
     render(<Onboarding onComplete={onComplete} />);
 
     // Welcome
-    expect(await screen.findByRole("button", { name: /Get started/i })).toBeInTheDocument();
-    expect(screen.getByText(/Where did your/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Get started/i }));
+    expect(await screen.findByRole("button", { name: /开始/i })).toBeInTheDocument();
+    expect(screen.getByText(/是怎么度过的？/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /开始/i }));
 
     // Privacy
-    expect(screen.getByText(/Nothing leaves/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Continue/i }));
+    expect(screen.getByText(/数据只保存在/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /继续/i }));
 
     // Accessibility — not granted, so the skip affordance shows
-    expect(screen.getByText(/Read what/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Maybe later/i }));
+    expect(screen.getByText(/了解你正在/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /稍后授权/i }));
 
     // Automation — not granted, so Skip shows
-    expect(screen.getByText(/See the sites/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Skip/i }));
+    expect(screen.getByText(/访问的网页/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /跳过/i }));
 
-    // Background — opt-in, not enabled, so the "Not now" affordance shows
-    expect(screen.getByText(/the background/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Not now/i }));
+    // Background — opt-in, not enabled, so the "暂不启用" affordance shows
+    expect(screen.getByText("登录时启动")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /暂不启用/i }));
 
-    // Updates — opt-in, not enabled, so the "Not now" affordance shows
-    expect(screen.getByText(/up to date/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Not now/i }));
+    // Updates — opt-in, not enabled, so the "暂不启用" affordance shows
+    expect(screen.getByText(/软件更新/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /暂不启用/i }));
 
     // Ready — degraded note because both were skipped
-    expect(screen.getByText(/That’s it/i)).toBeInTheDocument();
-    expect(screen.getByText(/app-level data for now/i)).toBeInTheDocument();
+    expect(screen.getByText(/可以开始使用了/i)).toBeInTheDocument();
+    expect(screen.getByText(/当前权限下部分活动只显示应用/i)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Open my day/i }));
+    fireEvent.click(screen.getByRole("button", { name: /查看今天/i }));
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
   it("enables start-at-login from the Background step", async () => {
     render(<Onboarding onComplete={vi.fn()} />);
-    fireEvent.click(await screen.findByRole("button", { name: /Get started/i }));
-    fireEvent.click(screen.getByRole("button", { name: /Continue/i }));
-    fireEvent.click(screen.getByRole("button", { name: /Maybe later/i }));
-    fireEvent.click(screen.getByRole("button", { name: /Skip/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /开始/i }));
+    fireEvent.click(screen.getByRole("button", { name: /继续/i }));
+    fireEvent.click(screen.getByRole("button", { name: /稍后授权/i }));
+    fireEvent.click(screen.getByRole("button", { name: /跳过/i }));
 
     // Background — Enable registers the LaunchAgent and the footer flips to Continue
-    fireEvent.click(screen.getByRole("button", { name: /Enable/i }));
+    fireEvent.click(screen.getByRole("button", { name: /开启/i }));
     expect(setLaunchAtLogin).toHaveBeenCalledWith(true);
-    expect(screen.getByText(/Enabled ✓/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Continue/i })).toBeInTheDocument();
+    expect(screen.getByText(/已开启 ✓/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /继续/i })).toBeInTheDocument();
   });
 
   it("lets you step back to a previous step", async () => {
     render(<Onboarding onComplete={vi.fn()} />);
-    fireEvent.click(await screen.findByRole("button", { name: /Get started/i }));
-    expect(screen.getByText(/Nothing leaves/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Back/i }));
-    expect(screen.getByText(/Where did your/i)).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: /开始/i }));
+    expect(screen.getByText(/数据只保存在/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /返回/i }));
+    expect(screen.getByText(/是怎么度过的？/)).toBeInTheDocument();
   });
 });

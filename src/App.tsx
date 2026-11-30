@@ -85,7 +85,7 @@ function App() {
       </>
     ) : view === "week" ? (
       <>
-        Week of
+        本周起始
         <br />
         {formatWeekRange(date)}
       </>

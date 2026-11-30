@@ -37,17 +37,17 @@ export function TimelineView({ date, onDateChange }: TimelineViewProps) {
       <DateStepper
         title={
           isToday
-            ? "Today"
-            : date.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })
+            ? "今天"
+            : date.toLocaleDateString("zh-CN", { weekday: "long", day: "numeric", month: "long" })
         }
         atLatest={isToday}
         onPrev={() => onDateChange(addDays(date, -1))}
         onNext={() => onDateChange(addDays(date, 1))}
         onRefresh={refresh}
         onLatest={() => onDateChange(new Date())}
-        latestLabel="Today"
-        prevLabel="Previous day"
-        nextLabel="Next day"
+        latestLabel="今天"
+        prevLabel="前一天"
+        nextLabel="后一天"
       />
 
       {captureProblem && (
@@ -91,7 +91,7 @@ export function TimelineView({ date, onDateChange }: TimelineViewProps) {
                   })}
               </div>
               <p className="mt-4 text-center text-[11px] font-medium text-muted">
-                Each block is a stretch of one kind of work. Click one to see every app switch inside it.
+                每个区块代表一段同类活动。点开可查看期间切换过的应用。
               </p>
             </>
           )}
@@ -125,7 +125,7 @@ function AwayRow({ secs }: { secs: number }) {
     <div className="-mx-2.5 grid grid-cols-[50px_1fr] items-center gap-4 border-t border-rule px-2.5 py-[9px]">
       <div />
       <div className="flex items-center gap-3 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted">
-        <span>Away · {formatDuration(secs)}</span>
+        <span>离开 · {formatDuration(secs)}</span>
         <span className="flex-1 border-t-2 border-dotted border-rule" />
       </div>
     </div>
@@ -143,7 +143,7 @@ function NowRow() {
           className="h-0 w-0 border-y-[5px] border-l-[8px] border-y-transparent"
           style={{ borderLeftColor: "var(--now)" }}
         />
-        Now
+        现在
         <span className="h-0.5 flex-1" style={{ background: "var(--now)" }} />
       </div>
     </div>
@@ -157,8 +157,8 @@ function EmptyState({ unrecorded }: { unrecorded: boolean }) {
     <div className="flex flex-col items-center gap-2 border-2 border-dashed border-edge px-6 py-16 text-center">
       <p className="text-sm font-medium text-muted">
         {unrecorded
-          ? "UsageOS wasn’t running on this day, so there’s nothing to show."
-          : "No activity tracked for this day."}
+          ? "UsageOS 当天没有运行。"
+          : "当天没有活动记录。"}
       </p>
     </div>
   );

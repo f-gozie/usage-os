@@ -216,7 +216,7 @@ export function CategoryEditorModal({
   const save = async () => {
     const trimmed = name.trim();
     if (!trimmed) {
-      setError("Name can't be empty.");
+      setError("名称不能为空。");
       return;
     }
     setSaving(true);
@@ -236,7 +236,7 @@ export function CategoryEditorModal({
       await onSaved();
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn’t save this category.");
+      setError(e instanceof Error ? e.message : "无法保存分类。");
     } finally {
       setSaving(false);
     }
@@ -252,7 +252,7 @@ export function CategoryEditorModal({
       await onSaved();
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn’t delete this category.");
+      setError(e instanceof Error ? e.message : "无法删除分类。");
     } finally {
       setSaving(false);
     }
@@ -262,48 +262,48 @@ export function CategoryEditorModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={category ? "Edit category" : "Add category"}
+      title={category ? "编辑分类" : "添加分类"}
       footer={
         <>
           {category && !isCanonical && (
             <Button variant="danger" className="mr-auto" onClick={remove} disabled={saving}>
-              Delete
+              删除
             </Button>
           )}
           <Button variant="secondary" onClick={onClose} disabled={saving}>
-            Cancel
+            取消
           </Button>
           <Button onClick={save} disabled={saving || !name.trim()}>
-            {category ? "Save" : "Add category"}
+            {category ? "保存" : "添加分类"}
           </Button>
         </>
       }
     >
       <TextInput
-        label="Name"
+        label="名称"
         value={name}
         onChange={(e) => setName(e.target.value)}
         autoFocus
-        placeholder="e.g. Design"
+        placeholder="例如：设计"
       />
 
       {isCanonical ? (
-        <p className="text-xs text-muted">This is a built-in category — its colour follows the theme.</p>
+        <p className="text-xs text-muted">这是内置分类，颜色随主题变化。</p>
       ) : (
         <div>
           <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
-            Colour
+            颜色
           </span>
-          <Swatches colors={PALETTE} value={color} onChange={setColor} aria-label="Colour" />
+          <Swatches colors={PALETTE} value={color} onChange={setColor} aria-label="颜色" />
         </div>
       )}
 
       <div>
         <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
-          Apps
+          应用
         </span>
         <p className="mb-2 text-xs text-muted">
-          Pick from the apps on your machine — each one sorts into this category automatically.
+          勾选本机应用，使用这些应用时会自动归入此分类。
         </p>
         <AppPicker apps={apps} selected={selected} onToggle={toggleApp} conflictFor={conflictFor} />
 
@@ -323,14 +323,14 @@ export function CategoryEditorModal({
                   onClick={() => resolveConflict(true)}
                   className="border-2 border-c-research bg-c-research px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.03em] text-bg"
                 >
-                  Move it here
+                  移到此分类
                 </button>
                 <button
                   type="button"
                   onClick={() => resolveConflict(false)}
                   className="border-2 border-edge bg-bg px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.03em] text-fg"
                 >
-                  Leave in {conflict.ownerName}
+                  保留在 {conflict.ownerName}
                 </button>
               </div>
             </div>
@@ -347,7 +347,7 @@ export function CategoryEditorModal({
         {(otherExisting.length > 0 || otherAdded.length > 0) && (
           <div className="mt-3">
             <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.1em] text-muted">
-              Site, title &amp; pattern rules
+              网站和窗口标题规则
             </span>
             <div className="flex flex-wrap gap-1.5">
               {otherExisting.map((r) => (
@@ -375,7 +375,7 @@ export function CategoryEditorModal({
             onClick={() => setShowAdvanced((s) => !s)}
             className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted"
           >
-            {showAdvanced ? "▾" : "▸"} Advanced — match by site or window title
+            {showAdvanced ? "▾" : "▸"} 按网站或窗口标题匹配
           </button>
           {showAdvanced && (
             <div className="mt-2.5">
@@ -390,10 +390,10 @@ export function CategoryEditorModal({
                       addAdvanced();
                     }
                   }}
-                  placeholder="e.g. youtube.com, or invoice"
+                  placeholder="例如：youtube.com 或 发票"
                 />
                 <Button variant="secondary" onClick={addAdvanced} disabled={!ruleInput.trim()}>
-                  Add
+                  添加
                 </Button>
               </div>
               <p className="mt-2 text-xs text-muted">

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { useWindowFocus } from "@/hooks/useWindowFocus";
-import { categoryColorVar } from "@/lib/categories";
+import { categoryColorVar, localizedCategoryName } from "@/lib/categories";
 import { dayBounds } from "@/lib/dates";
 import { formatDuration } from "@/lib/format";
 import { getDay, quitApp, showMainWindow, type DayView } from "@/lib/tauri";
@@ -68,17 +68,17 @@ function GlancePanel() {
         </span>
         <span className="ml-auto flex items-center gap-1.5 text-[9.5px] font-semibold uppercase tracking-[0.12em] text-bar-fg opacity-60">
           <span className="h-[7px] w-[7px] animate-pulse rounded-full bg-c-comms" />
-          Tracking
+          正在记录
         </span>
       </div>
 
       <div className="flex-1 px-[15px] pb-[13px] pt-3.5">
         <div className="mb-3 flex items-baseline justify-between">
           <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
-            Today
+            今天
           </span>
           <span className="font-display text-[13px]">
-            <span className="text-c-research">▸</span> Now {now}
+            <span className="text-c-research">▸</span> 现在 {now}
           </span>
         </div>
 
@@ -86,7 +86,7 @@ function GlancePanel() {
           <div className="flex h-[150px] items-center justify-center px-4 text-center text-[13px] font-medium text-muted">
             {data?.unrecorded
               ? "UsageOS wasn’t running today, so there’s nothing to show."
-              : "No activity tracked today yet."}
+              : "今天还没有活动记录。"}
           </div>
         ) : (
           <>
@@ -95,16 +95,16 @@ function GlancePanel() {
             </div>
 
             <div className="mt-3 flex border-t-2 border-edge">
-              <Kpi label="Active" value={formatDuration(active)} />
+              <Kpi label="活跃" value={formatDuration(active)} />
               {top && (
-                <Kpi label="Top" value={top.name} swatch={categoryColorVar(top.slug, top.color)} />
+                <Kpi label="最常用" value={localizedCategoryName(top.name)} swatch={categoryColorVar(top.slug, top.color)} />
               )}
-              <Kpi label="Focus" value={`${focusPct}%`} valueClass="text-c-research" />
+              <Kpi label="专注" value={`${focusPct}%`} valueClass="text-c-research" />
             </div>
 
             <div className="mt-3.5">
               <div className="mb-2 flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.16em] text-muted">
-                Where it went
+                时间分布
                 <span className="h-px flex-1 bg-rule" />
               </div>
               {cats.slice(0, 3).map((c) => (
@@ -114,7 +114,7 @@ function GlancePanel() {
                       className="h-[9px] w-[9px] flex-shrink-0 border border-edge"
                       style={{ background: categoryColorVar(c.slug, c.color) }}
                     />
-                    {c.name}
+                    {localizedCategoryName(c.name)}
                   </span>
                   <span className="h-[7px] bg-track">
                     <span
@@ -139,14 +139,14 @@ function GlancePanel() {
             onClick={() => void showMainWindow().catch(() => undefined)}
             className="flex-1 rounded-[7px] bg-bar-bg px-3.5 py-[9px] text-center text-[11px] font-semibold uppercase tracking-[0.06em] text-bar-fg"
           >
-            Open UsageOS →
+            打开 UsageOS →
           </button>
           <button
             type="button"
             onClick={() => void quitApp().catch(() => undefined)}
             className="rounded-[7px] border border-rule bg-bg px-[13px] py-[9px] text-[11px] font-semibold uppercase tracking-[0.06em] text-muted"
           >
-            Quit
+            退出
           </button>
         </div>
     </div>
@@ -222,7 +222,7 @@ function Donut({
   const dur = formatDuration(activeSecs);
   return (
     <div className="relative h-[132px] w-[132px]">
-      <svg viewBox="0 0 132 132" className="block w-full overflow-visible" role="img" aria-label="Category share">
+      <svg viewBox="0 0 132 132" className="block w-full overflow-visible" role="img" aria-label="分类占比">
         <circle cx={C} cy={C} r={R} fill="none" stroke="var(--track)" strokeWidth={11} />
         {arcs.map(
           (a) =>
@@ -238,7 +238,7 @@ function Donut({
         >
           {dur}
         </div>
-        <div className="mt-1 text-[8px] font-semibold uppercase tracking-[0.2em] text-muted">Active</div>
+        <div className="mt-1 text-[8px] font-semibold uppercase tracking-[0.2em] text-muted">活跃</div>
       </div>
     </div>
   );

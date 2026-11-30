@@ -54,29 +54,29 @@ export function UpdateSettings() {
   const checkDescription = update
     ? `Version ${update.version} is available.`
     : status === "checking"
-      ? "Checking…"
+      ? "检查中…"
       : status === "uptodate"
-        ? "You’re on the latest version."
+        ? "已是最新版本。"
         : status === "error"
-          ? "Couldn’t check just now. Try again later."
-          : "Look now for a newer version.";
+          ? "检查失败，请稍后重试。"
+          : "手动查询可用版本。";
 
   return (
-    <SettingGroup title="Software update">
+    <SettingGroup title="软件更新">
       <SettingRow
-        label="Automatic updates"
-        description="Off by default. When on, UsageOS asks GitHub once a day whether a newer version exists — it sends only the version number, never your activity or any tracked data. Updates are signed."
+        label="自动更新"
+        description="本地中文版请保持关闭。官方更新会覆盖界面翻译。"
       >
-        <Toggle checked={enabled} onChange={toggle} aria-label="Automatic updates" />
+        <Toggle checked={enabled} onChange={toggle} aria-label="自动更新" />
       </SettingRow>
-      <SettingRow label="Check for updates" description={checkDescription}>
+      <SettingRow label="检查更新" description={checkDescription}>
         {update ? (
           <Pill onClick={install} disabled={installing}>
-            {installing ? "Installing…" : `Install ${update.version}`}
+            {installing ? "安装中…" : `安装 ${update.version}`}
           </Pill>
         ) : (
           <Pill onClick={check} disabled={status === "checking"}>
-            Check now
+            立即检查
           </Pill>
         )}
       </SettingRow>

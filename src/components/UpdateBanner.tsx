@@ -28,7 +28,7 @@ export function UpdateBanner({ update, onDismiss }: { update: Update; onDismiss:
     <div className="fixed bottom-5 right-5 z-[100] w-[320px] border-[3px] border-edge bg-bar-bg text-bar-fg">
       <div className="px-4 py-3">
         <div className="text-[10px] font-semibold uppercase tracking-[0.14em] opacity-60">
-          Update available
+          有可用更新
         </div>
         <div className="mt-1 text-sm font-semibold">UsageOS {update.version}</div>
         {update.body ? (
@@ -38,7 +38,7 @@ export function UpdateBanner({ update, onDismiss }: { update: Update; onDismiss:
         ) : null}
         {error ? (
           <div className="mt-2 text-xs text-c-research">
-            Update failed. Try again, or download from the site.
+            更新失败。请重试或从官网下载。
           </div>
         ) : null}
         <div className="mt-3 flex items-center gap-2">
@@ -48,7 +48,7 @@ export function UpdateBanner({ update, onDismiss }: { update: Update; onDismiss:
             disabled={installing}
             className="border-2 border-c-deep bg-c-deep px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-bg disabled:opacity-60"
           >
-            {installing ? (pct != null ? `Installing ${pct}%` : "Installing…") : "Install & restart"}
+            {installing ? (pct != null ? `Installing ${pct}%` : "安装中…") : "Install & restart"}
           </button>
           {installing ? null : (
             <button
@@ -56,7 +56,7 @@ export function UpdateBanner({ update, onDismiss }: { update: Update; onDismiss:
               onClick={onDismiss}
               className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] opacity-70 hover:opacity-100"
             >
-              Later
+              稍后
             </button>
           )}
         </div>

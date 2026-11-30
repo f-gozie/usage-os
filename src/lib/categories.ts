@@ -13,6 +13,20 @@ export const CANONICAL_CATEGORIES: ReadonlyArray<{ slug: string; name: string }>
   { slug: "personal", name: "Personal" },
 ];
 
+const ZH_CATEGORY_NAMES: ReadonlyMap<string, string> = new Map([
+  ["Work", "工作"],
+  ["Browsing", "浏览"],
+  ["Messaging", "通讯"],
+  ["Entertainment", "娱乐"],
+  ["Personal", "个人"],
+  ["Uncategorized", "未分类"],
+  ["Other", "其他"],
+]);
+
+export function localizedCategoryName(name: string): string {
+  return ZH_CATEGORY_NAMES.get(name) ?? name;
+}
+
 const CANONICAL_SLUGS = CANONICAL_CATEGORIES.map((c) => c.slug);
 
 /** The label to show for a canonical slug: the user's DB name if present, else the default.
@@ -21,7 +35,7 @@ export function categoryDisplayName(
   slug: string,
   dbNames?: ReadonlyMap<string, string>,
 ): string {
-  return (
+  return localizedCategoryName(
     dbNames?.get(slug) ?? CANONICAL_CATEGORIES.find((c) => c.slug === slug)?.name ?? slug
   );
 }

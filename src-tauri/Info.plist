@@ -4,6 +4,6 @@
 <dict>
 	<!-- Shown in the macOS "UsageOS wants to control <browser>" Automation prompt. -->
 	<key>NSAppleEventsUsageDescription</key>
-	<string>UsageOS reads the address of your active browser tab, so browsing shows the actual site instead of just "browsing." Private windows are never read, and nothing leaves your machine.</string>
+	<string>UsageOS 读取当前浏览器标签页的网址，以便统计访问过的网站。隐私窗口会跳过，数据保存在本机。</string>
 </dict>
 </plist>

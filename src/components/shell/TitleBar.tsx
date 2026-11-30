@@ -47,7 +47,7 @@ function TrackingStatus() {
         className={healthy ? "h-2 w-2 animate-pulse rounded-full" : "h-2 w-2 rounded-full"}
         style={{ background: healthy ? "var(--c-comms)" : "var(--c-research)" }}
       />
-      {healthy ? "Tracking" : "Capture issue"}
+      {healthy ? "正在记录" : "记录异常"}
     </span>
   );
 }

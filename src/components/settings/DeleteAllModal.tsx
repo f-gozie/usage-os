@@ -33,7 +33,7 @@ export function DeleteAllModal({ open, onClose, onDeleted }: DeleteAllModalProps
       await onDeleted();
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn’t delete the data.");
+      setError(e instanceof Error ? e.message : "无法删除记录。");
     } finally {
       setBusy(false);
     }
@@ -43,27 +43,26 @@ export function DeleteAllModal({ open, onClose, onDeleted }: DeleteAllModalProps
     <Modal
       open={open}
       onClose={onClose}
-      title="Delete all data"
+      title="删除全部记录"
       danger
       className="max-w-[400px]"
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={busy}>
-            Cancel
+            取消
           </Button>
           <Button variant="danger" onClick={confirm} disabled={busy || text !== CONFIRM_WORD}>
-            Delete everything
+            删除全部
           </Button>
         </>
       }
     >
       <p className="text-[12.5px] font-semibold leading-relaxed text-c-research">
-        This wipes every recorded event from{" "}
-        <code className="font-sans">usage.db</code>. Your categories, rules and exclusions stay. It
-        cannot be undone.
+        以下数据库中的活动记录会被删除：{" "}
+        <code className="font-sans">usage.db</code>。分类、规则和排除项会保留。删除无法撤销。
       </p>
       <TextInput
-        label={`Type ${CONFIRM_WORD} to confirm`}
+        label={`输入 ${CONFIRM_WORD} 确认`}
         value={text}
         onChange={(e) => setText(e.target.value)}
         autoFocus

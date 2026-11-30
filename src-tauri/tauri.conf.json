@@ -38,7 +38,7 @@
   },
   "bundle": {
     "active": true,
-    "createUpdaterArtifacts": true,
+    "createUpdaterArtifacts": false,
     "targets": "all",
     "externalBin": ["binaries/usageos-ai"],
     "resources": ["THIRD-PARTY-LICENSES.html"],

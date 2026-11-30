@@ -44,19 +44,19 @@ export function formatWeekRange(date: Date): string {
   const days = weekDays(date);
   const a = days[0];
   const b = days[6];
-  const month = (d: Date) => d.toLocaleDateString(undefined, { month: "long" });
+  const month = (d: Date) => d.toLocaleDateString("zh-CN", { month: "long" });
   if (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()) {
-    return `${a.getDate()}–${b.getDate()} ${month(b)} ${b.getFullYear()}`;
+    return `${b.getFullYear()}年${month(b)}${a.getDate()}日至${b.getDate()}日`;
   }
-  const aYear = a.getFullYear() === b.getFullYear() ? "" : ` ${a.getFullYear()}`;
-  return `${a.getDate()} ${month(a)}${aYear} – ${b.getDate()} ${month(b)} ${b.getFullYear()}`;
+  const aYear = a.getFullYear() === b.getFullYear() ? "" : `${a.getFullYear()}年`;
+  return `${aYear}${month(a)}${a.getDate()}日至${b.getFullYear()}年${month(b)}${b.getDate()}日`;
 }
 
 /** "Saturday" / "21 June 2026" parts for the header. */
 export function formatDayParts(date: Date): { weekday: string; full: string } {
   return {
-    weekday: date.toLocaleDateString(undefined, { weekday: "long" }),
-    full: date.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }),
+    weekday: date.toLocaleDateString("zh-CN", { weekday: "long" }),
+    full: date.toLocaleDateString("zh-CN", { day: "numeric", month: "long", year: "numeric" }),
   };
 }
 
@@ -106,5 +106,5 @@ export function isSameMonth(a: Date, b: Date): boolean {
 
 /** "September 2026". */
 export function formatMonthYear(date: Date): string {
-  return date.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  return date.toLocaleDateString("zh-CN", { month: "long", year: "numeric" });
 }

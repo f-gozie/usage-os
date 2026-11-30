@@ -12,7 +12,7 @@ import { StatTile } from "@/components/ui/StatTile";
 import { Dial } from "@/components/dial/Dial";
 import { useCaptureHealth } from "@/hooks/useCaptureHealth";
 import { useDayData } from "@/hooks/useDayData";
-import { CANONICAL_CATEGORIES, categoryColorVar, categoryDisplayName } from "@/lib/categories";
+import { CANONICAL_CATEGORIES, categoryColorVar, categoryDisplayName, localizedCategoryName } from "@/lib/categories";
 import { addDays, dayBounds, isSameDay } from "@/lib/dates";
 import { formatClock, formatDuration } from "@/lib/format";
 import { summarizeRun } from "@/lib/runs";
@@ -88,17 +88,17 @@ export function DayView({ date, onDateChange, back }: DayViewProps) {
       <DateStepper
         title={
           isToday
-            ? "Today"
-            : date.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })
+            ? "今天"
+            : date.toLocaleDateString("zh-CN", { weekday: "long", day: "numeric", month: "long" })
         }
         atLatest={isToday}
         onPrev={() => onDateChange(addDays(date, -1))}
         onNext={() => onDateChange(addDays(date, 1))}
         onRefresh={refreshAll}
         onLatest={() => onDateChange(new Date())}
-        latestLabel="Today"
-        prevLabel="Previous day"
-        nextLabel="Next day"
+        latestLabel="今天"
+        prevLabel="前一天"
+        nextLabel="后一天"
       />
 
       {captureProblem && (
@@ -135,16 +135,16 @@ export function DayView({ date, onDateChange, back }: DayViewProps) {
 
             <div>
               <div className="flex border-t-[3px] border-edge">
-                <StatTile value={formatDuration(activeSecs)} label="Active" />
+                <StatTile value={formatDuration(activeSecs)} label="活跃" />
                 <StatTile
                   value={topCategory ? formatDuration(topCategory.secs) : "—"}
-                  label={topCategory ? topCategory.name : "Top category"}
+                  label={topCategory ? localizedCategoryName(topCategory.name) : "最常用分类"}
                   colorVar={topCategory ? categoryColorVar(topCategory.slug, topCategory.color) : undefined}
                   className="border-l-2 border-edge pl-3.5"
                 />
                 <StatTile
                   value={`${focusPct}%`}
-                  label="Focus"
+                  label="专注"
                   colorVar="var(--c-research)"
                   className="border-l-2 border-edge pl-3.5"
                 />
@@ -191,14 +191,14 @@ function Ledger({
   return (
     <>
       <div className="mb-3 mt-[26px] flex items-center gap-2.5 font-display text-base uppercase tracking-[0.04em]">
-        Where it went
+        时间分布
         <span className="h-0.5 flex-1 bg-edge" />
       </div>
       <div>
         {rows.map((row) => (
           <LedgerRow
             key={row.slug}
-            name={row.name}
+            name={localizedCategoryName(row.name)}
             colorVar={categoryColorVar(row.slug, row.color)}
             durationLabel={formatDuration(row.secs)}
             pct={Math.round(row.pct)}
@@ -216,7 +216,7 @@ function buildInspector(run: CategoryRun): InspectorDetail {
   const subtitle = sm.projectLabel ? `${sm.projectLabel} · ${sm.apps}` : sm.apps;
   return {
     colorVar: categoryColorVar(run.category_slug, run.category_color),
-    title: run.category_name,
+    title: localizedCategoryName(run.category_name),
     subtitle,
     durationLabel: formatDuration(run.secs),
     rangeLabel: `${formatClock(run.start)}–${formatClock(run.end)}`,

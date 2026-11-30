@@ -8,6 +8,22 @@
   <img src="https://img.shields.io/badge/platform-macOS-161616.svg" alt="Platform: macOS">
 </p>
 
+## UsageOS 简体中文版
+
+本项目 fork 自 Favour Agozie 的 [f-gozie/usage-os](https://github.com/f-gozie/usage-os)，基于 UsageOS 0.1.6，保留原项目的 [MIT 许可与版权声明](LICENSE)。
+
+中文版提供简体中文的首次设置、主要界面、权限提示和每日回顾。活动记录保存在本机 SQLite 中。
+
+在 macOS 上构建中文版需要 Node.js 22 或更新版本、Rust 和带 macOS 26 SDK 的 Xcode：
+
+```sh
+npm ci
+./sidecar/build.sh
+npm run tauri -- build --bundles app
+```
+
+构建的应用位于 `src-tauri/target/release/bundle/macos/UsageOS.app`。下文的 Homebrew 和下载链接指向上游英文版。中文版内请保持官方自动更新关闭，以免覆盖汉化。
+
 UsageOS is a private, on-device time tracker. It runs quietly in the background, keeps track of which app and window you're using, and shows you where your time actually went — by the hour, and by the kind of work it was. Everything stays on your machine — macOS is the first platform it runs on.
 
 ## What it shows

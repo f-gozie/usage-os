@@ -33,21 +33,21 @@ export function WeekView({ date, onDateChange, onOpenDay }: WeekViewProps) {
 
   const deepestLabel =
     data?.deepest_day != null
-      ? days[data.deepest_day].toLocaleDateString(undefined, { weekday: "short" })
+      ? days[data.deepest_day].toLocaleDateString("zh-CN", { weekday: "short" })
       : "—";
 
   return (
     <div>
       <DateStepper
-        title={isCurrentWeek ? "This week" : formatWeekRange(date)}
+        title={isCurrentWeek ? "本周" : formatWeekRange(date)}
         atLatest={isCurrentWeek}
         onPrev={() => onDateChange(addDays(date, -7))}
         onNext={() => onDateChange(addDays(date, 7))}
         onRefresh={refresh}
         onLatest={() => onDateChange(new Date())}
-        latestLabel="This week"
-        prevLabel="Previous week"
-        nextLabel="Next week"
+        latestLabel="本周"
+        prevLabel="前一周"
+        nextLabel="后一周"
       />
 
       {captureProblem && (
@@ -68,22 +68,22 @@ export function WeekView({ date, onDateChange, onOpenDay }: WeekViewProps) {
       ) : data ? (
         <>
           <div className="mb-6 flex border-[3px] border-edge">
-            <StatTile value={formatDuration(data.total_active_secs)} label="Active this week" className="px-[18px]" />
+            <StatTile value={formatDuration(data.total_active_secs)} label="本周活跃时长" className="px-[18px]" />
             <StatTile
               value={formatDuration(data.avg_active_secs)}
-              label="Avg / day"
+              label="日均活跃"
               className="border-l-2 border-edge px-[18px]"
             />
             <StatTile
               value={deepestLabel}
-              label="Deepest day"
+              label="最专注的一天"
               colorVar="var(--c-deep)"
               className="border-l-2 border-edge px-[18px]"
             />
           </div>
 
           <div className="mb-3 flex items-center gap-2.5 font-display text-base uppercase tracking-[0.04em]">
-            This week
+            本周
             <span className="h-0.5 flex-1 bg-edge" />
           </div>
 
@@ -92,7 +92,7 @@ export function WeekView({ date, onDateChange, onOpenDay }: WeekViewProps) {
               const slice = data.days[i];
               const isToday = isSameDay(d, today);
               const nowMinutes = isToday ? (Date.now() / 1000 - dayStarts[i]) / 60 : null;
-              const label = `${d.toLocaleDateString(undefined, { weekday: "short" })} ${d.getDate()}`;
+              const label = `${d.toLocaleDateString("zh-CN", { weekday: "short" })} ${d.getDate()}`;
               return (
                 <button
                   key={dayStarts[i]}
@@ -128,7 +128,7 @@ export function WeekView({ date, onDateChange, onOpenDay }: WeekViewProps) {
           </div>
 
           <p className="mt-[18px] text-center text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">
-            Click a day to open it ↑
+            点击日期查看详情 ↑
           </p>
         </>
       ) : null}

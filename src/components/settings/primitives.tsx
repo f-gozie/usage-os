@@ -106,7 +106,7 @@ export function ModePill({ mode }: { mode: string }) {
         exclude ? "bg-edge text-bg" : "bg-bg text-fg",
       )}
     >
-      {exclude ? "Excluded" : "Private"}
+      {exclude ? "已排除" : "隐私"}
     </span>
   );
 }

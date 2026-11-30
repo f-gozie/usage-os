@@ -28,9 +28,9 @@ describe("WeekView", () => {
     const { getByText, getAllByRole } = render(
       <WeekView date={date} onDateChange={() => {}} onOpenDay={() => {}} />,
     );
-    expect(getByText("Active this week")).toBeInTheDocument();
+    expect(getByText("本周活跃时长")).toBeInTheDocument();
     expect(getByText("2h 20m")).toBeInTheDocument(); // total
-    expect(getByText("Avg / day")).toBeInTheDocument();
+    expect(getByText("日均活跃")).toBeInTheDocument();
     // One mini-dial per day.
     expect(getAllByRole("img")).toHaveLength(7);
   });

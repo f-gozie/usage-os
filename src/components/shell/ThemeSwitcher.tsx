@@ -13,7 +13,7 @@ const SWATCH: Record<Theme, string> = {
 export function ThemeSwitcher() {
   const { theme, setTheme } = useTheme();
   return (
-    <div role="group" aria-label="Theme" className="flex items-center gap-1.5">
+    <div role="group" aria-label="主题" className="flex items-center gap-1.5">
       {THEMES.map((t) => {
         const active = t === theme;
         return (
