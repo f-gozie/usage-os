@@ -291,3 +291,24 @@ titles from private windows, against the README's promise.
 - [x] **Shipped in [v0.1.6](https://github.com/f-gozie/usage-os/releases/tag/v0.1.6)** (PR #48;
       tag on merge commit `c253b07`). Cask and landing link bumped.
 
+
+## More than one language (D77) — branch `feat/strings-file`
+
+A fork (`huangpd/usage-os`, 2026-11-30) translated the app into Simplified Chinese by replacing
+the English text in place, which can't be merged back. Three steps so a language is a folder of
+files instead of a fork.
+
+- [x] Step 1: all screen text read from `src/locales/en/` (about 290 strings across shell,
+      onboarding, settings and the views). No rendered change; no test was edited and all 97
+      pass. English is still the only language and nothing picks one yet.
+- [ ] Step 1 not seen in the running app yet.
+- [ ] Step 2: the recap facts stop carrying English fragments ("in the morning", "in Figma");
+      one Rust function per language writes the recap, tray menu and notification text. Rust
+      reads the Mac's language and passes it to the screens.
+- [ ] Step 3: add Simplified Chinese (`zh-Hans`), including the Automation prompt through
+      `src-tauri/infoplist/zh-Hans.lproj/InfoPlist.strings`. Checked on a copy of the built app
+      that macOS picks that folder for a Simplified Chinese Mac; not yet seen in a real build.
+- [ ] Open: Jost and Anton have no Chinese characters. Body text falls back to the system
+      font; the poster headings need a display font chosen or the fallback accepted.
+- [ ] Open: straight apostrophes in the two capture-health warnings (`shell.captureHealth`),
+      carried over unchanged.

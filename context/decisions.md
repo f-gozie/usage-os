@@ -375,3 +375,25 @@ The time and the app still count, and the window is *not* marked private, becaus
 
 _Changed: `src-tauri/src/capture/macos/browser.rs` (`Unverified`, `Normal { url, title }` from one script call, `opens_web_pages`, `is_unverifiable_browser`, `classify`, 3 tests), `src-tauri/src/capture/macos/terminal.rs` (`is_terminal`), `src-tauri/src/capture/macos/mod.rs`, `src-tauri/Cargo.toml` (`objc2-uniform-type-identifiers`, NSURL/NSArray features), `README.md`, `src/components/onboarding/Onboarding.tsx`, `src/views/SettingsView.tsx`._
 
+
+### D77 — Screen text lives in one folder per language, with no translation library
+**A fork translated the app into Simplified Chinese by editing 46 files in place** (`huangpd/usage-os`, 2026-11-30). It can't be merged back and goes stale at the next release, because every string was hardcoded in its component.
+
+**Decision:**
+- All screen text lives in `src/locales/<language>/`, split by area (`shell`, `onboarding`, `settings`, `views`). Components read `strings.<area>.<key>` from `@/locales`.
+- Every language must have exactly the shape of the English one (`Strings = typeof en`), so the type checker fails the build when a string is missing.
+- Text with a variable or a plural is a function. A sentence with markup inside it is a function that returns JSX, so a translator can reorder the whole sentence. That is why the files are `.tsx`.
+- The app follows the Mac's language and falls back to English. No language picker.
+- The recap gets one Rust function per language, not a string table: its sentences don't translate word for word. Numbers are still computed in Rust (hard rule 6).
+- Translations other than English are community-maintained and labelled as such.
+
+**Alternatives rejected:**
+- A translation library (react-i18next and similar). The typed object already gives missing-key errors, variables and plurals, with no dependency.
+- JSON files. They can't hold a sentence with markup or a plural without a template syntax on top.
+
+**Consequences:**
+- Every new piece of screen text goes in the strings folder, not in the component.
+- Tests keep asserting on English text and run in English.
+- Fonts without a language's characters fall back to the system font; the poster headings lose their look in those languages until a display font is chosen.
+
+_Changed so far (step 1, screens only): `src/locales/`, 42 files under `src/` that now read from it. The recap, tray menu, notification and Automation prompt are still English-only in Rust and `Info.plist`._
