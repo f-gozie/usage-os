@@ -55,11 +55,20 @@ None. English is unchanged: the recap, its prompt and its cache key are byte-ide
 
 `tsc` and `vitest` re-run green after them.
 
+## Fixed after the review (same day)
+- Category names go by built-in category: `Lang::category_name(slug, stored)` translates only a built-in category still carrying one of its default names (the pre-0006 ones included). `create_category` stores what was typed. `update_category` keeps the stored name when the name shown was not changed. The reverse mapping is gone.
+- Day and Timeline legends take their fallback names from the strings (`views.common.defaultCategories`).
+- The language is the first preferred language that has a translation (`locale::pick`).
+- The Accessibility heading and the Automation prompt wording.
+- Tests added: tag mapping, preferred-language order, category names by slug (Rust); week range and legend names in Chinese (TS). The `update_category` path itself has no test, and none of this was re-run in the app.
+
+Gates after these: fmt ✅ · clippy ✅ · cargo test ✅ 195 · tsc ✅ · vitest ✅ 101 · bindings fresh ✅.
+
 ## Manual TODO
-- [ ] Category names by slug (cross-model confirmed).
-- [ ] Legend fallback names in Chinese.
-- [ ] Language from the first supported preferred language.
-- [ ] The two Chinese copy fixes above.
+- [x] Category names by slug (cross-model confirmed).
+- [x] Legend fallback names in Chinese.
+- [x] Language from the first supported preferred language.
+- [x] The two Chinese copy fixes above.
 - [ ] A native speaker reads the Chinese text.
 - [ ] Tests for `formatWeekRange` in another language and the unasserted `recap_zh` branches.
 

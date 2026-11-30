@@ -324,4 +324,7 @@ files instead of a fork.
 - [ ] Open: straight apostrophes in the two capture-health warnings (`shell.captureHealth`),
       carried over unchanged. The Uncategorized list says "showing as Other" in English while
       the category is called "Uncategorized".
-- [ ] Not done: `/usageos-review`, a PR, README and changelog lines.
+- [x] `/usageos-review` (`reviews/2026-11-30-languages.md`): no criticals; five Chinese-only
+      warnings fixed the same day (category names by slug, legend fallback names, first
+      supported preferred language, two copy fixes). Not re-run in the app after those fixes.
+- [ ] Not done: a PR, README and changelog lines, a note to `huangpd`.

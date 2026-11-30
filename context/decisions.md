@@ -405,3 +405,5 @@ _D77 addendum (2026-11-30, steps 2 and 3):_
 - Each language's Automation prompt is one `InfoPlist.strings` file under `src-tauri/infoplist/<language>.lproj/`, mapped by name in `tauri.conf.json` `resources` (a glob flattens the folder).
 
 _Changed: `src-tauri/src/locale.rs`, `src-tauri/src/recap_zh.rs`, `rollup.rs` (`Part`, `FocusFact.hour`, `render_recap`), `lib.rs` (category names, tray, notification, the `language` init script), `src/locales/zh-Hans/`, `src/locales/index.ts`, date call sites, `src-tauri/infoplist/`, `tauri.conf.json`, `tsconfig.json` (`ES2021.Intl` for `formatRange`)._
+
+_D77 addendum 2 (2026-11-30, from the review — `reviews/2026-11-30-languages.md`):_ default category names are translated by built-in category (slug), not by name, and only while the stored name is one of that category's defaults. Nothing is mapped back on save: an unchanged name keeps what is stored, a changed one is stored as typed. The language is the first of the Mac's preferred languages that has a translation, so it matches the language macOS picks for the permission prompt.
