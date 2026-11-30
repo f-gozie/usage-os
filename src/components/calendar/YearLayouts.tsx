@@ -3,12 +3,13 @@ import { memo, useCallback } from "react";
 import { dayFromEvent, YearCell } from "@/components/calendar/YearGrid";
 import type { DayModel } from "@/components/calendar/yearModel";
 import { cn } from "@/lib/utils";
+import { strings } from "@/locales";
 
 /** Sunday-first, matching the shipped `weekDays()` and the Week view. Two week-starts in one
  *  app would be a bug, so the wall calendar follows the app rather than the other way round. */
-const DOW = ["S", "M", "T", "W", "T", "F", "S"];
+const DOW = strings.views.calendar.weekdaysNarrow;
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS = strings.views.calendar.monthsShort;
 
 const DAY_TICKS = Array.from({ length: 31 }, (_, i) => (i === 0 || (i + 1) % 5 === 0 ? i + 1 : ""));
 

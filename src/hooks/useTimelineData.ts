@@ -2,6 +2,7 @@ import { useCallback } from "react";
 
 import { useViewData, type ViewDataState } from "@/hooks/useViewData";
 import { getTimeline, type TimelineView } from "@/lib/tauri";
+import { strings } from "@/locales";
 
 export type TimelineDataState = ViewDataState<TimelineView>;
 
@@ -15,5 +16,5 @@ export function useTimelineData(
     () => getTimeline(startUnix, endUnix),
     [startUnix, endUnix],
   );
-  return useViewData(fetchTimeline, [startUnix, endUnix], live, "Couldn’t load this timeline.");
+  return useViewData(fetchTimeline, [startUnix, endUnix], live, strings.shell.loadError.timeline);
 }

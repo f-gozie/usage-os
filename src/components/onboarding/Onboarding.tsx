@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 
 import { GrantedPill } from "@/components/ui/GrantedPill";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -9,16 +9,34 @@ import {
   setLaunchAtLogin,
 } from "@/lib/tauri";
 import { autoUpdateEnabled, setAutoUpdateEnabled } from "@/lib/updater";
+import { strings } from "@/locales";
+
+const t = strings.onboarding;
 
 const STEPS = [
-  "Welcome",
-  "Your privacy",
-  "Accessibility",
-  "Automation",
-  "Background",
-  "Updates",
-  "Ready",
+  t.welcome.step,
+  t.privacy.step,
+  t.accessibility.step,
+  t.automation.step,
+  t.background.step,
+  t.updates.step,
+  t.ready.step,
 ];
+
+const WHY_COLORS = ["var(--c-deep)", "var(--c-comms)", "var(--c-research)"];
+
+function why(points: string[]): [string, string][] {
+  return points.map((text, i) => [WHY_COLORS[i], text]);
+}
+
+function lines(parts: string[]) {
+  return parts.map((line, i) => (
+    <Fragment key={i}>
+      {i > 0 && <br />}
+      {line}
+    </Fragment>
+  ));
+}
 
 /**
  * First-run onboarding: Welcome → Privacy → Accessibility → Automation → Background → Updates →
@@ -97,57 +115,34 @@ export function Onboarding({ onComplete }: { onComplete: () => void }) {
               <>
                 <BuildingWordmark />
                 <div className="ob-copy">
-                  <Eyebrow>A private, on-device time tracker</Eyebrow>
-                  <H>
-                    Where did your <span className="text-c-research">day</span> go?
-                  </H>
-                  <Lead>
-                    Your computer already knows how you spent today. UsageOS quietly keeps track, then
-                    tells you the story — where you focused, what pulled you away, and where the
-                    hours actually went.
-                  </Lead>
+                  <Eyebrow>{t.welcome.eyebrow}</Eyebrow>
+                  <H>{t.welcome.heading((w) => <span className="text-c-research">{w}</span>)}</H>
+                  <Lead>{t.welcome.lead}</Lead>
                 </div>
               </>
             )}
 
             {step === 1 && (
               <>
-                <Eyebrow>Your privacy</Eyebrow>
-                <H>
-                  Nothing leaves
-                  <br />
-                  this machine.
-                </H>
-                <Lead>
-                  No cloud, no account, no telemetry. There is no server at all — your data is one
-                  file on your machine, and the code is open for anyone to read.
-                </Lead>
+                <Eyebrow>{t.privacy.eyebrow}</Eyebrow>
+                <H>{lines(t.privacy.heading)}</H>
+                <Lead>{t.privacy.lead}</Lead>
                 <div className="mt-2 flex border-2 border-edge">
-                  <Num value="100%" valueClass="text-c-comms" label="On device" />
-                  <Num value="0" label="Servers" />
-                  <Num value="MIT" valueClass="text-c-research" label="Open source" />
+                  <Num value="100%" valueClass="text-c-comms" label={t.privacy.onDevice} />
+                  <Num value="0" label={t.privacy.servers} />
+                  <Num value="MIT" valueClass="text-c-research" label={t.privacy.openSource} />
                 </div>
               </>
             )}
 
             {step === 2 && (
               <>
-                <Eyebrow>Permission 1 of 2 · why</Eyebrow>
-                <H>
-                  Read what
-                  <br />
-                  you’re working on
-                </H>
-                <Why
-                  items={[
-                    ["var(--c-deep)", "It reads the title of the window you’re using — so it can tell what you were working on, not just which app was open."],
-                    ["var(--c-comms)", "That’s all it reads. It never sees what’s actually on your screen."],
-                    ["var(--c-research)", "Titles stay on this machine, and you can hide any app you don’t want tracked."],
-                  ]}
-                />
+                <Eyebrow>{t.accessibility.eyebrow}</Eyebrow>
+                <H>{lines(t.accessibility.heading)}</H>
+                <Why items={why(t.accessibility.points)} />
                 <GrantBox
-                  label="Accessibility"
-                  sub="Opens System Settings → Privacy."
+                  label={t.accessibility.grantLabel}
+                  sub={t.accessibility.grantSub}
                   granted={accessibility}
                   onGrant={grantAccessibility}
                 />
@@ -156,30 +151,18 @@ export function Onboarding({ onComplete }: { onComplete: () => void }) {
 
             {step === 3 && (
               <>
-                <Eyebrow>Permission 2 of 2 · why</Eyebrow>
-                <H>
-                  See the sites
-                  <br />
-                  you visit
-                </H>
-                <Why
-                  items={[
-                    ["var(--c-deep)", "It reads the address of the page you’re on — so it knows you were reading docs, not scrolling Reddit."],
-                    ["var(--c-comms)", "Works in Chrome, Brave, Edge, Arc, Vivaldi and Opera — you’re asked once for each. Private windows are never read."],
-                    ["var(--c-research)", "Optional — without it, and always in Safari and Firefox, your browser time still counts, just not which pages it went to."],
-                  ]}
-                />
+                <Eyebrow>{t.automation.eyebrow}</Eyebrow>
+                <H>{lines(t.automation.heading)}</H>
+                <Why items={why(t.automation.points)} />
                 <GrantBox
-                  label="Automation"
-                  sub="Prompts your browser the first time."
+                  label={t.automation.grantLabel}
+                  sub={t.automation.grantSub}
                   granted={automation}
                   onGrant={grantAutomation}
                 />
                 {noBrowser && !automation && (
                   <p className="mt-3 text-xs font-medium leading-normal text-muted">
-                    No browser is open, so there’s nothing to ask yet. Open your browser — UsageOS
-                    will request access the first time you use it, or grant it here once it’s
-                    running.
+                    {t.automation.noBrowser}
                   </p>
                 )}
               </>
@@ -187,52 +170,32 @@ export function Onboarding({ onComplete }: { onComplete: () => void }) {
 
             {step === 4 && (
               <>
-                <Eyebrow>In your menu bar</Eyebrow>
-                <H>
-                  Runs quietly in
-                  <br />
-                  the background
-                </H>
-                <Why
-                  items={[
-                    ["var(--c-deep)", "UsageOS lives in your menu bar. Close the window and tracking keeps going — no Dock icon hanging around."],
-                    ["var(--c-comms)", "Start at login and your day is tracked from the moment you sit down. Nothing to remember, nothing to open."],
-                    ["var(--c-research)", "Off by default — turn it on here (recommended), or later in Settings."],
-                  ]}
-                />
+                <Eyebrow>{t.background.eyebrow}</Eyebrow>
+                <H>{lines(t.background.heading)}</H>
+                <Why items={why(t.background.points)} />
                 <GrantBox
-                  label="Start at login"
-                  sub="Adds UsageOS to your Login Items."
+                  label={t.background.grantLabel}
+                  sub={t.background.grantSub}
                   granted={startAtLogin}
                   onGrant={enableStartAtLogin}
-                  grantLabel="Enable"
-                  grantedLabel="Enabled ✓"
+                  grantLabel={t.enable}
+                  grantedLabel={t.enabled}
                 />
               </>
             )}
 
             {step === 5 && (
               <>
-                <Eyebrow>One last thing</Eyebrow>
-                <H>
-                  Keep it
-                  <br />
-                  up to date
-                </H>
-                <Why
-                  items={[
-                    ["var(--c-deep)", "UsageOS can ask GitHub once a day whether a newer version exists. It sends only the version number — never your activity or any tracked data."],
-                    ["var(--c-comms)", "It’s how fixes reach you, and every update is signed so a tampered one can’t install."],
-                    ["var(--c-research)", "Off by default. Turn it on here (recommended), or anytime in Settings."],
-                  ]}
-                />
+                <Eyebrow>{t.updates.eyebrow}</Eyebrow>
+                <H>{lines(t.updates.heading)}</H>
+                <Why items={why(t.updates.points)} />
                 <GrantBox
-                  label="Automatic updates"
-                  sub="Recommended. Change anytime in Settings."
+                  label={t.updates.grantLabel}
+                  sub={t.updates.grantSub}
                   granted={autoUpdate}
                   onGrant={enableAutoUpdate}
-                  grantLabel="Enable"
-                  grantedLabel="Enabled ✓"
+                  grantLabel={t.enable}
+                  grantedLabel={t.enabled}
                 />
               </>
             )}
@@ -240,16 +203,14 @@ export function Onboarding({ onComplete }: { onComplete: () => void }) {
             {step === 6 && (
               <>
                 <Motif ready />
-                <Eyebrow>You’re all set</Eyebrow>
-                <H>That’s it.</H>
-                <Lead>
-                  UsageOS is tracking quietly from here. Open it whenever you want to look — there’s
-                  nothing to keep up with.
-                </Lead>
+                <Eyebrow>{t.ready.eyebrow}</Eyebrow>
+                <H>{t.ready.heading}</H>
+                <Lead>{t.ready.lead}</Lead>
                 {!(accessibility && automation) && (
                   <p className="mt-3.5 text-xs font-medium leading-normal text-muted">
-                    Running with app-level data for now — you’ll see apps but not titles, projects
-                    or sites. Grant the rest anytime in <b>Settings</b>.
+                    {t.ready.degraded((w) => (
+                      <b>{w}</b>
+                    ))}
                   </p>
                 )}
               </>
@@ -262,39 +223,37 @@ export function Onboarding({ onComplete }: { onComplete: () => void }) {
               <span aria-hidden className="invisible">·</span>
             ) : (
               <FootButton variant="out" onClick={back}>
-                ← Back
+                {t.back}
               </FootButton>
             )}
 
-            {step === 0 && (
-              <FootButton onClick={next}>Get started →</FootButton>
-            )}
-            {step === 1 && <FootButton onClick={next}>Continue →</FootButton>}
+            {step === 0 && <FootButton onClick={next}>{t.welcome.next}</FootButton>}
+            {step === 1 && <FootButton onClick={next}>{t.continue}</FootButton>}
             {step === 2 &&
               (accessibility ? (
-                <FootButton onClick={next}>Continue →</FootButton>
+                <FootButton onClick={next}>{t.continue}</FootButton>
               ) : (
-                <FootButton variant="ghost" onClick={next}>Maybe later</FootButton>
+                <FootButton variant="ghost" onClick={next}>{t.accessibility.skip}</FootButton>
               ))}
             {step === 3 &&
               (automation ? (
-                <FootButton onClick={next}>Continue →</FootButton>
+                <FootButton onClick={next}>{t.continue}</FootButton>
               ) : (
-                <FootButton variant="ghost" onClick={next}>Skip</FootButton>
+                <FootButton variant="ghost" onClick={next}>{t.automation.skip}</FootButton>
               ))}
             {step === 4 &&
               (startAtLogin ? (
-                <FootButton onClick={next}>Continue →</FootButton>
+                <FootButton onClick={next}>{t.continue}</FootButton>
               ) : (
-                <FootButton variant="ghost" onClick={next}>Not now</FootButton>
+                <FootButton variant="ghost" onClick={next}>{t.notNow}</FootButton>
               ))}
             {step === 5 &&
               (autoUpdate ? (
-                <FootButton onClick={next}>Continue →</FootButton>
+                <FootButton onClick={next}>{t.continue}</FootButton>
               ) : (
-                <FootButton variant="ghost" onClick={next}>Not now</FootButton>
+                <FootButton variant="ghost" onClick={next}>{t.notNow}</FootButton>
               ))}
-            {step === 6 && <FootButton onClick={onComplete}>Open my day →</FootButton>}
+            {step === 6 && <FootButton onClick={onComplete}>{t.ready.next}</FootButton>}
           </div>
         </div>
       </div>
@@ -354,7 +313,7 @@ function GrantBox({
   sub,
   granted,
   onGrant,
-  grantLabel = "Grant access",
+  grantLabel = t.grantAccess,
   grantedLabel,
 }: {
   label: string;

@@ -6,6 +6,9 @@ import { arcPath, DIAL_CENTER, DIAL_VIEWBOX, minutesSinceMidnight, polar } from 
 import { summarizeRun } from "@/lib/runs";
 import type { CategoryRun, CoverageGap } from "@/lib/tauri";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { strings } from "@/locales";
+
+const t = strings.views;
 
 const TRACK_RADIUS = 99;
 const OUTER_RADIUS = 110;
@@ -145,7 +148,7 @@ export function Dial({
       <svg
         viewBox={`0 0 ${DIAL_VIEWBOX} ${DIAL_VIEWBOX}`}
         role="img"
-        aria-label="24-hour activity dial"
+        aria-label={t.dial.label}
         className="block w-full"
         style={{ overflow: "visible" }}
       >
@@ -164,7 +167,7 @@ export function Dial({
             strokeWidth={20}
             strokeDasharray="3 7"
           >
-            <title>{`UsageOS wasn’t running · ${g.label}`}</title>
+            <title>{t.dial.notRunning(g.label)}</title>
           </path>
         ))}
         <circle cx={DIAL_CENTER} cy={DIAL_CENTER} r={OUTER_RADIUS} fill="none" stroke="var(--edge)" strokeWidth={2} />
@@ -227,7 +230,7 @@ export function Dial({
       {/* centre figure */}
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
         <div className="font-display text-[42px] leading-[0.82]">{activeLabel}</div>
-        <div className="mt-[5px] text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">Active</div>
+        <div className="mt-[5px] text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">{t.common.active}</div>
       </div>
 
       {/* hover tooltip */}

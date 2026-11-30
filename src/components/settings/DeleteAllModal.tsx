@@ -4,8 +4,10 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { TextInput } from "@/components/ui/TextInput";
 import { deleteAllData } from "@/lib/tauri";
+import { strings } from "@/locales";
 
-const CONFIRM_WORD = "DELETE";
+const t = strings.settings;
+const CONFIRM_WORD = t.deleteAll.confirmWord;
 
 export interface DeleteAllModalProps {
   open: boolean;
@@ -33,7 +35,7 @@ export function DeleteAllModal({ open, onClose, onDeleted }: DeleteAllModalProps
       await onDeleted();
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn’t delete the data.");
+      setError(e instanceof Error ? e.message : t.deleteAll.failed);
     } finally {
       setBusy(false);
     }
@@ -43,27 +45,27 @@ export function DeleteAllModal({ open, onClose, onDeleted }: DeleteAllModalProps
     <Modal
       open={open}
       onClose={onClose}
-      title="Delete all data"
+      title={t.deleteAll.title}
       danger
       className="max-w-[400px]"
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={busy}>
-            Cancel
+            {t.cancel}
           </Button>
           <Button variant="danger" onClick={confirm} disabled={busy || text !== CONFIRM_WORD}>
-            Delete everything
+            {t.deleteAll.confirm}
           </Button>
         </>
       }
     >
       <p className="text-[12.5px] font-semibold leading-relaxed text-c-research">
-        This wipes every recorded event from{" "}
-        <code className="font-sans">usage.db</code>. Your categories, rules and exclusions stay. It
-        cannot be undone.
+        {t.deleteAll.warning((text) => (
+          <code className="font-sans">{text}</code>
+        ))}
       </p>
       <TextInput
-        label={`Type ${CONFIRM_WORD} to confirm`}
+        label={t.deleteAll.confirmLabel(CONFIRM_WORD)}
         value={text}
         onChange={(e) => setText(e.target.value)}
         autoFocus

@@ -4,6 +4,9 @@ import { AppIcon } from "@/components/ui/AppIcon";
 import { categoryColorVar } from "@/lib/categories";
 import type { InstalledApp } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
+import { strings } from "@/locales";
+
+const t = strings.settings;
 
 export interface AppPickerProps {
   apps: InstalledApp[];
@@ -28,7 +31,7 @@ export function AppPicker({ apps, selected, onToggle, conflictFor }: AppPickerPr
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Search your apps…"
+        placeholder={t.appPicker.searchPlaceholder}
         className="mb-2 w-full border-2 border-edge bg-bg px-3 py-2 text-sm font-semibold text-fg placeholder:font-medium placeholder:text-muted focus:border-c-deep focus:outline-none"
       />
       <div className="grid max-h-52 grid-cols-[repeat(auto-fill,minmax(92px,1fr))] gap-2 overflow-auto border-2 border-edge bg-bg p-2">
@@ -40,7 +43,7 @@ export function AppPicker({ apps, selected, onToggle, conflictFor }: AppPickerPr
               type="button"
               key={a.name}
               onClick={() => onToggle(a.name)}
-              title={conflict ? `Already in ${conflict.name}` : a.name}
+              title={conflict ? t.appPicker.alreadyIn(conflict.name) : a.name}
               className={cn(
                 "relative flex flex-col items-center gap-1.5 border-2 border-transparent p-2 text-fg",
                 isSel ? "border-c-deep" : "hover:border-rule",
@@ -65,7 +68,7 @@ export function AppPicker({ apps, selected, onToggle, conflictFor }: AppPickerPr
         })}
         {filtered.length === 0 && (
           <p className="col-span-full p-2 text-xs text-muted">
-            {apps.length === 0 ? "Loading your apps…" : `No apps match “${q}”.`}
+            {apps.length === 0 ? t.appPicker.loading : t.appPicker.noMatch(q)}
           </p>
         )}
       </div>
@@ -81,7 +84,7 @@ export function AppPicker({ apps, selected, onToggle, conflictFor }: AppPickerPr
               {a.name}
               <button
                 type="button"
-                aria-label={`Remove ${a.name}`}
+                aria-label={t.remove(a.name)}
                 onClick={() => onToggle(a.name)}
                 className="text-muted hover:text-c-research"
               >

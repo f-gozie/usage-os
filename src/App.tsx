@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 
 import { Onboarding } from "@/components/onboarding/Onboarding";
 import { AppShell } from "@/components/shell/AppShell";
@@ -7,6 +7,7 @@ import { UpdateBanner } from "@/components/UpdateBanner";
 import { loadIconMap } from "@/lib/appIcons";
 import { formatDayParts, formatMonthYear, formatWeekRange } from "@/lib/dates";
 import { getSettings, updateSetting } from "@/lib/tauri";
+import { strings } from "@/locales";
 import { maybeAutoCheck, type Update } from "@/lib/updater";
 import { ThemeProvider } from "@/providers/ThemeProvider";
 import { CalendarView } from "@/views/CalendarView";
@@ -85,9 +86,12 @@ function App() {
       </>
     ) : view === "week" ? (
       <>
-        Week of
-        <br />
-        {formatWeekRange(date)}
+        {strings.shell.header.weekOf(formatWeekRange(date)).map((line, i) => (
+          <Fragment key={i}>
+            {i > 0 && <br />}
+            {line}
+          </Fragment>
+        ))}
       </>
     ) : undefined;
 

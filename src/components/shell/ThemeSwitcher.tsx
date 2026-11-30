@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { strings } from "@/locales";
 import { THEMES, THEME_LABELS, useTheme, type Theme } from "@/providers/ThemeProvider";
 
 // Each theme's page colour, shown as a small swatch. Fixed brand identities (mirror
@@ -13,7 +14,7 @@ const SWATCH: Record<Theme, string> = {
 export function ThemeSwitcher() {
   const { theme, setTheme } = useTheme();
   return (
-    <div role="group" aria-label="Theme" className="flex items-center gap-1.5">
+    <div role="group" aria-label={strings.shell.theme.label} className="flex items-center gap-1.5">
       {THEMES.map((t) => {
         const active = t === theme;
         return (

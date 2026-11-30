@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
+import { strings } from "@/locales";
 import {
   getCategories,
   getExclusions,
@@ -57,7 +58,7 @@ export function useSettingsData(): SettingsDataState {
         settings: Object.fromEntries(settings.map((s) => [s.key, s.value])),
       });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn’t load settings.");
+      setError(e instanceof Error ? e.message : strings.shell.loadError.settings);
     } finally {
       setLoading(false);
     }

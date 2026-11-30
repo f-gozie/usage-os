@@ -9,15 +9,16 @@ import {
 } from "react";
 
 import { getSettings, updateSetting } from "@/lib/tauri";
+import { strings } from "@/locales";
 
 /** The three first-class themes (design-system.md). */
 export type Theme = "paper" | "warm" | "black";
 
 export const THEMES: readonly Theme[] = ["paper", "warm", "black"] as const;
 export const THEME_LABELS: Record<Theme, string> = {
-  paper: "Paper",
-  warm: "Warm",
-  black: "Black",
+  paper: strings.shell.theme.paper,
+  warm: strings.shell.theme.warm,
+  black: strings.shell.theme.black,
 };
 
 const SETTING_KEY = "theme";

@@ -1,13 +1,16 @@
 import { cn } from "@/lib/utils";
+import { strings } from "@/locales";
+
+const t = strings.shell.tabs;
 
 export type View = "day" | "week" | "calendar" | "timeline" | "settings";
 
 export const VIEWS: { value: View; label: string }[] = [
-  { value: "day", label: "Day" },
-  { value: "week", label: "Week" },
-  { value: "calendar", label: "Calendar" },
-  { value: "timeline", label: "Timeline" },
-  { value: "settings", label: "Settings" },
+  { value: "day", label: t.day },
+  { value: "week", label: t.week },
+  { value: "calendar", label: t.calendar },
+  { value: "timeline", label: t.timeline },
+  { value: "settings", label: t.settings },
 ];
 
 export interface TabNavProps {

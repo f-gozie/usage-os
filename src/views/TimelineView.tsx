@@ -10,6 +10,9 @@ import { useTimelineData } from "@/hooks/useTimelineData";
 import { CANONICAL_CATEGORIES, categoryColorVar, categoryDisplayName } from "@/lib/categories";
 import { addDays, dayBounds, isSameDay } from "@/lib/dates";
 import { formatClock, formatDuration } from "@/lib/format";
+import { strings } from "@/locales";
+
+const t = strings.views;
 
 // A gap between runs at least this long shows an "Away" marker. Matches the backend's
 // run-split threshold (rollup IDLE_GAP_ENDS_RUN_SECS) — D34a dogfood-tunable.
@@ -37,7 +40,7 @@ export function TimelineView({ date, onDateChange }: TimelineViewProps) {
       <DateStepper
         title={
           isToday
-            ? "Today"
+            ? t.common.today
             : date.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })
         }
         atLatest={isToday}
@@ -45,9 +48,9 @@ export function TimelineView({ date, onDateChange }: TimelineViewProps) {
         onNext={() => onDateChange(addDays(date, 1))}
         onRefresh={refresh}
         onLatest={() => onDateChange(new Date())}
-        latestLabel="Today"
-        prevLabel="Previous day"
-        nextLabel="Next day"
+        latestLabel={t.common.today}
+        prevLabel={t.common.previousDay}
+        nextLabel={t.common.nextDay}
       />
 
       {captureProblem && (
@@ -91,7 +94,7 @@ export function TimelineView({ date, onDateChange }: TimelineViewProps) {
                   })}
               </div>
               <p className="mt-4 text-center text-[11px] font-medium text-muted">
-                Each block is a stretch of one kind of work. Click one to see every app switch inside it.
+                {t.timeline.hint}
               </p>
             </>
           )}
@@ -125,7 +128,7 @@ function AwayRow({ secs }: { secs: number }) {
     <div className="-mx-2.5 grid grid-cols-[50px_1fr] items-center gap-4 border-t border-rule px-2.5 py-[9px]">
       <div />
       <div className="flex items-center gap-3 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted">
-        <span>Away · {formatDuration(secs)}</span>
+        <span>{t.timeline.away(formatDuration(secs))}</span>
         <span className="flex-1 border-t-2 border-dotted border-rule" />
       </div>
     </div>
@@ -143,7 +146,7 @@ function NowRow() {
           className="h-0 w-0 border-y-[5px] border-l-[8px] border-y-transparent"
           style={{ borderLeftColor: "var(--now)" }}
         />
-        Now
+        {t.timeline.now}
         <span className="h-0.5 flex-1" style={{ background: "var(--now)" }} />
       </div>
     </div>
@@ -157,8 +160,8 @@ function EmptyState({ unrecorded }: { unrecorded: boolean }) {
     <div className="flex flex-col items-center gap-2 border-2 border-dashed border-edge px-6 py-16 text-center">
       <p className="text-sm font-medium text-muted">
         {unrecorded
-          ? "UsageOS wasn’t running on this day, so there’s nothing to show."
-          : "No activity tracked for this day."}
+          ? t.timeline.notRunning
+          : t.timeline.empty}
       </p>
     </div>
   );

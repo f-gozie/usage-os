@@ -1,3 +1,5 @@
+import { strings } from "@/locales";
+
 export interface RecapCardProps {
   text: string;
 }
@@ -7,7 +9,7 @@ export function RecapCard({ text }: RecapCardProps) {
   return (
     <div className="border-[3px] border-edge bg-surface px-[18px] py-4">
       <div className="mb-2.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted">
-        Daily recap
+        {strings.views.ui.recapCard.title}
       </div>
       <p className="text-[17px] font-medium leading-[1.45]">{text}</p>
     </div>

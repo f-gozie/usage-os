@@ -17,6 +17,9 @@ import { addDays, dayBounds, isSameDay } from "@/lib/dates";
 import { formatClock, formatDuration } from "@/lib/format";
 import { summarizeRun } from "@/lib/runs";
 import { type CategoryRun } from "@/lib/tauri";
+import { strings } from "@/locales";
+
+const t = strings.views;
 
 export interface DayViewProps {
   date: Date;
@@ -80,7 +83,7 @@ export function DayView({ date, onDateChange, back }: DayViewProps) {
             onClick={back.onBack}
             className="border-b-2 border-rule pb-0.5 hover:border-edge hover:text-fg"
           >
-            ← {back.label}
+            {t.day.back(back.label)}
           </button>
         </div>
       )}
@@ -88,7 +91,7 @@ export function DayView({ date, onDateChange, back }: DayViewProps) {
       <DateStepper
         title={
           isToday
-            ? "Today"
+            ? t.common.today
             : date.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })
         }
         atLatest={isToday}
@@ -96,9 +99,9 @@ export function DayView({ date, onDateChange, back }: DayViewProps) {
         onNext={() => onDateChange(addDays(date, 1))}
         onRefresh={refreshAll}
         onLatest={() => onDateChange(new Date())}
-        latestLabel="Today"
-        prevLabel="Previous day"
-        nextLabel="Next day"
+        latestLabel={t.common.today}
+        prevLabel={t.common.previousDay}
+        nextLabel={t.common.nextDay}
       />
 
       {captureProblem && (
@@ -135,16 +138,16 @@ export function DayView({ date, onDateChange, back }: DayViewProps) {
 
             <div>
               <div className="flex border-t-[3px] border-edge">
-                <StatTile value={formatDuration(activeSecs)} label="Active" />
+                <StatTile value={formatDuration(activeSecs)} label={t.common.active} />
                 <StatTile
                   value={topCategory ? formatDuration(topCategory.secs) : "—"}
-                  label={topCategory ? topCategory.name : "Top category"}
+                  label={topCategory ? topCategory.name : t.day.topCategory}
                   colorVar={topCategory ? categoryColorVar(topCategory.slug, topCategory.color) : undefined}
                   className="border-l-2 border-edge pl-3.5"
                 />
                 <StatTile
                   value={`${focusPct}%`}
-                  label="Focus"
+                  label={t.common.focus}
                   colorVar="var(--c-research)"
                   className="border-l-2 border-edge pl-3.5"
                 />
@@ -191,7 +194,7 @@ function Ledger({
   return (
     <>
       <div className="mb-3 mt-[26px] flex items-center gap-2.5 font-display text-base uppercase tracking-[0.04em]">
-        Where it went
+        {t.common.whereItWent}
         <span className="h-0.5 flex-1 bg-edge" />
       </div>
       <div>

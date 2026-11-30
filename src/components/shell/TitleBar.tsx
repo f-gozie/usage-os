@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { getWatcherStatus } from "@/lib/tauri";
+import { strings } from "@/locales";
 
 /** The window titlebar. With the Overlay title-bar style the macOS traffic lights sit
  *  at the left (so we leave room and don't draw fake ones); the bar is the drag region.
@@ -47,7 +48,7 @@ function TrackingStatus() {
         className={healthy ? "h-2 w-2 animate-pulse rounded-full" : "h-2 w-2 rounded-full"}
         style={{ background: healthy ? "var(--c-comms)" : "var(--c-research)" }}
       />
-      {healthy ? "Tracking" : "Capture issue"}
+      {healthy ? strings.shell.titleBar.tracking : strings.shell.titleBar.captureIssue}
     </span>
   );
 }

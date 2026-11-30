@@ -1,3 +1,5 @@
+import { strings } from "@/locales";
+
 export interface InspectorDetail {
   colorVar: string;
   /** Category name, e.g. "Deep work". */
@@ -17,7 +19,7 @@ export interface DetailInspectorProps {
  *  as the inspect surface. */
 export function DetailInspector({
   detail,
-  emptyHint = "Click any block on the dial to see the session.",
+  emptyHint = strings.views.ui.detailInspector.emptyHint,
 }: DetailInspectorProps) {
   return (
     <div className="mt-[18px] flex min-h-16 items-center gap-[15px] border-2 border-dashed border-edge px-4 py-3.5">
