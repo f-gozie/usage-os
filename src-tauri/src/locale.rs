@@ -18,9 +18,18 @@ pub struct Text {
     pub permission_lost_title: &'static str,
     pub permission_lost_body: &'static str,
     pub uncategorized: &'static str,
-    /// The default category names, English to this language.
+    /// This language's name for each built-in category, by slug. Empty for English.
     default_categories: &'static [(&'static str, &'static str)],
 }
+
+/// Every English name a built-in category has shipped with, by slug.
+const DEFAULT_CATEGORY_NAMES: &[(&str, &[&str])] = &[
+    ("deep", &["Work", "Deep work"]),
+    ("research", &["Browsing", "Research"]),
+    ("comms", &["Messaging", "Comms"]),
+    ("breaks", &["Entertainment", "Breaks"]),
+    ("personal", &["Personal"]),
+];
 
 const EN: Text = Text {
     tray_open: "Open UsageOS",
@@ -45,22 +54,24 @@ const ZH_HANS: Text = Text {
          右键点按菜单栏里的 UsageOS 图标即可修复。",
     uncategorized: "未分类",
     default_categories: &[
-        ("Work", "工作"),
-        ("Browsing", "浏览"),
-        ("Messaging", "通讯"),
-        ("Entertainment", "娱乐"),
-        ("Personal", "个人"),
+        ("deep", "工作"),
+        ("research", "浏览"),
+        ("comms", "通讯"),
+        ("breaks", "娱乐"),
+        ("personal", "个人"),
     ],
 };
 
 impl Lang {
-    /// From a language tag such as "zh-Hans-CN". A language with no translation is English.
-    pub fn from_tag(tag: &str) -> Lang {
+    /// The language for a tag such as "zh-Hans-CN", or `None` when there is no translation.
+    pub fn from_tag(tag: &str) -> Option<Lang> {
         let tag = tag.to_ascii_lowercase();
-        if tag.starts_with("zh-hans") || matches!(tag.as_str(), "zh" | "zh-cn" | "zh-sg") {
-            Lang::ZhHans
+        if tag == "en" || tag.starts_with("en-") {
+            Some(Lang::En)
+        } else if tag.starts_with("zh-hans") || matches!(tag.as_str(), "zh" | "zh-cn" | "zh-sg") {
+            Some(Lang::ZhHans)
         } else {
-            Lang::En
+            None
         }
     }
 
@@ -79,46 +90,52 @@ impl Lang {
         }
     }
 
-    /// A default category's name in this language. A name the user chose is left alone.
-    pub fn category_name(self, stored: &str) -> String {
-        self.text()
-            .default_categories
-            .iter()
-            .find(|(en, _)| *en == stored)
+    /// The name to show for a category. A built-in category still carrying one of its default
+    /// names is shown in this language; a name the user chose is left alone.
+    pub fn category_name(self, slug: Option<&str>, stored: &str) -> String {
+        let is_default = |slug: &str| {
+            DEFAULT_CATEGORY_NAMES
+                .iter()
+                .any(|(s, names)| *s == slug && names.contains(&stored))
+        };
+        slug.filter(|slug| is_default(slug))
+            .and_then(|slug| {
+                self.text()
+                    .default_categories
+                    .iter()
+                    .find(|(s, _)| *s == slug)
+            })
             .map_or(stored, |(_, local)| local)
             .to_string()
     }
-
-    /// The reverse of [`Lang::category_name`], so saving a default category from a translated
-    /// Settings screen doesn't turn its translation into a custom name.
-    pub fn stored_category_name(self, shown: &str) -> String {
-        self.text()
-            .default_categories
-            .iter()
-            .find(|(_, local)| *local == shown)
-            .map_or(shown, |(en, _)| en)
-            .to_string()
-    }
 }
 
-/// The app's language for this run.
+/// The app's language for this run: the first of the Mac's preferred languages that has a
+/// translation, else English.
 pub fn current() -> Lang {
     static LANG: OnceLock<Lang> = OnceLock::new();
-    *LANG.get_or_init(|| system_tag().map_or(Lang::En, |tag| Lang::from_tag(&tag)))
+    *LANG.get_or_init(|| pick(&system_tags()))
 }
 
-/// The first of the Mac's preferred languages (a per-app choice in System Settings included).
+fn pick(tags: &[String]) -> Lang {
+    tags.iter()
+        .find_map(|tag| Lang::from_tag(tag))
+        .unwrap_or(Lang::En)
+}
+
+/// The Mac's preferred languages, in order (a per-app choice in System Settings included).
 #[cfg(all(target_os = "macos", not(test)))]
-fn system_tag() -> Option<String> {
+fn system_tags() -> Vec<String> {
     objc2_foundation::NSLocale::preferredLanguages()
-        .firstObject()
+        .iter()
         .map(|tag| tag.to_string())
+        .collect()
 }
 
 /// Tests and non-macOS builds run in English.
 #[cfg(not(all(target_os = "macos", not(test))))]
-fn system_tag() -> Option<String> {
-    None
+fn system_tags() -> Vec<String> {
+    Vec::new()
 }
 
 #[cfg(test)]
@@ -126,7 +143,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn simplified_chinese_tags_pick_chinese_and_everything_else_english() {
+    fn tags_map_to_the_language_that_has_a_translation() {
         for tag in [
             "zh-Hans-CN",
             "zh-Hans",
@@ -135,30 +152,33 @@ mod tests {
             "zh-SG",
             "zh",
         ] {
-            assert_eq!(Lang::from_tag(tag), Lang::ZhHans, "{tag}");
+            assert_eq!(Lang::from_tag(tag), Some(Lang::ZhHans), "{tag}");
         }
-        for tag in [
-            "en-US",
-            "en-GB",
-            "zh-Hant-TW",
-            "zh-TW",
-            "zh-HK",
-            "ja-JP",
-            "de-DE",
-            "",
-        ] {
-            assert_eq!(Lang::from_tag(tag), Lang::En, "{tag}");
+        for tag in ["en", "en-US", "en-GB", "en-CN"] {
+            assert_eq!(Lang::from_tag(tag), Some(Lang::En), "{tag}");
+        }
+        for tag in ["zh-Hant-TW", "zh-TW", "zh-HK", "ja-JP", "fr-FR", ""] {
+            assert_eq!(Lang::from_tag(tag), None, "{tag}");
         }
     }
 
     #[test]
-    fn only_default_category_names_are_translated_and_the_reverse_restores_them() {
-        assert_eq!(Lang::ZhHans.category_name("Work"), "工作");
-        assert_eq!(Lang::ZhHans.category_name("Deep Work"), "Deep Work");
-        assert_eq!(Lang::En.category_name("Work"), "Work");
+    fn the_first_preferred_language_with_a_translation_wins() {
+        let tags = |list: &[&str]| list.iter().map(|t| t.to_string()).collect::<Vec<_>>();
+        assert_eq!(pick(&tags(&["fr-FR", "zh-Hans-CN", "en-US"])), Lang::ZhHans);
+        assert_eq!(pick(&tags(&["en-US", "zh-Hans-CN"])), Lang::En);
+        assert_eq!(pick(&tags(&["fr-FR", "ja-JP"])), Lang::En);
+        assert_eq!(pick(&[]), Lang::En);
+    }
 
-        assert_eq!(Lang::ZhHans.stored_category_name("工作"), "Work");
-        assert_eq!(Lang::ZhHans.stored_category_name("写作"), "写作");
-        assert_eq!(Lang::En.stored_category_name("工作"), "工作");
+    #[test]
+    fn only_a_built_in_category_with_a_default_name_is_translated() {
+        let zh = Lang::ZhHans;
+        assert_eq!(zh.category_name(Some("deep"), "Work"), "工作");
+        assert_eq!(zh.category_name(Some("deep"), "Deep work"), "工作");
+        assert_eq!(zh.category_name(Some("deep"), "Coding"), "Coding");
+        assert_eq!(zh.category_name(None, "Work"), "Work");
+        assert_eq!(zh.category_name(Some("research"), "Work"), "Work");
+        assert_eq!(Lang::En.category_name(Some("deep"), "Work"), "Work");
     }
 }

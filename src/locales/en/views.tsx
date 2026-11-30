@@ -8,6 +8,13 @@ export const views = {
     active: "Active",
     focus: "Focus",
     whereItWent: "Where it went",
+    defaultCategories: {
+      deep: "Work",
+      research: "Browsing",
+      comms: "Messaging",
+      breaks: "Entertainment",
+      personal: "Personal",
+    },
   },
   duration: {
     hoursMinutes: (h: number, m: number) => `${h}h ${m}m`,

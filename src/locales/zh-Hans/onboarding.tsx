@@ -27,7 +27,7 @@ export const onboarding: Strings["onboarding"] = {
   accessibility: {
     step: "辅助功能",
     eyebrow: "权限 1 / 2 · 为什么需要",
-    heading: ["读取你正在", "处理的内容"],
+    heading: ["知道你正在", "做什么"],
     points: [
       "它会读取你当前窗口的标题，这样就能知道你在做什么，而不只是开着哪个应用。",
       "它只读取这一项，绝不会看到屏幕上实际显示的内容。",

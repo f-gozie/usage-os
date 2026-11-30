@@ -26,6 +26,14 @@ describe("locales", () => {
     expect(dateLocale).toBe("zh-Hans");
   });
 
+  it("formats the week range and the default category names in the app's language", async () => {
+    await load("zh-Hans");
+    const { formatWeekRange } = await import("@/lib/dates");
+    const { categoryDisplayName } = await import("@/lib/categories");
+    expect(formatWeekRange(new Date(2026, 5, 24))).toMatch(/2026.*6.*21.*27/);
+    expect(categoryDisplayName("breaks")).toBe("娱乐");
+  });
+
   it("falls back to English for a language with no translation", async () => {
     const { language, strings } = await load("de");
     expect(language).toBe("en");

@@ -8,6 +8,13 @@ export const views: Strings["views"] = {
     active: "活跃",
     focus: "专注",
     whereItWent: "时间去向",
+    defaultCategories: {
+      deep: "工作",
+      research: "浏览",
+      comms: "通讯",
+      breaks: "娱乐",
+      personal: "个人",
+    },
   },
   duration: {
     hoursMinutes: (h, m) => `${h}h ${m}m`,

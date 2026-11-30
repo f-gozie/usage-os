@@ -1,1 +1,1 @@
-NSAppleEventsUsageDescription = "UsageOS 会读取当前浏览器标签页的网址，这样浏览记录显示的是具体网站，而不只是「浏览」。无痕窗口不会被读取，任何数据都不会离开这台电脑。";
+NSAppleEventsUsageDescription = "UsageOS 会读取当前浏览器标签页的网址，这样浏览时间会显示为具体网站，而不只是「浏览」。无痕窗口不会被读取，任何数据都不会离开这台电脑。";

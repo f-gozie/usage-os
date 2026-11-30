@@ -116,7 +116,7 @@ fn load_lookup_maps(conn: &Connection) -> Result<LookupMaps, AppError> {
     let categories = db::get_category_metas(conn)?
         .into_iter()
         .map(|(id, slug, name, color)| {
-            let name = locale::current().category_name(&name);
+            let name = locale::current().category_name(slug.as_deref(), &name);
             (id, rollup::CategoryMeta { slug, name, color })
         })
         .collect();
@@ -371,7 +371,7 @@ fn get_categories(db: State<DbState>) -> Result<Vec<db::Category>, AppError> {
     let conn = db.lock().map_err(|_| AppError::LockPoisoned)?;
     let mut categories = db::get_categories(&conn)?;
     for category in &mut categories {
-        category.name = locale::current().category_name(&category.name);
+        category.name = locale::current().category_name(category.slug.as_deref(), &category.name);
     }
     Ok(categories)
 }
@@ -380,7 +380,6 @@ fn get_categories(db: State<DbState>) -> Result<Vec<db::Category>, AppError> {
 #[specta::specta]
 fn create_category(db: State<DbState>, name: String, color: String) -> Result<i64, AppError> {
     let conn = db.lock().map_err(|_| AppError::LockPoisoned)?;
-    let name = locale::current().stored_category_name(&name);
     db::create_category(&conn, &name, &color).map_err(AppError::from)
 }
 
@@ -393,7 +392,14 @@ fn update_category(
     color: String,
 ) -> Result<(), AppError> {
     let conn = db.lock().map_err(|_| AppError::LockPoisoned)?;
-    let name = locale::current().stored_category_name(&name);
+    // A built-in category shown under its translated name keeps its stored name unless the
+    // user actually changed it.
+    let lang = locale::current();
+    let name = db::get_categories(&conn)?
+        .into_iter()
+        .find(|c| c.id == id)
+        .filter(|c| lang.category_name(c.slug.as_deref(), &c.name) == name)
+        .map_or(name, |c| c.name);
     db::update_category(&conn, id, &name, &color).map_err(AppError::from)
 }
 
