@@ -397,3 +397,11 @@ _Changed: `src-tauri/src/capture/macos/browser.rs` (`Unverified`, `Normal { url,
 - Fonts without a language's characters fall back to the system font; the poster headings lose their look in those languages until a display font is chosen.
 
 _Changed so far (step 1, screens only): `src/locales/`, 42 files under `src/` that now read from it. The recap, tray menu, notification and Automation prompt are still English-only in Rust and `Info.plist`._
+
+_D77 addendum (2026-11-30, steps 2 and 3):_
+- Rust reads the language from the Mac's preferred languages (`NSLocale`, which includes a per-app choice in System Settings) and injects it into every window as `window.__USAGEOS_LANG__` before scripts run, so Rust and the screens can't disagree. Tests and non-macOS builds are English.
+- Compact durations stay "3h 55m" in every language: they sit in the dial centre and the stat tiles, where words don't fit. The recap spells them out in the language's own words.
+- A default category name is translated when shown and stored in English, so it follows the language if the Mac's language changes. A name the user chose is never translated.
+- Each language's Automation prompt is one `InfoPlist.strings` file under `src-tauri/infoplist/<language>.lproj/`, mapped by name in `tauri.conf.json` `resources` (a glob flattens the folder).
+
+_Changed: `src-tauri/src/locale.rs`, `src-tauri/src/recap_zh.rs`, `rollup.rs` (`Part`, `FocusFact.hour`, `render_recap`), `lib.rs` (category names, tray, notification, the `language` init script), `src/locales/zh-Hans/`, `src/locales/index.ts`, date call sites, `src-tauri/infoplist/`, `tauri.conf.json`, `tsconfig.json` (`ES2021.Intl` for `formatRange`)._

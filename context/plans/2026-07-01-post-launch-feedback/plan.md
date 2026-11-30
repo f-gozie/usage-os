@@ -301,14 +301,27 @@ files instead of a fork.
 - [x] Step 1: all screen text read from `src/locales/en/` (about 290 strings across shell,
       onboarding, settings and the views). No rendered change; no test was edited and all 97
       pass. English is still the only language and nothing picks one yet.
-- [ ] Step 1 not seen in the running app yet.
-- [ ] Step 2: the recap facts stop carrying English fragments ("in the morning", "in Figma");
-      one Rust function per language writes the recap, tray menu and notification text. Rust
-      reads the Mac's language and passes it to the screens.
-- [ ] Step 3: add Simplified Chinese (`zh-Hans`), including the Automation prompt through
-      `src-tauri/infoplist/zh-Hans.lproj/InfoPlist.strings`. Checked on a copy of the built app
-      that macOS picks that folder for a Simplified Chinese Mac; not yet seen in a real build.
-- [ ] Open: Jost and Anton have no Chinese characters. Body text falls back to the system
-      font; the poster headings need a display font chosen or the fallback accepted.
+- [x] Step 2: the recap facts carry no English fragments (`Part`, `FocusFact.hour`); each
+      language writes its own recap (`recap_zh.rs`). Rust reads the Mac's language once
+      (`locale.rs`) and tells every window before its scripts run. Tray menu, permission
+      notification, "Uncategorized" and the default category names follow it; a default name
+      saved from a translated Settings screen is stored in English.
+- [x] Step 3: Simplified Chinese — `src/locales/zh-Hans/`, the Chinese recap, and the
+      Automation prompt (`src-tauri/infoplist/zh-Hans.lproj/InfoPlist.strings`, mapped in
+      `tauri.conf.json`). Dates use the app's language when it isn't English.
+- [x] Seen on device (2026-11-30) in a separate debug build with its own identifier
+      (`com.usageos.app.langtest`) and a copy of the real database, in Chinese and in English:
+      all seven onboarding steps, Day, Week, Calendar (year and month) and Settings. English
+      looked as before. Fixed from that pass: durations in Chinese stay "3h 55m" (the Chinese
+      words overflowed the dial), and the two-line onboarding headings get more line height.
+- [ ] Not seen on device: the tray menu, the glance, the permission notification and the real
+      Automation prompt in Chinese (macOS picks the Chinese text for the built bundle when
+      asked directly; the prompt itself was not triggered). The Timeline was not looked at.
+- [ ] Open: Jost and Anton have no Chinese characters, so Chinese text is the system font and
+      headings lose the poster look. Choose a display font or accept it.
+- [ ] Open: the Chinese text has not been read by a native speaker. Parts of it started from
+      `huangpd/usage-os`; credit them when this ships.
 - [ ] Open: straight apostrophes in the two capture-health warnings (`shell.captureHealth`),
-      carried over unchanged.
+      carried over unchanged. The Uncategorized list says "showing as Other" in English while
+      the category is called "Uncategorized".
+- [ ] Not done: `/usageos-review`, a PR, README and changelog lines.
