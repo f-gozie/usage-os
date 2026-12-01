@@ -64,12 +64,16 @@ None. English is unchanged: the recap, its prompt and its cache key are byte-ide
 
 Gates after these: fmt ✅ · clippy ✅ · cargo test ✅ 195 · tsc ✅ · vitest ✅ 101 · bindings fresh ✅.
 
+## After the review (2026-12-01)
+- huangpd rewrote the sentences in `recap_zh.rs` (their commit, taken from PR #54). The recap items in the copy list above are superseded by their wording, except "凌晨 12 点半" and the "其中有 … 没有运行" sentence, which they kept. Gates: fmt ✅ · clippy ✅ · cargo test ✅ 195.
+
 ## Manual TODO
 - [x] Category names by slug (cross-model confirmed).
 - [x] Legend fallback names in Chinese.
 - [x] Language from the first supported preferred language.
 - [x] The two Chinese copy fixes above.
-- [ ] A native speaker reads the Chinese text.
+- [x] A native speaker reads the Chinese recap (huangpd).
+- [ ] A native speaker reads the Chinese screen text.
 - [ ] Tests for `formatWeekRange` in another language and the unasserted `recap_zh` branches.
 
 ## Definition of Done

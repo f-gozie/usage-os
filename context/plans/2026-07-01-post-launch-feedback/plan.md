@@ -319,8 +319,10 @@ files instead of a fork.
       asked directly; the prompt itself was not triggered). The Timeline was not looked at.
 - [ ] Open: Jost and Anton have no Chinese characters, so Chinese text is the system font and
       headings lose the poster look. Choose a display font or accept it.
-- [ ] Open: the Chinese text has not been read by a native speaker. Parts of it started from
-      `huangpd/usage-os`; credit them when this ships.
+- [x] The Chinese recap sentences were rewritten by huangpd (2026-12-01, their commit on
+      PR #53, taken from PR #54).
+- [ ] Open: the Chinese screen text (`src/locales/zh-Hans/`) has not been read by a native
+      speaker. Parts of it started from `huangpd/usage-os`; credit them when this ships.
 - [ ] Open: straight apostrophes in the two capture-health warnings (`shell.captureHealth`),
       carried over unchanged. The Uncategorized list says "showing as Other" in English while
       the category is called "Uncategorized".
