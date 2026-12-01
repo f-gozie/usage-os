@@ -1,11 +1,11 @@
-//! The daily recap in Simplified Chinese. Same facts and same order as the English recap in
-//! `rollup::render_template_recap`; the sentences are written for Chinese, not translated.
+//! 每日回顾的简体中文版本。
+//! 事实顺序与英文 `rollup::render_template_recap` 一致，句子按中文习惯重写，不是逐字翻译。
 
 use crate::rollup::{
     half_hour_clock, is_unrecorded, Part, Recap, RecapFacts, Texture, RECAP_GAP_MENTION_SECS,
 };
 
-/// "4 小时 15 分钟", "3 小时", "45 分钟", "30 秒".
+/// 「4 小时 15 分钟」「3 小时」「45 分钟」「30 秒」
 fn duration(secs: i64) -> String {
     match (secs / 3600, (secs % 3600) / 60) {
         (0, 0) => format!("{secs} 秒"),
@@ -15,7 +15,7 @@ fn duration(secs: i64) -> String {
     }
 }
 
-/// A clock time rounded to the half hour: "上午 8 点半左右", "中午前后", "午夜前后".
+/// 半小时取整的时刻：「上午 8 点半左右」「中午前后」「午夜前后」
 fn clock(secs: i64) -> String {
     let (hour, minute) = half_hour_clock(secs);
     match (hour, minute) {
@@ -36,7 +36,7 @@ fn clock(secs: i64) -> String {
     format!("{period} {h12} 点{half}左右")
 }
 
-/// A rough time of day for the hour (0–23) a stretch started in.
+/// 某段专注开始时的大致时段（0–23 点）
 fn time_of_day(hour: i64) -> &'static str {
     match hour {
         5..=7 => "清晨",
@@ -59,62 +59,73 @@ fn part(part: Part) -> &'static str {
 pub(crate) fn render(facts: &RecapFacts) -> Recap {
     let text = match &facts.leading {
         None if is_unrecorded(facts.unwatched_secs) => {
-            "这一天 UsageOS 没有运行，所以没有可以显示的内容。".to_string()
+            "这一天 UsageOS 没有运行，所以没有可显示的内容。".to_string()
         }
         None if !facts.day_over => "今天还没有记录到活动。".to_string(),
         None if facts.unwatched_secs >= RECAP_GAP_MENTION_SECS => format!(
-            "这一天没有记录到活动，其中有 {} UsageOS 没有运行。",
+            "这一天没有记录到活动，其中有 {} UsageOS 没有在运行。",
             duration(facts.unwatched_secs)
         ),
         None => "这一天没有记录到活动。".to_string(),
+
         Some(leading) => {
             let total = duration(facts.active_secs);
+
             let counting = facts
                 .after_midnight
                 .as_ref()
                 .map(|night| match half_hour_clock(night.until) {
-                    (0, 0) => format!("，其中 {}在午夜刚过的时候", duration(night.secs)),
+                    (0, 0) => format!("，其中 {} 是在午夜刚过时", duration(night.secs)),
                     _ => format!(
-                        "，其中 {}在午夜到{}之间",
+                        "，其中 {} 在午夜到 {} 之间",
                         duration(night.secs),
                         clock(night.until)
                     ),
                 })
                 .unwrap_or_default();
+
             let mut out = vec![match &facts.span {
                 Some(span) if span.ongoing => format!(
-                    "你从{}开始活跃，到现在共 {total}{counting}。",
-                    clock(span.from)
+                    "你从{}开始一直在用电脑，到现在共 {}{}。",
+                    clock(span.from),
+                    total,
+                    counting
                 ),
                 Some(span) => format!(
-                    "你从{}活跃到{}，共 {total}{counting}。",
+                    "你从{}到{}一直在用电脑，共 {}{}。",
                     clock(span.from),
-                    clock(span.to)
+                    clock(span.to),
+                    total,
+                    counting
                 ),
-                None => format!("共记录了 {total}{counting}。"),
+                None => format!("今天一共记录了 {}{}。", total, counting),
             }];
 
             if facts.parts.is_empty() {
                 out.push(match &facts.second {
                     Some(second) => format!(
-                        "{}最多，共 {}，其次是{}，共 {}。",
+                        "以{}为主（{}），其次是{}（{}）。",
                         leading.name,
                         duration(leading.secs),
                         second.name,
                         duration(second.secs),
                     ),
-                    None => format!("全部是{}。", leading.name),
+                    None => format!("全部都是{}。", leading.name),
                 });
             } else {
-                // "上午主要是通讯，下午是工作和浏览，晚上是娱乐。"
                 let parts: Vec<String> = facts
                     .parts
                     .iter()
                     .enumerate()
                     .map(|(i, p)| {
                         let when: Vec<&str> = p.parts.iter().map(|x| part(*x)).collect();
-                        let verb = if i == 0 { "主要是" } else { "是" };
-                        format!("{}{verb}{}", when.join("和"), p.what.join("和"))
+                        let when = when.join("和");
+                        let what = p.what.join("和");
+                        if i == 0 {
+                            format!("{when}主要是{what}")
+                        } else {
+                            format!("{when}是{what}")
+                        }
                     })
                     .collect();
                 out.push(format!("{}。", parts.join("，")));
@@ -126,21 +137,23 @@ pub(crate) fn render(facts: &RecapFacts) -> Recap {
                     .iter()
                     .map(|p| {
                         let names: Vec<&str> = p.places.iter().map(|x| x.name.as_str()).collect();
-                        format!("{}主要在 {}", p.category, names.join(" 和 "))
+                        format!("{}主要花在 {}", p.category, names.join(" 和 "))
                     })
                     .collect();
                 out.push(format!("{}。", places.join("；")));
             }
 
             if let Some(focus) = &facts.longest_focus {
-                let (secs, when) = (duration(focus.secs), time_of_day(focus.hour));
-                let longest = format!("最长的一段在{when}，持续了 {secs}。");
+                let secs = duration(focus.secs);
+                let when = time_of_day(focus.hour);
+                let longest = format!("最长的一段在{when}，持续了 {secs}");
                 out.push(match facts.texture {
-                    Some(Texture::ShortPieces) => format!("时间比较零碎，{longest}"),
-                    Some(Texture::LongStretches) => format!("时间大多是成段的，{longest}"),
-                    None => longest,
+                    Some(Texture::ShortPieces) => format!("时间比较碎，{longest}。"),
+                    Some(Texture::LongStretches) => format!("时间大多是整段的，{longest}。"),
+                    None => format!("{longest}。"),
                 });
             }
+
             if let Some(gap) = &facts.longest_break {
                 out.push(format!(
                     "最长的一次休息从{}开始，共 {}。",
@@ -148,15 +161,18 @@ pub(crate) fn render(facts: &RecapFacts) -> Recap {
                     duration(gap.secs)
                 ));
             }
+
             if let Some(project) = &facts.leading_project {
-                out.push(format!("「{project}」项目用时最多。"));
+                out.push(format!("「{project}」这个项目用时最多。"));
             }
+
             if facts.unwatched_secs >= RECAP_GAP_MENTION_SECS {
                 out.push(format!(
                     "其中有 {} UsageOS 没有运行，所以这只是这一天的一部分。",
                     duration(facts.unwatched_secs),
                 ));
             }
+
             out.concat()
         }
     };
@@ -231,12 +247,12 @@ mod tests {
         };
         assert_eq!(
             render(&facts).text,
-            "你从早上 8 点半左右活跃到晚上 6 点左右，共 6 小时 15 分钟。\
+            "你从早上 8 点半左右到晚上 6 点左右一直在用电脑，共 6 小时 15 分钟。\
              上午主要是通讯，下午和晚上是工作和浏览。\
-             工作主要在 Figma 和 github.com。\
-             时间大多是成段的，最长的一段在上午，持续了 1 小时 12 分钟。\
+             工作主要花在 Figma 和 github.com。\
+             时间大多是整段的，最长的一段在上午，持续了 1 小时 12 分钟。\
              最长的一次休息从下午 1 点左右开始，共 1 小时 20 分钟。\
-             「usage-os」项目用时最多。\
+             「usage-os」这个项目用时最多。\
              其中有 2 小时 UsageOS 没有运行，所以这只是这一天的一部分。"
         );
     }
@@ -263,8 +279,8 @@ mod tests {
         };
         assert_eq!(
             render(&facts).text,
-            "你从上午 10 点左右开始活跃，到现在共 3 小时，其中 40 分钟在午夜到凌晨 3 点左右之间。\
-             工作最多，共 2 小时，其次是浏览，共 1 小时。"
+            "你从上午 10 点左右开始一直在用电脑，到现在共 3 小时，其中 40 分钟 在午夜到 凌晨 3 点左右 之间。\
+             以工作为主（2 小时），其次是浏览（1 小时）。"
         );
     }
 
@@ -277,7 +293,7 @@ mod tests {
                 day_over: true,
                 ..Default::default()
             }),
-            "这一天 UsageOS 没有运行，所以没有可以显示的内容。"
+            "这一天 UsageOS 没有运行，所以没有可显示的内容。"
         );
         assert_eq!(text(RecapFacts::default()), "今天还没有记录到活动。");
         assert_eq!(
@@ -286,7 +302,7 @@ mod tests {
                 day_over: true,
                 ..Default::default()
             }),
-            "这一天没有记录到活动，其中有 3 小时 UsageOS 没有运行。"
+            "这一天没有记录到活动，其中有 3 小时 UsageOS 没有在运行。"
         );
         assert_eq!(
             text(RecapFacts {
