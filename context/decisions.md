@@ -376,7 +376,7 @@ The time and the app still count, and the window is *not* marked private, becaus
 _Changed: `src-tauri/src/capture/macos/browser.rs` (`Unverified`, `Normal { url, title }` from one script call, `opens_web_pages`, `is_unverifiable_browser`, `classify`, 3 tests), `src-tauri/src/capture/macos/terminal.rs` (`is_terminal`), `src-tauri/src/capture/macos/mod.rs`, `src-tauri/Cargo.toml` (`objc2-uniform-type-identifiers`, NSURL/NSArray features), `README.md`, `src/components/onboarding/Onboarding.tsx`, `src/views/SettingsView.tsx`._
 
 
-### D77 — Screen text lives in one folder per language, with no translation library
+### D78 — Screen text lives in one folder per language, with no translation library
 **A fork translated the app into Simplified Chinese by editing 46 files in place** (`huangpd/usage-os`, 2026-11-30). It can't be merged back and goes stale at the next release, because every string was hardcoded in its component.
 
 **Decision:**
@@ -398,7 +398,7 @@ _Changed: `src-tauri/src/capture/macos/browser.rs` (`Unverified`, `Normal { url,
 
 _Changed so far (step 1, screens only): `src/locales/`, 42 files under `src/` that now read from it. The recap, tray menu, notification and Automation prompt are still English-only in Rust and `Info.plist`._
 
-_D77 addendum (2026-11-30, steps 2 and 3):_
+_D78 addendum (2026-11-30, steps 2 and 3):_
 - Rust reads the language from the Mac's preferred languages (`NSLocale`, which includes a per-app choice in System Settings) and injects it into every window as `window.__USAGEOS_LANG__` before scripts run, so Rust and the screens can't disagree. Tests and non-macOS builds are English.
 - Compact durations stay "3h 55m" in every language: they sit in the dial centre and the stat tiles, where words don't fit. The recap spells them out in the language's own words.
 - A default category name is translated when shown and stored in English, so it follows the language if the Mac's language changes. A name the user chose is never translated.
@@ -406,4 +406,4 @@ _D77 addendum (2026-11-30, steps 2 and 3):_
 
 _Changed: `src-tauri/src/locale.rs`, `src-tauri/src/recap_zh.rs`, `rollup.rs` (`Part`, `FocusFact.hour`, `render_recap`), `lib.rs` (category names, tray, notification, the `language` init script), `src/locales/zh-Hans/`, `src/locales/index.ts`, date call sites, `src-tauri/infoplist/`, `tauri.conf.json`, `tsconfig.json` (`ES2021.Intl` for `formatRange`)._
 
-_D77 addendum 2 (2026-11-30, from the review — `reviews/2026-11-30-languages.md`):_ default category names are translated by built-in category (slug), not by name, and only while the stored name is one of that category's defaults. Nothing is mapped back on save: an unchanged name keeps what is stored, a changed one is stored as typed. The language is the first of the Mac's preferred languages that has a translation, so it matches the language macOS picks for the permission prompt.
+_D78 addendum 2 (2026-11-30, from the review — `reviews/2026-11-30-languages.md`):_ default category names are translated by built-in category (slug), not by name, and only while the stored name is one of that category's defaults. Nothing is mapped back on save: an unchanged name keeps what is stored, a changed one is stored as typed. The language is the first of the Mac's preferred languages that has a translation, so it matches the language macOS picks for the permission prompt.

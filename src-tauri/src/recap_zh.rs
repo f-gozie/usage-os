@@ -75,9 +75,9 @@ pub(crate) fn render(facts: &RecapFacts) -> Recap {
                 .after_midnight
                 .as_ref()
                 .map(|night| match half_hour_clock(night.until) {
-                    (0, 0) => format!("，其中 {} 是在午夜刚过时", duration(night.secs)),
+                    (0, 0) => format!("，其中 {}是在午夜刚过时", duration(night.secs)),
                     _ => format!(
-                        "，其中 {} 在午夜到 {} 之间",
+                        "，其中 {}在午夜到{}之间",
                         duration(night.secs),
                         clock(night.until)
                     ),
@@ -279,7 +279,7 @@ mod tests {
         };
         assert_eq!(
             render(&facts).text,
-            "你从上午 10 点左右开始一直在用电脑，到现在共 3 小时，其中 40 分钟 在午夜到 凌晨 3 点左右 之间。\
+            "你从上午 10 点左右开始一直在用电脑，到现在共 3 小时，其中 40 分钟在午夜到凌晨 3 点左右之间。\
              以工作为主（2 小时），其次是浏览（1 小时）。"
         );
     }

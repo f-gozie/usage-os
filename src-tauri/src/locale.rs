@@ -1,4 +1,4 @@
-//! The language the app speaks (D77): read once from the Mac's preferred languages. Holds the
+//! The language the app speaks (D78): read once from the Mac's preferred languages. Holds the
 //! few strings Rust shows itself — the tray menu, the permission notification and the default
 //! category names. Screen text lives in `src/locales/`; the recap in `rollup` and `recap_zh`.
 

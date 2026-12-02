@@ -1,4 +1,4 @@
-# Review — more than one language (D77)
+# Review — more than one language (D78)
 
 **Date:** 2026-11-30 · **Scope:** branch `feat/strings-file` vs `main` · **Files:** 69
 **Plan:** [plan.md](../plan.md) ("More than one language") · **Impl-plan:** none (no plan-mode plan; the handoff is [2026-11-30-01-languages.md](../handoffs/2026-11-30-01-languages.md))
@@ -78,7 +78,7 @@ Gates after these: fmt ✅ · clippy ✅ · cargo test ✅ 195 · tsc ✅ · vit
 
 ## Definition of Done
 - [x] plan.md ticked for what landed
-- [x] decisions.md ADR appended (D77 and its addendum)
+- [x] decisions.md ADR appended (D78 and its addendum)
 - [ ] impl-plan present — none; handoff written
 - [x] docs move with code (pre-push tripwire would not fire)
 

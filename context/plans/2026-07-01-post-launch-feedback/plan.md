@@ -292,7 +292,7 @@ titles from private windows, against the README's promise.
       tag on merge commit `c253b07`). Cask and landing link bumped.
 
 
-## More than one language (D77) — branch `feat/strings-file`
+## More than one language (D78) — branch `feat/strings-file`
 
 A fork (`huangpd/usage-os`, 2026-11-30) translated the app into Simplified Chinese by replacing
 the English text in place, which can't be merged back. Three steps so a language is a folder of
@@ -329,4 +329,9 @@ files instead of a fork.
 - [x] `/usageos-review` (`reviews/2026-11-30-languages.md`): no criticals; five Chinese-only
       warnings fixed the same day (category names by slug, legend fallback names, first
       supported preferred language, two copy fixes). Not re-run in the app after those fixes.
-- [ ] Not done: a PR, README and changelog lines, a note to `huangpd`.
+- [x] PR #53, a note to `huangpd`, README "Languages" section and the v0.1.7 changelog
+      entry (2026-12-03). The decision was renumbered D77 → D78: PR #52 merged first with D77.
+      huangpd's stray spaces in the after-midnight recap sentence were removed; they had not
+      answered the question after two days.
+- [ ] Open: v0.1.7 release, with an on-device check in Chinese first (tray menu, glance,
+      permission notification, Timeline — none seen on screen yet).
