@@ -17,6 +17,11 @@ export const views: Strings["views"] = {
     },
   },
   duration: {
+    hoursMinutes: (h, m) => `${h} 小时 ${m} 分钟`,
+    minutes: (m) => `${m} 分钟`,
+    seconds: (s) => `${s} 秒`,
+  },
+  durationShort: {
     hoursMinutes: (h, m) => `${h}h ${m}m`,
     minutes: (m) => `${m}m`,
     seconds: (s) => `${s}s`,
@@ -26,7 +31,7 @@ export const views: Strings["views"] = {
   },
   day: {
     back: (label) => `← ${label}`,
-    topCategory: "最多的分类",
+    topCategory: "用时最多的分类",
   },
   timeline: {
     hint: "每个区块是一段同类型的工作。点一下，可以看到其中每一次应用切换。",
@@ -35,7 +40,7 @@ export const views: Strings["views"] = {
     notRunning: "这一天 UsageOS 没有运行，所以没有内容可以显示。",
     empty: "这一天没有记录到活动。",
     switches: (count) => `· 切换 ${count} 次`,
-    appStretches: (count) => `${count} 段应用使用`,
+    appStretches: (count) => `共 ${count} 段`,
   },
   week: {
     thisWeek: "本周",
@@ -60,8 +65,8 @@ export const views: Strings["views"] = {
     rungs: { year: "年", month: "月" },
     yearLayout: "年视图布局",
     layouts: { rows: "按月成行", wall: "挂历" },
-    trackedIn: (month) => `${month}的记录`,
-    tracked: "已记录",
+    trackedIn: (month) => `${month}记录时长`,
+    tracked: "记录时长",
     daysWithNothingTracked: () => "没有记录的天数",
     notRecorded: "未记录",
     dayLabel: {
@@ -74,7 +79,7 @@ export const views: Strings["views"] = {
     label: "24 小时活动表盘",
     notRunning: (range) => `UsageOS 没有运行 · ${range}`,
     dayActivity: "当天活动",
-    activity: (label) => `${label} 的活动`,
+    activity: (label) => `${label}的活动`,
   },
   glance: {
     tracking: "正在记录",
@@ -85,7 +90,7 @@ export const views: Strings["views"] = {
     ),
     notRunning: "今天 UsageOS 没有运行，所以没有内容可以显示。",
     empty: "今天还没有记录到活动。",
-    top: "最多",
+    top: "用时最多",
     categoryShare: "分类占比",
     open: "打开 UsageOS →",
     quit: "退出",

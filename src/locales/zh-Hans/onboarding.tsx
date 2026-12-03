@@ -4,7 +4,7 @@ import type { Strings } from "@/locales";
 export const onboarding: Strings["onboarding"] = {
   back: "← 返回",
   continue: "继续 →",
-  notNow: "暂不",
+  notNow: "暂不开启",
   grantAccess: "授予权限",
   enable: "开启",
   enabled: "已开启 ✓",
@@ -31,7 +31,7 @@ export const onboarding: Strings["onboarding"] = {
     points: [
       "它会读取你当前窗口的标题，这样就能知道你在做什么，而不只是开着哪个应用。",
       "它只读取这一项，绝不会看到屏幕上实际显示的内容。",
-      "标题只保存在这台电脑上，不想被记录的应用可以随时隐藏。",
+      "标题只保存在这台电脑上，不想被记录的应用可以随时排除。",
     ],
     grantLabel: "辅助功能",
     grantSub: "将打开「系统设置 → 隐私与安全性」。",
@@ -49,7 +49,7 @@ export const onboarding: Strings["onboarding"] = {
     grantLabel: "自动化",
     grantSub: "首次使用时浏览器会弹出询问。",
     noBrowser:
-      "现在没有打开的浏览器，所以还没什么可询问的。打开你的浏览器吧：UsageOS 会在你第一次使用它时请求权限，你也可以等它运行后回到这里授权。",
+      "现在没有打开的浏览器，所以还没什么可询问的。打开你的浏览器吧：UsageOS 会在你第一次使用浏览器时请求权限，你也可以等浏览器打开后回到这里授权。",
     skip: "跳过",
   },
   background: {
@@ -58,7 +58,7 @@ export const onboarding: Strings["onboarding"] = {
     heading: ["在后台", "安静运行"],
     points: [
       "UsageOS 待在菜单栏里。关掉窗口，记录仍会继续，程序坞里也不会一直留着图标。",
-      "开启登录时启动后，从你坐下的那一刻起就开始记录。不用记着，也不用手动打开。",
+      "开启「登录时启动」后，从你坐下的那一刻起就开始记录。不用记着，也不用手动打开。",
       "默认关闭。可以现在就在这里开启（推荐），也可以稍后在设置中开启。",
     ],
     grantLabel: "登录时启动",
@@ -70,7 +70,7 @@ export const onboarding: Strings["onboarding"] = {
     heading: ["保持", "最新版本"],
     points: [
       "UsageOS 可以每天向 GitHub 询问一次是否有新版本。它只发送版本号，绝不会发送你的活动或任何记录下来的数据。",
-      "修复就是这样送到你手上的。每个更新都带有签名，被篡改过的更新无法安装。",
+      "问题修复都是这样送到你手上的。每个更新都带有签名，被篡改过的更新无法安装。",
       "默认关闭。可以现在就在这里开启（推荐），也可以随时在设置中开启。",
     ],
     grantLabel: "自动更新",
@@ -86,6 +86,6 @@ export const onboarding: Strings["onboarding"] = {
         目前只有应用级别的数据：你能看到用了哪些应用，但看不到窗口标题、项目和网站。其余权限可以随时在{bold("设置")}中授予。
       </>
     ),
-    next: "打开我的一天 →",
+    next: "查看今天 →",
   },
 };

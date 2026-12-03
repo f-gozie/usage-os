@@ -34,6 +34,14 @@ describe("locales", () => {
     expect(categoryDisplayName("breaks")).toBe("娱乐");
   });
 
+  it("writes durations in words in Chinese text, but keeps big numbers short", async () => {
+    await load("zh-Hans");
+    const { formatDuration, formatDurationShort } = await import("@/lib/format");
+    expect(formatDuration(3 * 3600 + 55 * 60)).toBe("3 小时 55 分钟");
+    expect(formatDuration(45 * 60)).toBe("45 分钟");
+    expect(formatDurationShort(3 * 3600 + 55 * 60)).toBe("3h 55m");
+  });
+
   it("falls back to English for a language with no translation", async () => {
     const { language, strings } = await load("de");
     expect(language).toBe("en");

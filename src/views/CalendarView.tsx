@@ -21,7 +21,7 @@ import {
   yearDays,
 } from "@/lib/dates";
 import { CANONICAL_CATEGORIES, categoryColorVar, categoryDisplayName } from "@/lib/categories";
-import { formatDuration } from "@/lib/format";
+import { formatDurationShort } from "@/lib/format";
 import { getCategories, getSettings, updateSetting, type DaySlice } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
 import { dateLocale, strings } from "@/locales";
@@ -376,7 +376,7 @@ const MonthGrid = memo(function MonthGrid({
     <div className="cal-view">
       <div className="mb-5 flex border-[3px] border-edge">
         <StatTile
-          value={formatDuration(totalActive)}
+          value={formatDurationShort(totalActive)}
           label={days.length > 0 ? t.calendar.trackedIn(MONTH_NAME_FMT.format(new Date(days[0].day_start * 1000))) : t.calendar.tracked}
           className="px-[18px]"
         />
@@ -453,7 +453,7 @@ const MonthGrid = memo(function MonthGrid({
                     />
                   </span>
                   <span className="font-display text-[15px] leading-none">
-                    {c.day.active_secs > 0 ? formatDuration(c.day.active_secs) : "—"}
+                    {c.day.active_secs > 0 ? formatDurationShort(c.day.active_secs) : "—"}
                   </span>
                 </>
               ))}

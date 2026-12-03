@@ -21,6 +21,12 @@ export const views = {
     minutes: (m: number) => `${m}m`,
     seconds: (s: number) => `${s}s`,
   },
+  /** The short form for big numbers: the dial, stat tiles, calendar cells. */
+  durationShort: {
+    hoursMinutes: (h: number, m: number) => `${h}h ${m}m`,
+    minutes: (m: number) => `${m}m`,
+    seconds: (s: number) => `${s}s`,
+  },
   runs: {
     noProject: (duration: string) => `no project ${duration}`,
   },

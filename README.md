@@ -45,8 +45,6 @@ It never asks for Screen Recording.
 
 UsageOS uses your Mac's language. It's available in English and Simplified Chinese, and anything else shows in English.
 
-The Simplified Chinese daily recap was written by [@huangpd](https://github.com/huangpd).
-
 To add a language, copy `src/locales/en` to a folder named for the language (for example `src/locales/fr`) and translate the text in it. The app won't build until every line is translated, so it can't ship half-done. Add the language to `src/locales/index.ts`. The menu-bar text and the notification are in `src-tauri/src/locale.rs`. The daily recap can stay in English at first. Then open a pull request; if any of this is unclear, open an issue and I'll help.
 
 ## Install

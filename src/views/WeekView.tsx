@@ -9,7 +9,7 @@ import { StatTile } from "@/components/ui/StatTile";
 import { useCaptureHealth } from "@/hooks/useCaptureHealth";
 import { useWeekData } from "@/hooks/useWeekData";
 import { addDays, dayBounds, formatWeekRange, isSameDay, weekDays } from "@/lib/dates";
-import { formatDuration } from "@/lib/format";
+import { formatDurationShort } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { dateLocale, strings } from "@/locales";
 
@@ -71,9 +71,9 @@ export function WeekView({ date, onDateChange, onOpenDay }: WeekViewProps) {
       ) : data ? (
         <>
           <div className="mb-6 flex border-[3px] border-edge">
-            <StatTile value={formatDuration(data.total_active_secs)} label={t.week.activeThisWeek} className="px-[18px]" />
+            <StatTile value={formatDurationShort(data.total_active_secs)} label={t.week.activeThisWeek} className="px-[18px]" />
             <StatTile
-              value={formatDuration(data.avg_active_secs)}
+              value={formatDurationShort(data.avg_active_secs)}
               label={t.week.avgPerDay}
               className="border-l-2 border-edge px-[18px]"
             />
@@ -123,7 +123,7 @@ export function WeekView({ date, onDateChange, onOpenDay }: WeekViewProps) {
                     {label}
                   </div>
                   <div className="mt-0.5 font-display text-base">
-                    {formatDuration(slice?.active_secs ?? 0)}
+                    {formatDurationShort(slice?.active_secs ?? 0)}
                   </div>
                 </button>
               );

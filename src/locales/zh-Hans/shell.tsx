@@ -2,7 +2,7 @@ import type { Strings } from "@/locales";
 
 export const shell: Strings["shell"] = {
   header: {
-    weekOf: (range: string) => ["这一周", range],
+    weekOf: (range: string) => ["当周", range],
   },
   tabs: {
     day: "日",
@@ -25,7 +25,7 @@ export const shell: Strings["shell"] = {
     black: "纯黑",
   },
   dateStepper: {
-    goTo: (latestLabel: string) => `前往${latestLabel}`,
+    goTo: (latestLabel: string) => `回到${latestLabel}`,
     refresh: "刷新",
   },
   errorState: {
@@ -37,20 +37,20 @@ export const shell: Strings["shell"] = {
     failed: "更新失败。请重试，或从官网下载。",
     installingPct: (pct: number) => `正在安装 ${pct}%`,
     installing: "正在安装…",
-    install: "安装并重新启动",
+    install: "安装并重启",
     later: "稍后",
   },
   captureHealth: {
     openSystemSettings: "打开系统设置",
     accessibility: {
-      title: "窗口标题没有被记录",
+      title: "窗口标题未被记录",
       description:
-        "macOS 关闭了 UsageOS 读取窗口标题的权限。更新之后可能会出现这种情况，即使开关看起来仍是打开的。请在系统设置的「辅助功能」中把 UsageOS 关掉再重新打开，然后退出并重新打开 UsageOS。",
+        "macOS 关闭了 UsageOS 读取窗口标题的权限。更新之后可能会出现这种情况，即使开关看起来仍是打开的。请在「系统设置 → 隐私与安全性 → 辅助功能」中把 UsageOS 的开关关闭再打开，然后退出并重新打开 UsageOS。",
     },
     automation: {
-      title: "网站没有被记录",
+      title: "网站未被记录",
       description:
-        "macOS 不再允许 UsageOS 向浏览器询问当前打开的是哪个网站。浏览器更新之后可能会出现这种情况。请在系统设置的「自动化」中重新打开 UsageOS，然后退出并重新打开 UsageOS。",
+        "macOS 不再允许 UsageOS 向浏览器询问当前打开的是哪个网站。浏览器更新之后可能会出现这种情况。请在「系统设置 → 隐私与安全性 → 自动化」中重新打开 UsageOS 对浏览器的开关，然后退出并重新打开 UsageOS。",
     },
     errors: {
       title: "记录遇到了点问题",
@@ -59,11 +59,11 @@ export const shell: Strings["shell"] = {
     },
   },
   loadError: {
-    day: "无法载入这一天。",
-    week: "无法载入这一周。",
-    month: "无法载入这个月。",
-    year: "无法载入这一年。",
-    timeline: "无法载入这条时间线。",
-    settings: "无法载入设置。",
+    day: "无法加载这一天。",
+    week: "无法加载这一周。",
+    month: "无法加载这个月。",
+    year: "无法加载这一年。",
+    timeline: "无法加载这条时间线。",
+    settings: "无法加载设置。",
   },
 };

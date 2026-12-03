@@ -1,11 +1,16 @@
 import { strings } from "@/locales";
 
-/**
- * Display formatting for the new UI. Durations read like the dial ("4h 15m" / "45m" /
- * "30s") — minute granularity, matching the Rust `human_secs` used by the recap.
- */
+/** A duration in running text, to the minute: "4h 15m", "45m", "30s" (in Chinese, in words). */
 export function formatDuration(secs: number): string {
-  const t = strings.views.duration;
+  return format(secs, strings.views.duration);
+}
+
+/** A duration as a big number — the dial, stat tiles, calendar cells. Always "4h 15m". */
+export function formatDurationShort(secs: number): string {
+  return format(secs, strings.views.durationShort);
+}
+
+function format(secs: number, t: typeof strings.views.duration): string {
   const total = Math.max(0, Math.floor(secs));
   const hours = Math.floor(total / 3600);
   const minutes = Math.floor((total % 3600) / 60);

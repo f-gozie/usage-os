@@ -14,7 +14,7 @@ import { useCaptureHealth } from "@/hooks/useCaptureHealth";
 import { useDayData } from "@/hooks/useDayData";
 import { CANONICAL_CATEGORIES, categoryColorVar, categoryDisplayName } from "@/lib/categories";
 import { addDays, dayBounds, isSameDay } from "@/lib/dates";
-import { formatClock, formatDuration } from "@/lib/format";
+import { formatClock, formatDuration, formatDurationShort } from "@/lib/format";
 import { summarizeRun } from "@/lib/runs";
 import { type CategoryRun } from "@/lib/tauri";
 import { dateLocale, strings } from "@/locales";
@@ -131,16 +131,16 @@ export function DayView({ date, onDateChange, back }: DayViewProps) {
               gaps={data.gaps}
               dayStartUnix={start}
               nowMinutes={nowMinutes}
-              activeLabel={formatDuration(activeSecs)}
+              activeLabel={formatDurationShort(activeSecs)}
               isolatedSlug={isolated}
               onSelectRun={setSelectedRun}
             />
 
             <div>
               <div className="flex border-t-[3px] border-edge">
-                <StatTile value={formatDuration(activeSecs)} label={t.common.active} />
+                <StatTile value={formatDurationShort(activeSecs)} label={t.common.active} />
                 <StatTile
-                  value={topCategory ? formatDuration(topCategory.secs) : "—"}
+                  value={topCategory ? formatDurationShort(topCategory.secs) : "—"}
                   label={topCategory ? topCategory.name : t.day.topCategory}
                   colorVar={topCategory ? categoryColorVar(topCategory.slug, topCategory.color) : undefined}
                   className="border-l-2 border-edge pl-3.5"
