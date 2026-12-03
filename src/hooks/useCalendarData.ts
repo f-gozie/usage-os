@@ -2,6 +2,7 @@ import { useCallback } from "react";
 
 import { useViewData, type ViewDataState } from "@/hooks/useViewData";
 import { getMonth, getYear, type MonthView, type YearView } from "@/lib/tauri";
+import { strings } from "@/locales";
 
 export type MonthDataState = ViewDataState<MonthView>;
 export type YearDataState = ViewDataState<YearView>;
@@ -22,7 +23,7 @@ export function useMonthData(
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [key, monthEnd],
   );
-  return useViewData(fetchMonth, [key, monthEnd], live, "Couldn’t load this month.", enabled);
+  return useViewData(fetchMonth, [key, monthEnd], live, strings.shell.loadError.month, enabled);
 }
 
 /** The computed Year view. Never polls: a year is 365 days of arithmetic and all but one of
@@ -37,5 +38,5 @@ export function useYearData(dayStarts: number[], yearEnd: number, enabled: boole
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [key, yearEnd],
   );
-  return useViewData(fetchYear, [key, yearEnd], false, "Couldn’t load this year.", enabled);
+  return useViewData(fetchYear, [key, yearEnd], false, strings.shell.loadError.year, enabled);
 }

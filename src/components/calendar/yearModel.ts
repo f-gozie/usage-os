@@ -1,6 +1,7 @@
 import { categoryColorVar } from "@/lib/categories";
 import { formatDuration } from "@/lib/format";
 import type { YearDay } from "@/lib/tauri";
+import { dateLocale, strings } from "@/locales";
 
 /** How many hours fill a bar. Fixed, not scaled to the busiest day: a bar has to mean the same
  *  thing in January as in July, or the year quietly flatters every year equally. */
@@ -23,7 +24,7 @@ export interface DayModel {
 }
 
 // One formatter for the app's lifetime: constructing one is the slow part of date formatting.
-export const DAY_DATE_FMT = new Intl.DateTimeFormat(undefined, {
+export const DAY_DATE_FMT = new Intl.DateTimeFormat(dateLocale, {
   weekday: "short",
   day: "numeric",
   month: "long",
@@ -40,17 +41,18 @@ export function dayState(day: CalendarDay, now: number): DayState {
 }
 
 export function dayLabel(day: CalendarDay, state: DayState, dateText: string): string {
+  const t = strings.views.calendar.dayLabel;
   switch (state) {
     case "future":
       return dateText;
     case "unrecorded":
-      return `${dateText} · UsageOS wasn’t running`;
+      return t.notRunning(dateText);
     default:
       // "unknown" lands here on purpose: unknown coverage means only that the coverage log didn't
       // exist yet, not that nothing was recorded. Say what is known and claim nothing more.
       return day.active_secs > 0
-        ? `${dateText} · ${formatDuration(day.active_secs)}`
-        : `${dateText} · nothing tracked`;
+        ? t.duration(dateText, formatDuration(day.active_secs))
+        : t.nothingTracked(dateText);
   }
 }
 

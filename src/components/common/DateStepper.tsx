@@ -1,3 +1,7 @@
+import { strings } from "@/locales";
+
+const t = strings.shell.dateStepper;
+
 export interface DateStepperProps {
   /** Headline for the current range, e.g. "Today" or "This week". */
   title: string;
@@ -49,7 +53,7 @@ export function DateStepper({
         <button
           type="button"
           // The accessible name keeps the visible label inside it (WCAG 2.5.3).
-          aria-label={`Go to ${latestLabel.toLowerCase()}`}
+          aria-label={t.goTo(latestLabel)}
           disabled={atLatest}
           onClick={onLatest}
           className={`px-3 text-[11px] font-semibold uppercase tracking-[0.14em] ${BTN} disabled:opacity-30`}
@@ -58,8 +62,8 @@ export function DateStepper({
         </button>
         <button
           type="button"
-          aria-label="Refresh"
-          title="Refresh"
+          aria-label={t.refresh}
+          title={t.refresh}
           onClick={onRefresh}
           className={`mr-1 text-sm ${ICON_BTN}`}
         >

@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { getWatcherStatus, requestAccessibility, requestAutomation } from "@/lib/tauri";
+import { strings } from "@/locales";
+
+const t = strings.shell.captureHealth;
 
 /** What (if anything) the degraded banner should say. One banner at a time, worst first:
  *  lost window titles hits every app; lost URLs only browsers; repeated errors is the
@@ -33,29 +36,27 @@ export function pickProblem(
   if (!accessibility) {
     return {
       kind: "accessibility",
-      title: "Window titles aren't being recorded",
-      description:
-        "macOS switched off UsageOS's access to window titles — this can happen after an update, even while the checkbox still looks on. In System Settings, switch Accessibility for UsageOS off and back on, then quit and reopen UsageOS.",
-      actionLabel: "Open System Settings",
+      title: t.accessibility.title,
+      description: t.accessibility.description,
+      actionLabel: t.openSystemSettings,
       action: actions.accessibility,
     };
   }
   if (!automationOk) {
     return {
       kind: "automation",
-      title: "Sites aren't being recorded",
-      description:
-        "macOS stopped UsageOS from asking your browser which site is open — this can happen after a browser update. In System Settings, switch UsageOS back on under Automation, then quit and reopen UsageOS.",
-      actionLabel: "Open System Settings",
+      title: t.automation.title,
+      description: t.automation.description,
+      actionLabel: t.openSystemSettings,
       action: actions.automation,
     };
   }
   if (!healthy) {
     return {
       kind: "errors",
-      title: "Tracking hit a snag",
-      description: "UsageOS ran into repeated errors while recording. Your existing data is safe.",
-      actionLabel: "Retry",
+      title: t.errors.title,
+      description: t.errors.description,
+      actionLabel: t.errors.retry,
       action: actions.retry,
     };
   }

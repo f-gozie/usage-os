@@ -36,11 +36,14 @@ pub struct CategoryMeta {
 /// Fallbacks for an event whose category has no slug (a user-created category) or no
 /// category at all (no rule matched). The frontend maps this slug to a neutral token.
 const OTHER_SLUG: &str = "other";
-const OTHER_NAME: &str = "Uncategorized";
 /// The canonical Deep-work category slug (the Week view's "deepest day" + per-day deep total).
 const DEEP_SLUG: &str = "deep";
 /// Shown for active time with no resolved project (D30/D34 — never a guessed project).
 const NO_PROJECT: &str = "No project";
+
+fn other_name() -> String {
+    crate::locale::current().text().uncategorized.to_string()
+}
 
 /// One category's total share of the active day (the ledger/legend/stats unit).
 #[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
@@ -203,7 +206,7 @@ fn category_of(
                 Some(meta.color.clone()),
             ),
         },
-        None => (OTHER_SLUG.to_string(), OTHER_NAME.to_string(), None),
+        None => (OTHER_SLUG.to_string(), other_name(), None),
     }
 }
 
@@ -253,7 +256,7 @@ pub fn build_day_view(
         frame: day,
         active_secs,
     });
-    let recap = render_template_recap(&facts);
+    let recap = render_recap(&facts, crate::locale::current());
 
     DayView {
         active_secs,
@@ -485,7 +488,7 @@ pub fn build_year_view(
                 meta.name.clone(),
                 meta.slug.is_none().then(|| meta.color.clone()),
             ),
-            None => (String::new(), OTHER_NAME.to_string(), None),
+            None => (String::new(), other_name(), None),
         };
         day.active_secs += total.secs;
         day.categories.push(CategorySlice {
@@ -828,8 +831,8 @@ pub struct CategoryFact {
 #[derive(Debug, Clone)]
 pub struct FocusFact {
     pub secs: i64,
-    /// A prepositional phrase ready to drop after "ran 1h 12m …" (e.g. "in the morning").
-    pub when: &'static str,
+    /// The hour of day (0–23) it started in; each language phrases it ("in the morning").
+    pub hour: i64,
 }
 
 /// The deterministic *facts* of a day — computed in Rust (hard rule 6). The app writes the recap
@@ -880,12 +883,29 @@ pub struct AfterMidnightFact {
     pub until: i64,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Part {
+    Morning,
+    Afternoon,
+    Evening,
+}
+
+impl Part {
+    fn en(self) -> &'static str {
+        match self {
+            Part::Morning => "morning",
+            Part::Afternoon => "afternoon",
+            Part::Evening => "evening",
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct PartFact {
-    /// "morning", or merged: "morning and afternoon".
-    pub part: String,
-    /// One category, or two: "Messaging and Browsing".
-    pub what: String,
+    /// One part, or neighbours that went to the same thing: morning and afternoon.
+    pub parts: Vec<Part>,
+    /// One category, or two: Messaging and Browsing.
+    pub what: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -926,10 +946,10 @@ const NIGHT_ENDS_SECS: i64 = 5 * 3600;
 const OVERNIGHT_GAP_SECS: i64 = 3 * 3600;
 const AFTER_MIDNIGHT_MIN_SECS: i64 = 15 * 60;
 /// Morning, afternoon and evening, in seconds since midnight. Before 5am is the night's.
-const PARTS: [(&str, i64, i64); 3] = [
-    ("morning", 5 * 3600, 12 * 3600),
-    ("afternoon", 12 * 3600, 17 * 3600),
-    ("evening", 17 * 3600, 24 * 3600),
+const PARTS: [(Part, i64, i64); 3] = [
+    (Part::Morning, 5 * 3600, 12 * 3600),
+    (Part::Afternoon, 12 * 3600, 17 * 3600),
+    (Part::Evening, 17 * 3600, 24 * 3600),
 ];
 const PART_MIN_ACTIVE_SECS: i64 = 45 * 60;
 /// One category is "mostly" a part at this share; two together at the second.
@@ -958,11 +978,16 @@ fn time_of_day_phrase(hour: i64) -> &'static str {
     }
 }
 
+/// Seconds since midnight as an (hour, minute) clock time rounded to the half hour.
+pub(crate) fn half_hour_clock(secs: i64) -> (i64, i64) {
+    let mins = (secs.clamp(0, 86_400) + 900) / 1800 * 30;
+    ((mins / 60) % 24, mins % 60)
+}
+
 /// A clock time rounded to the half hour, with a coarse part of day: "around 8:30 in the
 /// morning", "around noon", "around midnight". `secs` is seconds since midnight.
 fn clock_phrase(secs: i64) -> String {
-    let mins = (secs.clamp(0, 86_400) + 900) / 1800 * 30;
-    let (hour, minute) = ((mins / 60) % 24, mins % 60);
+    let (hour, minute) = half_hour_clock(secs);
     match (hour, minute) {
         (0, 0) => return "around midnight".to_string(),
         (12, 0) => return "around noon".to_string(),
@@ -1009,7 +1034,7 @@ fn compute_recap_facts(day: &DayInput) -> RecapFacts {
         .filter(|r| r.secs >= RECAP_MIN_FOCUS_SECS)
         .map(|r| FocusFact {
             secs: r.secs,
-            when: time_of_day_phrase(day.frame.clock_of(r.start) / 3600),
+            hour: day.frame.clock_of(r.start) / 3600,
         });
 
     let mut active: Vec<&ActivityLog> = day
@@ -1157,7 +1182,7 @@ fn day_parts(
     day: &DayFrame,
 ) -> Vec<PartFact> {
     let mut parts: Vec<PartFact> = Vec::new();
-    for (name, from, to) in PARTS {
+    for (part, from, to) in PARTS {
         let (from, to) = (day.at(from), day.at(to));
         let mut totals: HashMap<String, i64> = HashMap::new();
         for e in active {
@@ -1173,18 +1198,18 @@ fn day_parts(
         let mut ranked: Vec<(String, i64)> = totals.into_iter().collect();
         ranked.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
         let what = match ranked.as_slice() {
-            [(one, secs), ..] if secs * 100 >= total * PART_ONE_PCT => one.clone(),
+            [(one, secs), ..] if secs * 100 >= total * PART_ONE_PCT => vec![one.clone()],
             [(one, a), (two, b), ..] if (a + b) * 100 >= total * PART_TWO_PCT => {
-                format!("{one} and {two}")
+                vec![one.clone(), two.clone()]
             }
             _ => continue,
         };
         // Parts that say the same thing merge unless a different one sits between them, so a
         // quiet afternoon still gives "The morning and evening went to Work".
         match parts.last_mut() {
-            Some(prev) if prev.what == what => prev.part = format!("{} and {name}", prev.part),
+            Some(prev) if prev.what == what => prev.parts.push(part),
             _ => parts.push(PartFact {
-                part: name.to_string(),
+                parts: vec![part],
                 what,
             }),
         }
@@ -1299,7 +1324,7 @@ fn places_phrase(places: &[Place]) -> String {
 
 /// Below this much missing time the gap isn't worth mentioning in prose — a reboot or a short
 /// crash doesn't change how the day reads.
-const RECAP_GAP_MENTION_SECS: i64 = 30 * 60;
+pub(crate) const RECAP_GAP_MENTION_SECS: i64 = 30 * 60;
 
 /// A whole day is "not recorded" only when essentially none of it was watched. Below this the
 /// day still has a story; the missing stretch is a clause, not the headline.
@@ -1307,8 +1332,16 @@ const MOSTLY_UNWATCHED_SECS: i64 = 23 * 3600;
 
 /// A day is "not recorded" only when essentially none of it was watched. The one place the
 /// threshold lives; every view reads the flag.
-fn is_unrecorded(unwatched_secs: i64) -> bool {
+pub(crate) fn is_unrecorded(unwatched_secs: i64) -> bool {
     unwatched_secs >= MOSTLY_UNWATCHED_SECS
+}
+
+/// The recap in the app's language. Each language writes its own sentences from the same facts.
+pub(crate) fn render_recap(facts: &RecapFacts, lang: crate::locale::Lang) -> Recap {
+    match lang {
+        crate::locale::Lang::En => render_template_recap(facts),
+        crate::locale::Lang::ZhHans => crate::recap_zh::render(facts),
+    }
 }
 
 /// The recap: the shape of the day in plain sentences — when it ran, what each part went to,
@@ -1372,9 +1405,13 @@ pub(crate) fn render_template_recap(facts: &RecapFacts) -> Recap {
                     .parts
                     .iter()
                     .enumerate()
-                    .map(|(i, p)| match i {
-                        0 => format!("The {} went to {}", p.part, p.what),
-                        _ => format!("the {} to {}", p.part, p.what),
+                    .map(|(i, p)| {
+                        let part: Vec<&str> = p.parts.iter().map(|part| part.en()).collect();
+                        let (part, what) = (part.join(" and "), p.what.join(" and "));
+                        match i {
+                            0 => format!("The {part} went to {what}"),
+                            _ => format!("the {part} to {what}"),
+                        }
                     })
                     .collect();
                 // Clauses take a comma even when there are two: a part's "what" may hold its own "and".
@@ -1399,7 +1436,7 @@ pub(crate) fn render_template_recap(facts: &RecapFacts) -> Recap {
             }
 
             if let Some(focus) = &facts.longest_focus {
-                let (secs, when) = (prose_secs(focus.secs), focus.when);
+                let (secs, when) = (prose_secs(focus.secs), time_of_day_phrase(focus.hour));
                 out.push(match facts.texture {
                     Some(Texture::ShortPieces) => {
                         format!("The time came in short pieces; the longest ran {secs} {when}.")
@@ -1480,7 +1517,7 @@ pub(crate) fn format_recap_prompt(facts: &RecapFacts) -> String {
         lines.push(format!(
             "- Longest unbroken stretch: {}, {}",
             human_secs_long(focus.secs),
-            focus.when
+            time_of_day_phrase(focus.hour)
         ));
     }
     if let Some(project) = &facts.leading_project {
@@ -2597,7 +2634,7 @@ mod tests {
             leading_project: Some("usageos".into()),
             longest_focus: Some(FocusFact {
                 secs: 4320,
-                when: "in the morning",
+                hour: 9,
             }),
             ..Default::default()
         };

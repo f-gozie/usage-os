@@ -1,3 +1,5 @@
+import { strings } from "@/locales";
+
 export interface ErrorStateProps {
   message: string;
   onRetry: () => void;
@@ -13,7 +15,7 @@ export function ErrorState({ message, onRetry }: ErrorStateProps) {
         onClick={onRetry}
         className="border-2 border-edge bg-edge px-4 py-2 text-xs font-semibold uppercase tracking-[0.08em] text-bg"
       >
-        Try again
+        {strings.shell.errorState.tryAgain}
       </button>
     </div>
   );

@@ -22,6 +22,8 @@ mod permissions;
 mod tray_icon;
 // Local time of day, for the tray hour and the recap's clock phrases.
 mod local_clock;
+mod locale;
+mod recap_zh;
 // Start-at-login via SMAppService — the bundled agent keeps Login Items branded as UsageOS (D69).
 mod login_item;
 // macOS NSPanel reclass so the menubar glance floats over full-screen Spaces (D56).
@@ -113,7 +115,10 @@ type LookupMaps = (HashMap<i64, rollup::CategoryMeta>, HashMap<i64, String>);
 fn load_lookup_maps(conn: &Connection) -> Result<LookupMaps, AppError> {
     let categories = db::get_category_metas(conn)?
         .into_iter()
-        .map(|(id, slug, name, color)| (id, rollup::CategoryMeta { slug, name, color }))
+        .map(|(id, slug, name, color)| {
+            let name = locale::current().category_name(slug.as_deref(), &name);
+            (id, rollup::CategoryMeta { slug, name, color })
+        })
         .collect();
     let projects = db::get_projects(conn)?
         .into_iter()
@@ -364,7 +369,11 @@ fn get_timeline(
 #[specta::specta]
 fn get_categories(db: State<DbState>) -> Result<Vec<db::Category>, AppError> {
     let conn = db.lock().map_err(|_| AppError::LockPoisoned)?;
-    db::get_categories(&conn).map_err(AppError::from)
+    let mut categories = db::get_categories(&conn)?;
+    for category in &mut categories {
+        category.name = locale::current().category_name(category.slug.as_deref(), &category.name);
+    }
+    Ok(categories)
 }
 
 #[tauri::command]
@@ -383,6 +392,14 @@ fn update_category(
     color: String,
 ) -> Result<(), AppError> {
     let conn = db.lock().map_err(|_| AppError::LockPoisoned)?;
+    // A built-in category shown under its translated name keeps its stored name unless the
+    // user actually changed it.
+    let lang = locale::current();
+    let name = db::get_categories(&conn)?
+        .into_iter()
+        .find(|c| c.id == id)
+        .filter(|c| lang.category_name(c.slug.as_deref(), &c.name) == name)
+        .map_or(name, |c| c.name);
     db::update_category(&conn, id, &name, &color).map_err(AppError::from)
 }
 
@@ -756,14 +773,14 @@ fn build_tray_menu(
     app: &AppHandle,
     degraded: bool,
 ) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
+    let text = locale::current().text();
     let mut builder = MenuBuilder::new(app);
     if degraded {
-        let fix =
-            MenuItemBuilder::with_id("fix-permissions", "Fix recording permissions…").build(app)?;
+        let fix = MenuItemBuilder::with_id("fix-permissions", text.tray_fix).build(app)?;
         builder = builder.item(&fix).separator();
     }
-    let open = MenuItemBuilder::with_id("open", "Open UsageOS").build(app)?;
-    let quit = MenuItemBuilder::with_id("quit", "Quit UsageOS").build(app)?;
+    let open = MenuItemBuilder::with_id("open", text.tray_open).build(app)?;
+    let quit = MenuItemBuilder::with_id("quit", text.tray_quit).build(app)?;
     builder.items(&[&open, &quit]).build()
 }
 
@@ -916,7 +933,7 @@ fn apply_tray_health(app: &AppHandle, degraded: bool) {
         return;
     };
     let tooltip = if degraded {
-        "UsageOS — some details aren't being recorded. Right-click to fix."
+        locale::current().text().tray_degraded_tooltip
     } else {
         "UsageOS"
     };
@@ -930,14 +947,12 @@ fn apply_tray_health(app: &AppHandle, degraded: bool) {
 /// are declined the tray affordance still stands.
 fn notify_permission_lost(app: &AppHandle) {
     use tauri_plugin_notification::NotificationExt;
+    let text = locale::current().text();
     let _ = app
         .notification()
         .builder()
-        .title("UsageOS lost a recording permission")
-        .body(
-            "macOS switched off access UsageOS had before — this can happen after an update. \
-             Right-click the UsageOS menu-bar icon to fix it.",
-        )
+        .title(text.permission_lost_title)
+        .body(text.permission_lost_body)
         .show();
 }
 
@@ -1050,6 +1065,15 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         // Local notifications only (the capture-health regression alert, D71) — no network.
         .plugin(tauri_plugin_notification::init())
+        // Tells every window the app's language before its scripts run (src/locales/index.ts).
+        .plugin(
+            tauri::plugin::Builder::<tauri::Wry>::new("language")
+                .js_init_script(format!(
+                    "window.__USAGEOS_LANG__ = \"{}\";",
+                    locale::current().tag()
+                ))
+                .build(),
+        )
         .invoke_handler(builder.invoke_handler())
         .on_window_event(|window, event| {
             // Closing the main window HIDES it (tracking keeps running in the background); the

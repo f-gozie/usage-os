@@ -11,6 +11,9 @@ import { useWeekData } from "@/hooks/useWeekData";
 import { addDays, dayBounds, formatWeekRange, isSameDay, weekDays } from "@/lib/dates";
 import { formatDuration } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { dateLocale, strings } from "@/locales";
+
+const t = strings.views;
 
 export interface WeekViewProps {
   /** Any date within the displayed week. */
@@ -33,21 +36,21 @@ export function WeekView({ date, onDateChange, onOpenDay }: WeekViewProps) {
 
   const deepestLabel =
     data?.deepest_day != null
-      ? days[data.deepest_day].toLocaleDateString(undefined, { weekday: "short" })
+      ? days[data.deepest_day].toLocaleDateString(dateLocale, { weekday: "short" })
       : "—";
 
   return (
     <div>
       <DateStepper
-        title={isCurrentWeek ? "This week" : formatWeekRange(date)}
+        title={isCurrentWeek ? t.week.thisWeek : formatWeekRange(date)}
         atLatest={isCurrentWeek}
         onPrev={() => onDateChange(addDays(date, -7))}
         onNext={() => onDateChange(addDays(date, 7))}
         onRefresh={refresh}
         onLatest={() => onDateChange(new Date())}
-        latestLabel="This week"
-        prevLabel="Previous week"
-        nextLabel="Next week"
+        latestLabel={t.week.thisWeek}
+        prevLabel={t.week.previousWeek}
+        nextLabel={t.week.nextWeek}
       />
 
       {captureProblem && (
@@ -68,22 +71,22 @@ export function WeekView({ date, onDateChange, onOpenDay }: WeekViewProps) {
       ) : data ? (
         <>
           <div className="mb-6 flex border-[3px] border-edge">
-            <StatTile value={formatDuration(data.total_active_secs)} label="Active this week" className="px-[18px]" />
+            <StatTile value={formatDuration(data.total_active_secs)} label={t.week.activeThisWeek} className="px-[18px]" />
             <StatTile
               value={formatDuration(data.avg_active_secs)}
-              label="Avg / day"
+              label={t.week.avgPerDay}
               className="border-l-2 border-edge px-[18px]"
             />
             <StatTile
               value={deepestLabel}
-              label="Deepest day"
+              label={t.week.deepestDay}
               colorVar="var(--c-deep)"
               className="border-l-2 border-edge px-[18px]"
             />
           </div>
 
           <div className="mb-3 flex items-center gap-2.5 font-display text-base uppercase tracking-[0.04em]">
-            This week
+            {t.week.thisWeek}
             <span className="h-0.5 flex-1 bg-edge" />
           </div>
 
@@ -92,7 +95,7 @@ export function WeekView({ date, onDateChange, onOpenDay }: WeekViewProps) {
               const slice = data.days[i];
               const isToday = isSameDay(d, today);
               const nowMinutes = isToday ? (Date.now() / 1000 - dayStarts[i]) / 60 : null;
-              const label = `${d.toLocaleDateString(undefined, { weekday: "short" })} ${d.getDate()}`;
+              const label = `${d.toLocaleDateString(dateLocale, { weekday: "short" })} ${d.getDate()}`;
               return (
                 <button
                   key={dayStarts[i]}
@@ -128,7 +131,7 @@ export function WeekView({ date, onDateChange, onOpenDay }: WeekViewProps) {
           </div>
 
           <p className="mt-[18px] text-center text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">
-            Click a day to open it ↑
+            {t.week.hint}
           </p>
         </>
       ) : null}

@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.7 — Simplified Chinese, and fewer made-up projects (2026)
+
+- **Simplified Chinese** — UsageOS now follows your Mac's language, and Simplified Chinese is the first language besides English. The daily recap in Chinese was written by [@huangpd](https://github.com/huangpd).
+- **Fewer made-up projects** — UsageOS used to take a project name from any app's window title, so song names, calls and your Chrome profile name could show up as projects. Now only code editors' titles name a project, and the made-up projects from before are cleared once when you update. Projects found from a git folder or a file on your computer are kept.
+
 ## v0.1.6 — private windows stay private in every browser (2026)
 
 - **Private windows stay private in every browser** — UsageOS promised it never stores the title or address of a private window, but it could only tell a private window apart in Chrome, Brave, Edge, Arc, Vivaldi and Opera, and only with the Automation permission. In Safari, Firefox and newer browsers like Comet and Dia, or without that permission, it kept page titles whether the window was private or not. Now, when it can't tell, it records only the browser and the time. That means those browsers show as time only, with no page titles. Titles recorded before this version are left as they were.

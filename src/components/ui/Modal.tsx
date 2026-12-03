@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
+import { strings } from "@/locales";
 
 export interface ModalProps {
   open: boolean;
@@ -94,7 +95,7 @@ export function Modal({ open, onClose, title, danger, children, footer, classNam
           <span>{title}</span>
           <button
             type="button"
-            aria-label="Close"
+            aria-label={strings.views.ui.modal.close}
             onClick={onClose}
             className="text-lg leading-none text-bar-fg opacity-70 transition-opacity hover:opacity-100"
           >

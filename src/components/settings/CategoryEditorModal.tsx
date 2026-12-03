@@ -19,6 +19,9 @@ import {
   type Rule,
 } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
+import { strings } from "@/locales";
+
+const copy = strings.settings.categoryEditor;
 
 // The colour-picker choices for a user category — intentional literals (the user picks an
 // actual stored hex), not theme tokens. Canonical categories take their theme token instead.
@@ -70,6 +73,8 @@ export function parseAdvancedRule(token: string): PendingRule | null {
   const bare = !/^title:/i.test(raw);
   return { match_field: bare && HOSTNAME.test(t) ? "site" : "title", pattern: t };
 }
+
+const code = (text: string) => <code className="font-sans font-semibold text-fg">{text}</code>;
 
 /** How a non-app rule reads on its chip. */
 function ruleChipLabel(r: { match_field: string; pattern: string }): string {
@@ -148,7 +153,7 @@ export function CategoryEditorModal({
     if (selected.has(appName.toLowerCase())) return null;
     const owner = ownerElsewhere(appName);
     if (!owner) return null;
-    return { name: owner.ctx?.name ?? "another category", slug: owner.ctx?.slug ?? "other" };
+    return { name: owner.ctx?.name ?? copy.anotherCategory, slug: owner.ctx?.slug ?? "other" };
   };
 
   const toggleApp = (appName: string) => {
@@ -187,7 +192,7 @@ export function CategoryEditorModal({
     }
     const owner = ownerElsewhere(appName);
     if (owner) {
-      setConflict({ app: appName, rule: owner.rule, ownerName: owner.ctx?.name ?? "another category" });
+      setConflict({ app: appName, rule: owner.rule, ownerName: owner.ctx?.name ?? copy.anotherCategory });
       return;
     }
     setAdded((a) => [...a, { match_field: "process", pattern: appName }]);
@@ -216,7 +221,7 @@ export function CategoryEditorModal({
   const save = async () => {
     const trimmed = name.trim();
     if (!trimmed) {
-      setError("Name can't be empty.");
+      setError(copy.nameEmpty);
       return;
     }
     setSaving(true);
@@ -228,7 +233,7 @@ export function CategoryEditorModal({
       } else {
         id = await createCategory(trimmed, color);
       }
-      if (id == null) throw new Error("Missing category id");
+      if (id == null) throw new Error(copy.missingId);
       for (const r of added) await createRule(id, r.match_field, r.pattern, false);
       for (const rid of removedIds) await deleteRule(rid);
       for (const rid of movedIds) await deleteRule(rid); // a "move" deletes the other category's rule
@@ -236,7 +241,7 @@ export function CategoryEditorModal({
       await onSaved();
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn’t save this category.");
+      setError(e instanceof Error ? e.message : copy.saveFailed);
     } finally {
       setSaving(false);
     }
@@ -252,7 +257,7 @@ export function CategoryEditorModal({
       await onSaved();
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn’t delete this category.");
+      setError(e instanceof Error ? e.message : copy.deleteFailed);
     } finally {
       setSaving(false);
     }
@@ -262,48 +267,48 @@ export function CategoryEditorModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={category ? "Edit category" : "Add category"}
+      title={category ? copy.editTitle : copy.add}
       footer={
         <>
           {category && !isCanonical && (
             <Button variant="danger" className="mr-auto" onClick={remove} disabled={saving}>
-              Delete
+              {copy.delete}
             </Button>
           )}
           <Button variant="secondary" onClick={onClose} disabled={saving}>
-            Cancel
+            {strings.settings.cancel}
           </Button>
           <Button onClick={save} disabled={saving || !name.trim()}>
-            {category ? "Save" : "Add category"}
+            {category ? copy.save : copy.add}
           </Button>
         </>
       }
     >
       <TextInput
-        label="Name"
+        label={copy.nameLabel}
         value={name}
         onChange={(e) => setName(e.target.value)}
         autoFocus
-        placeholder="e.g. Design"
+        placeholder={copy.namePlaceholder}
       />
 
       {isCanonical ? (
-        <p className="text-xs text-muted">This is a built-in category — its colour follows the theme.</p>
+        <p className="text-xs text-muted">{copy.builtIn}</p>
       ) : (
         <div>
           <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
-            Colour
+            {copy.colour}
           </span>
-          <Swatches colors={PALETTE} value={color} onChange={setColor} aria-label="Colour" />
+          <Swatches colors={PALETTE} value={color} onChange={setColor} aria-label={copy.colour} />
         </div>
       )}
 
       <div>
         <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
-          Apps
+          {copy.apps}
         </span>
         <p className="mb-2 text-xs text-muted">
-          Pick from the apps on your machine — each one sorts into this category automatically.
+          {copy.appsHint}
         </p>
         <AppPicker apps={apps} selected={selected} onToggle={toggleApp} conflictFor={conflictFor} />
 
@@ -314,23 +319,23 @@ export function CategoryEditorModal({
           >
             <span className="font-bold text-c-research">!</span>
             <div>
-              <span className="font-semibold text-fg">{conflict.app}</span> is already in{" "}
-              <span className="font-semibold text-fg">{conflict.ownerName}</span>. An app lives in
-              one category, and the first rule wins — so it would stay in {conflict.ownerName}.
+              {copy.conflict(conflict.app, conflict.ownerName, (text) => (
+                <span className="font-semibold text-fg">{text}</span>
+              ))}
               <div className="mt-2 flex gap-2">
                 <button
                   type="button"
                   onClick={() => resolveConflict(true)}
                   className="border-2 border-c-research bg-c-research px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.03em] text-bg"
                 >
-                  Move it here
+                  {copy.moveHere}
                 </button>
                 <button
                   type="button"
                   onClick={() => resolveConflict(false)}
                   className="border-2 border-edge bg-bg px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.03em] text-fg"
                 >
-                  Leave in {conflict.ownerName}
+                  {copy.leaveIn(conflict.ownerName)}
                 </button>
               </div>
             </div>
@@ -339,15 +344,16 @@ export function CategoryEditorModal({
 
         {selected.size > 0 && (
           <p className="mt-2.5 text-[11px] font-semibold text-muted">
-            Sorts <span className="text-fg">{selected.size}</span>{" "}
-            {selected.size === 1 ? "app" : "apps"} into this category.
+            {copy.sortsCount(selected.size, (text) => (
+              <span className="text-fg">{text}</span>
+            ))}
           </p>
         )}
 
         {(otherExisting.length > 0 || otherAdded.length > 0) && (
           <div className="mt-3">
             <span className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.1em] text-muted">
-              Site, title &amp; pattern rules
+              {copy.otherRules}
             </span>
             <div className="flex flex-wrap gap-1.5">
               {otherExisting.map((r) => (
@@ -375,7 +381,7 @@ export function CategoryEditorModal({
             onClick={() => setShowAdvanced((s) => !s)}
             className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted"
           >
-            {showAdvanced ? "▾" : "▸"} Advanced — match by site or window title
+            {copy.advancedToggle(showAdvanced)}
           </button>
           {showAdvanced && (
             <div className="mt-2.5">
@@ -390,25 +396,19 @@ export function CategoryEditorModal({
                       addAdvanced();
                     }
                   }}
-                  placeholder="e.g. youtube.com, or invoice"
+                  placeholder={copy.advancedPlaceholder}
                 />
                 <Button variant="secondary" onClick={addAdvanced} disabled={!ruleInput.trim()}>
-                  Add
+                  {copy.addRule}
                 </Button>
               </div>
               <p className="mt-2 text-xs text-muted">
-                Type a site (<code className="font-sans font-semibold text-fg">youtube.com</code>) to sort that
-                host and its subdomains; anything else becomes a title rule, sorting a window when its title{" "}
-                <span className="font-semibold text-fg">contains</span> that text. Both are plain text, not
-                wildcards (<code className="font-sans font-semibold text-fg">.fig</code> works,{" "}
-                <code className="font-sans font-semibold text-fg">*.fig</code> doesn't). Force either with{" "}
-                <code className="font-sans font-semibold text-fg">site:</code> or{" "}
-                <code className="font-sans font-semibold text-fg">title:</code>.
+                {copy.advancedHelp(code, (text) => (
+                  <span className="font-semibold text-fg">{text}</span>
+                ))}
               </p>
               <p className="mt-1.5 text-xs text-muted">
-                A site rule beats an app rule, so{" "}
-                <code className="font-sans font-semibold text-fg">youtube.com</code> here outranks Chrome
-                wherever Chrome sits.
+                {copy.siteBeatsApp(code)}
               </p>
             </div>
           )}
@@ -439,7 +439,7 @@ function RuleChip({
       {label}
       <button
         type="button"
-        aria-label={`Remove ${label}`}
+        aria-label={strings.settings.remove(label)}
         onClick={onRemove}
         className="text-muted hover:text-c-research"
       >

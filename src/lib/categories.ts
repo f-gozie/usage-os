@@ -1,3 +1,5 @@
+import { strings } from "@/locales";
+
 /**
  * The colour axis is category (D34); colour encodes category only, never a project. The
  * canonical list below is the source of truth for slug + legend order; the DB row's `name`
@@ -5,13 +7,9 @@
  */
 /** The five canonical categories, in the fixed legend order. `name` is the default label,
  *  overridden by the DB name when one exists (see `categoryDisplayName`). */
-export const CANONICAL_CATEGORIES: ReadonlyArray<{ slug: string; name: string }> = [
-  { slug: "deep", name: "Work" },
-  { slug: "research", name: "Browsing" },
-  { slug: "comms", name: "Messaging" },
-  { slug: "breaks", name: "Entertainment" },
-  { slug: "personal", name: "Personal" },
-];
+export const CANONICAL_CATEGORIES: ReadonlyArray<{ slug: string; name: string }> = (
+  ["deep", "research", "comms", "breaks", "personal"] as const
+).map((slug) => ({ slug, name: strings.views.common.defaultCategories[slug] }));
 
 const CANONICAL_SLUGS = CANONICAL_CATEGORIES.map((c) => c.slug);
 

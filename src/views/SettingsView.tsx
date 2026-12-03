@@ -35,21 +35,24 @@ import {
   type Category,
   type Rule,
 } from "@/lib/tauri";
+import { strings } from "@/locales";
 import { THEMES, THEME_LABELS, useTheme, type Theme } from "@/providers/ThemeProvider";
+
+const t = strings.settings;
 
 // Canonical display order — must include every canonical slug (incl. `personal` from D47) or that
 // category sorts out of place. Mirrors CANONICAL_CATEGORIES in lib/categories.ts.
 const CANON_ORDER = ["deep", "research", "comms", "breaks", "personal"];
 
 const RETENTION: ReadonlyArray<readonly [string, string]> = [
-  ["30", "30 days"],
-  ["90", "90 days"],
-  ["365", "1 year"],
-  ["0", "Forever"],
+  ["30", t.data.days("30")],
+  ["90", t.data.days("90")],
+  ["365", t.data.oneYear],
+  ["0", t.data.forever],
 ];
 
 function errMsg(e: unknown): string {
-  return e instanceof Error ? e.message : "Something went wrong.";
+  return e instanceof Error ? e.message : t.genericError;
 }
 
 export function SettingsView() {
@@ -88,7 +91,7 @@ export function SettingsView() {
     return (
       <div className="flex flex-col items-center gap-3 border-2 border-dashed border-edge px-6 py-20 text-center">
         <p className="text-sm font-medium text-muted">{error}</p>
-        <Pill onClick={() => void refresh()}>Retry</Pill>
+        <Pill onClick={() => void refresh()}>{t.retry}</Pill>
       </div>
     );
   }
@@ -101,18 +104,14 @@ export function SettingsView() {
     ? RETENTION.map(([value, label]) => ({ value, label }))
     : [
         ...RETENTION.map(([value, label]) => ({ value, label })),
-        { value: currentRetention, label: `${currentRetention} days` },
+        { value: currentRetention, label: t.data.days(currentRetention) },
       ];
 
   const onRetention = async (value: string) => {
     try {
       const removed = await setRetentionDays(Number(value));
       await refresh();
-      setNotice(
-        removed > 0
-          ? `Removed ${removed} entr${removed === 1 ? "y" : "ies"} past the new window.`
-          : "Retention window updated.",
-      );
+      setNotice(removed > 0 ? t.data.retentionRemoved(removed) : t.data.retentionUpdated);
     } catch (e) {
       setNotice(errMsg(e));
     }
@@ -129,7 +128,7 @@ export function SettingsView() {
   const exportCsv = async () => {
     try {
       const path = await exportEventsCsv();
-      setNotice(`Exported to ${path.split("/").pop() ?? path}.`);
+      setNotice(t.data.exported(path.split("/").pop() ?? path));
       await revealItemInDir(path);
     } catch (e) {
       setNotice(errMsg(e));
@@ -155,9 +154,7 @@ export function SettingsView() {
       </p>
 
       {/* Uncategorized apps — surface what needs sorting first (the day-one path) */}
-      <SettingGroup
-        title={`Uncategorized${uncategorized.length ? ` · ${uncategorized.length}` : ""}`}
-      >
+      <SettingGroup title={t.uncategorized.title(uncategorized.length)}>
         <UncategorizedApps
           apps={uncategorized}
           categories={categories}
@@ -168,7 +165,7 @@ export function SettingsView() {
       </SettingGroup>
 
       {/* Categories & rules */}
-      <SettingGroup title="Categories & rules">
+      <SettingGroup title={t.categories.title}>
         {categories.map((ctx) => (
           <CategoryRow
             key={ctx.id}
@@ -178,82 +175,82 @@ export function SettingsView() {
           />
         ))}
         <AddRow
-          label="+ Add category"
+          label={t.categories.addRow}
           onAdd={() => setEditing({ category: null })}
-          hint="Rules sort your activity automatically. Edit one and everything re-sorts."
+          hint={t.categories.hint}
         />
       </SettingGroup>
 
       {/* Privacy & exclusions */}
-      <SettingGroup title="Privacy & exclusions">
+      <SettingGroup title={t.exclusions.title}>
         {exclusions.map((ex) => (
           <div key={ex.id} className="flex items-center gap-3 px-4 py-[13px]">
             <Tag>{ex.match_type}</Tag>
             <span className="flex-1 text-sm font-semibold">
               {ex.pattern}
               {ex.mode === "private" && (
-                <span className="ml-1.5 text-xs font-medium text-muted">— title hidden</span>
+                <span className="ml-1.5 text-xs font-medium text-muted">{t.exclusions.titleHidden}</span>
               )}
             </span>
             <ModePill mode={ex.mode} />
-            <IconButton aria-label={`Remove ${ex.pattern}`} onClick={() => void removeExclusion(ex.id)}>
+            <IconButton aria-label={t.remove(ex.pattern)} onClick={() => void removeExclusion(ex.id)}>
               ×
             </IconButton>
           </div>
         ))}
         <div className="flex items-center gap-3 px-4 py-[13px]">
-          <Tag>System</Tag>
+          <Tag>{t.exclusions.system}</Tag>
           <span className="flex-1 text-sm font-semibold">
-            Incognito / private windows
-            <span className="ml-1.5 text-xs font-medium text-muted">— no title or URL stored</span>
+            {t.exclusions.privateWindows}
+            <span className="ml-1.5 text-xs font-medium text-muted">{t.exclusions.privateWindowsNote}</span>
           </span>
           <span className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted">
-            🔒 Always on
+            {t.exclusions.alwaysOn}
           </span>
         </div>
         <AddRow
-          label="+ Add exclusion"
+          label={t.exclusions.addRow}
           onAdd={() => setExclusionOpen(true)}
-          hint="Exclude leaves an app out completely. Private still counts the time, no titles."
+          hint={t.exclusions.hint}
         />
       </SettingGroup>
 
       {/* Permissions — re-grantable anytime (onboarding can be skipped) */}
-      <SettingGroup title="Permissions">
+      <SettingGroup title={t.permissions.title}>
         <SettingRow
-          label="Accessibility"
-          description="Lets UsageOS read the title of your active window — so it can tell what you were working on, not just which app. Without it, tracking is app-only."
+          label={t.permissions.accessibility}
+          description={t.permissions.accessibilityDescription}
         >
           {permissions?.accessibility ? (
             <GrantedPill />
           ) : (
             <Pill onClick={() => void requestAccessibility().then(refetchPermissions).catch(() => undefined)}>
-              Grant
+              {t.permissions.grant}
             </Pill>
           )}
         </SettingRow>
         <SettingRow
-          label="Automation"
-          description="Optional — lets it check a browser window isn’t private and read the page you’re on, so a browser shows the site, not just “Browsing.” Private windows are never read. Safari and Firefox can’t be checked, so they’re recorded as time only."
+          label={t.permissions.automation}
+          description={t.permissions.automationDescription}
         >
           {permissions?.automation === "granted" ? (
             <GrantedPill />
           ) : (
             <Pill onClick={() => void requestAutomation().then(refetchPermissions).catch(() => undefined)}>
-              Grant
+              {t.permissions.grant}
             </Pill>
           )}
         </SettingRow>
       </SettingGroup>
 
       {/* Appearance */}
-      <SettingGroup title="Appearance">
+      <SettingGroup title={t.appearance.title}>
         <SettingRow
-          label="Theme"
-          description="Choose a light or dark look. Warm is a softer dark; Black is a deeper one."
+          label={t.appearance.theme}
+          description={t.appearance.themeDescription}
         >
           <SegmentedControl
-            aria-label="Theme"
+            aria-label={t.appearance.theme}
             value={theme}
             onChange={(v) => setTheme(v as Theme)}
             options={THEMES.map((t) => ({ value: t, label: THEME_LABELS[t] }))}
@@ -262,34 +259,34 @@ export function SettingsView() {
       </SettingGroup>
 
       {/* Your data */}
-      <SettingGroup title="Your data">
+      <SettingGroup title={t.data.title}>
         <SettingRow
-          label="Where your data lives"
-          description="One file on your machine. Nothing is stored anywhere else."
+          label={t.data.location}
+          description={t.data.locationDescription}
         >
-          <Pill onClick={() => void revealDb()}>Show in Finder</Pill>
+          <Pill onClick={() => void revealDb()}>{t.data.showInFinder}</Pill>
         </SettingRow>
         <SettingRow
-          label="Keep history for"
-          description="Anything older than this is deleted automatically. You decide how much to keep."
+          label={t.data.retention}
+          description={t.data.retentionDescription}
         >
           <Select
-            aria-label="Keep history for"
+            aria-label={t.data.retention}
             value={currentRetention}
             onChange={(v) => void onRetention(v)}
             options={retentionOptions}
           />
         </SettingRow>
-        <SettingRow label="Export" description="Take everything with you as CSV — it's your data.">
-          <Pill onClick={() => void exportCsv()}>Export CSV</Pill>
+        <SettingRow label={t.data.export} description={t.data.exportDescription}>
+          <Pill onClick={() => void exportCsv()}>{t.data.exportCsv}</Pill>
         </SettingRow>
         <SettingRow
-          label="Delete all data"
+          label={t.deleteAll.title}
           danger
-          description="Erase everything UsageOS has recorded. This can't be undone."
+          description={t.data.deleteDescription}
         >
           <Pill danger onClick={() => setDeleteOpen(true)}>
-            Delete
+            {t.data.delete}
           </Pill>
         </SettingRow>
       </SettingGroup>
@@ -301,9 +298,9 @@ export function SettingsView() {
       <UpdateSettings />
 
       {/* About */}
-      <SettingGroup title="About">
-        <SettingRow label="About UsageOS" description="Version, links, and the privacy promise.">
-          <Pill onClick={() => setAboutOpen(true)}>About</Pill>
+      <SettingGroup title={t.about.title}>
+        <SettingRow label={t.about.rowLabel} description={t.about.rowDescription}>
+          <Pill onClick={() => setAboutOpen(true)}>{t.about.title}</Pill>
         </SettingRow>
       </SettingGroup>
 
@@ -326,7 +323,7 @@ export function SettingsView() {
         onClose={() => setDeleteOpen(false)}
         onDeleted={async () => {
           await refresh();
-          setNotice("All recorded activity deleted.");
+          setNotice(t.deleteAll.deleted);
         }}
       />
       <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
@@ -356,7 +353,7 @@ function CategoryRow({
       </span>
       <span className="flex min-w-[160px] flex-1 flex-wrap items-center gap-1.5 text-[12.5px] text-muted">
         {ctxRules.length === 0 ? (
-          <span className="italic">No rules yet</span>
+          <span className="italic">{t.categories.noRules}</span>
         ) : (
           ctxRules.map((r) => {
             const isTitle = r.match_field === "title";
@@ -372,7 +369,7 @@ function CategoryRow({
           })
         )}
       </span>
-      <IconButton className="ml-auto" aria-label={`Edit ${ctx.name}`} onClick={onEdit}>
+      <IconButton className="ml-auto" aria-label={t.categories.edit(ctx.name)} onClick={onEdit}>
         ✎
       </IconButton>
     </div>

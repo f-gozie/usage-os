@@ -6,6 +6,9 @@ import { formatClock, formatDuration } from "@/lib/format";
 import { NO_PROJECT } from "@/lib/runs";
 import { cn } from "@/lib/utils";
 import type { TimelineRun, TimelineSegment } from "@/lib/tauri";
+import { strings } from "@/locales";
+
+const t = strings.views;
 
 export interface TimelineRowProps {
   run: TimelineRun;
@@ -51,7 +54,7 @@ export function TimelineRow({ run, defaultOpen = false }: TimelineRowProps) {
                   </span>
                 ))}
                 {countSwitches(run.segments) > 1 && (
-                  <span>· {countSwitches(run.segments)} switches</span>
+                  <span>{t.timeline.switches(countSwitches(run.segments))}</span>
                 )}
               </div>
             )}
@@ -83,7 +86,7 @@ export function TimelineRow({ run, defaultOpen = false }: TimelineRowProps) {
           {/* One row per segment (a continuous stretch in one app) — so the count is
               segments, not the switch count the collapsed summary shows. */}
           <div className="py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
-            {run.segments.length} app {run.segments.length === 1 ? "stretch" : "stretches"}
+            {t.timeline.appStretches(run.segments.length)}
           </div>
           {/* Newest-first, matching the agenda: the run list shows the most recent run on top,
               so the most recent app-stretch sits on top inside an expanded run too. */}
@@ -130,7 +133,7 @@ function projectLine(run: TimelineRun): string {
 
   if (bucketCount >= 2) {
     const parts = real.map((p) => `${p.name} ${formatDuration(p.secs)}`);
-    if (noProject) parts.push(`no project ${formatDuration(noProject.secs)}`);
+    if (noProject) parts.push(t.runs.noProject(formatDuration(noProject.secs)));
     return parts.join("  ·  ");
   }
   if (real.length === 1) return real[0].name;

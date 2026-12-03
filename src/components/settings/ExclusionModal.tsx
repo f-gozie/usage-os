@@ -8,6 +8,9 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { TextInput } from "@/components/ui/TextInput";
 import { useInstalledApps } from "@/hooks/useInstalledApps";
 import { createExclusion } from "@/lib/tauri";
+import { strings } from "@/locales";
+
+const t = strings.settings.exclusionEditor;
 
 type MatchType = "app" | "site" | "title";
 type Mode = "exclude" | "private";
@@ -41,7 +44,7 @@ export function ExclusionModal({ open, onClose, onSaved }: ExclusionModalProps) 
 
   const submit = async () => {
     if (!pattern.trim()) {
-      setError(matchType === "app" ? "Pick an app first." : "This can't be empty.");
+      setError(matchType === "app" ? t.pickApp : t.empty);
       return;
     }
     setSaving(true);
@@ -51,7 +54,7 @@ export function ExclusionModal({ open, onClose, onSaved }: ExclusionModalProps) 
       await onSaved();
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn’t add this exclusion.");
+      setError(e instanceof Error ? e.message : t.saveFailed);
     } finally {
       setSaving(false);
     }
@@ -61,33 +64,33 @@ export function ExclusionModal({ open, onClose, onSaved }: ExclusionModalProps) 
     <Modal
       open={open}
       onClose={onClose}
-      title="Add exclusion"
+      title={t.add}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={saving}>
-            Cancel
+            {strings.settings.cancel}
           </Button>
           <Button onClick={submit} disabled={saving || !pattern.trim()}>
-            Add exclusion
+            {t.add}
           </Button>
         </>
       }
     >
       <div>
         <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
-          What to match
+          {t.whatToMatch}
         </span>
         <SegmentedControl
-          aria-label="Match type"
+          aria-label={t.matchTypeLabel}
           value={matchType}
           onChange={(v) => {
             setMatchType(v as MatchType);
             setPattern(""); // switching kind clears the picked app / typed text
           }}
           options={[
-            { value: "app", label: "App" },
-            { value: "site", label: "Website" },
-            { value: "title", label: "Window title" },
+            { value: "app", label: t.app },
+            { value: "site", label: t.website },
+            { value: "title", label: t.windowTitle },
           ]}
         />
       </div>
@@ -95,38 +98,38 @@ export function ExclusionModal({ open, onClose, onSaved }: ExclusionModalProps) 
       {matchType === "app" ? (
         <div>
           <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
-            App
+            {t.app}
           </span>
           <AppPicker apps={apps} selected={appSelected} onToggle={toggleApp} />
         </div>
       ) : (
         <div>
           <TextInput
-            label={matchType === "site" ? "Website contains" : "Window title contains"}
+            label={matchType === "site" ? t.siteLabel : t.titleLabel}
             value={pattern}
             onChange={(e) => setPattern(e.target.value)}
             autoFocus
-            placeholder={matchType === "site" ? "chase.com" : "Passwords"}
+            placeholder={matchType === "site" ? t.sitePlaceholder : t.titlePlaceholder}
           />
           <p className="mt-2 text-xs text-muted">
-            Matches when the {matchType === "site" ? "web address" : "window title"}{" "}
-            <span className="font-semibold text-fg">contains</span> this text — plain text, not a
-            wildcard.
+            {(matchType === "site" ? t.siteHelp : t.titleHelp)((text) => (
+              <span className="font-semibold text-fg">{text}</span>
+            ))}
           </p>
         </div>
       )}
 
       <div>
         <span className="mb-2.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
-          How
+          {t.how}
         </span>
         <RadioGroup
-          aria-label="Mode"
+          aria-label={t.modeLabel}
           value={mode}
           onChange={(v) => setMode(v as Mode)}
           options={[
-            { value: "exclude", label: "Exclude", description: "Drop it entirely — no record that it ran." },
-            { value: "private", label: "Private", description: "Count the time, but save no title or web address." },
+            { value: "exclude", label: t.exclude, description: t.excludeDescription },
+            { value: "private", label: t.private, description: t.privateDescription },
           ]}
         />
       </div>

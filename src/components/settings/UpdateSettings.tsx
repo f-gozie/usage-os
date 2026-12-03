@@ -9,6 +9,9 @@ import {
   setAutoUpdateEnabled,
   type Update,
 } from "@/lib/updater";
+import { strings } from "@/locales";
+
+const t = strings.settings.update;
 
 /**
  * The "Software update" settings section: the opt-in toggle (default OFF — D67), a one-line
@@ -52,31 +55,31 @@ export function UpdateSettings() {
   };
 
   const checkDescription = update
-    ? `Version ${update.version} is available.`
+    ? t.available(update.version)
     : status === "checking"
-      ? "Checking…"
+      ? t.checking
       : status === "uptodate"
-        ? "You’re on the latest version."
+        ? t.upToDate
         : status === "error"
-          ? "Couldn’t check just now. Try again later."
-          : "Look now for a newer version.";
+          ? t.checkFailed
+          : t.lookNow;
 
   return (
-    <SettingGroup title="Software update">
+    <SettingGroup title={t.title}>
       <SettingRow
-        label="Automatic updates"
-        description="Off by default. When on, UsageOS asks GitHub once a day whether a newer version exists — it sends only the version number, never your activity or any tracked data. Updates are signed."
+        label={t.automatic}
+        description={t.automaticDescription}
       >
-        <Toggle checked={enabled} onChange={toggle} aria-label="Automatic updates" />
+        <Toggle checked={enabled} onChange={toggle} aria-label={t.automatic} />
       </SettingRow>
-      <SettingRow label="Check for updates" description={checkDescription}>
+      <SettingRow label={t.check} description={checkDescription}>
         {update ? (
           <Pill onClick={install} disabled={installing}>
-            {installing ? "Installing…" : `Install ${update.version}`}
+            {installing ? t.installing : t.install(update.version)}
           </Pill>
         ) : (
           <Pill onClick={check} disabled={status === "checking"}>
-            Check now
+            {t.checkNow}
           </Pill>
         )}
       </SettingRow>

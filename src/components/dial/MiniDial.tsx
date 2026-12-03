@@ -1,6 +1,9 @@
 import { categoryColorVar } from "@/lib/categories";
 import { arcPath, minutesSinceMidnight, polar } from "@/lib/geometry";
 import type { CategoryRun } from "@/lib/tauri";
+import { strings } from "@/locales";
+
+const t = strings.views;
 
 // A compact dial: same 24h polar geometry as the day Dial, sized for the Week grid.
 const C = 40; // centre of the 80×80 viewBox
@@ -41,7 +44,7 @@ export function MiniDial({ runs, dayStartUnix, nowMinutes = null, label }: MiniD
     <svg
       viewBox="0 0 80 80"
       role="img"
-      aria-label={label ? `${label} activity` : "Day activity"}
+      aria-label={label ? t.dial.activity(label) : t.dial.dayActivity}
       className="block w-full"
     >
       <circle cx={C} cy={C} r={R} fill="none" stroke="var(--track)" strokeWidth={TRACK_W} />

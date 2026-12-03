@@ -24,6 +24,9 @@ import { CANONICAL_CATEGORIES, categoryColorVar, categoryDisplayName } from "@/l
 import { formatDuration } from "@/lib/format";
 import { getCategories, getSettings, updateSetting, type DaySlice } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
+import { dateLocale, strings } from "@/locales";
+
+const t = strings.views;
 
 /** Which rung of the calendar you're on. Day is the existing view, reached by clicking through. */
 type Rung = "year" | "month";
@@ -33,7 +36,7 @@ export type YearLayout = "rows" | "wall";
 const LAYOUT_KEY = "calendar_year_layout";
 
 /** Sunday-first, matching the shipped `weekDays()` and the Week view. */
-const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const DOW = t.calendar.weekdaysShort;
 
 export interface CalendarViewProps {
   date: Date;
@@ -147,9 +150,9 @@ export function CalendarView({ date, onDateChange, onOpenDay }: CalendarViewProp
         onNext={() => onDateChange(rung === "year" ? addYears(date, 1) : addMonths(date, 1))}
         onRefresh={state.refresh}
         onLatest={() => onDateChange(new Date())}
-        latestLabel={rung === "year" ? "This year" : "This month"}
-        prevLabel={rung === "year" ? "Previous year" : "Previous month"}
-        nextLabel={rung === "year" ? "Next year" : "Next month"}
+        latestLabel={rung === "year" ? t.calendar.thisYear : t.calendar.thisMonth}
+        prevLabel={rung === "year" ? t.calendar.previousYear : t.calendar.previousMonth}
+        nextLabel={rung === "year" ? t.calendar.nextYear : t.calendar.nextMonth}
         leading={
           rung === "year" ? <LayoutPicker layout={layout} onChange={chooseLayout} /> : undefined
         }
@@ -220,7 +223,7 @@ function Breadcrumb({ rung, date, onYear }: { rung: Rung; date: Date; onYear: ()
             →
           </span>
           <span aria-current="page" className="border-b-2 border-edge pb-0.5 text-fg">
-            {date.toLocaleDateString(undefined, { month: "long" })}
+            {date.toLocaleDateString(dateLocale, { month: "long" })}
           </span>
         </>
       )}
@@ -232,7 +235,7 @@ function Breadcrumb({ rung, date, onYear }: { rung: Rung; date: Date; onYear: ()
  *  other rung without first discovering that a month name is clickable. */
 function RungPicker({ rung, onChange }: { rung: Rung; onChange: (next: Rung) => void }) {
   return (
-    <div className="flex border-2 border-edge" role="group" aria-label="Calendar zoom">
+    <div className="flex border-2 border-edge" role="group" aria-label={t.calendar.zoom}>
       {(["year", "month"] as const).map((value) => (
         <button
           key={value}
@@ -244,17 +247,14 @@ function RungPicker({ rung, onChange }: { rung: Rung; onChange: (next: Rung) => 
             rung === value ? "bg-bar-bg text-bar-fg" : "text-fg",
           )}
         >
-          {value}
+          {t.calendar.rungs[value]}
         </button>
       ))}
     </div>
   );
 }
 
-const LAYOUT_LABELS: Record<YearLayout, string> = {
-  rows: "Month rows",
-  wall: "Wall calendar",
-};
+const LAYOUT_LABELS: Record<YearLayout, string> = t.calendar.layouts;
 
 /** Two icon buttons in the stepper's control row. Icons only, so each carries its name as an
  *  accessible label and a hover tooltip — never the tooltip alone. */
@@ -266,7 +266,7 @@ function LayoutPicker({
   onChange: (next: YearLayout) => void;
 }) {
   return (
-    <div className="flex h-[34px] border-2 border-edge" role="group" aria-label="Year layout">
+    <div className="flex h-[34px] border-2 border-edge" role="group" aria-label={t.calendar.yearLayout}>
       {(["rows", "wall"] as const).map((value) => (
         <button
           key={value}
@@ -326,7 +326,7 @@ function WallIcon() {
   );
 }
 
-const MONTH_NAME_FMT = new Intl.DateTimeFormat(undefined, { month: "long" });
+const MONTH_NAME_FMT = new Intl.DateTimeFormat(dateLocale, { month: "long" });
 
 /** The middle rung: a dial per day, at the size that keeps R77's casing a real pixel. */
 const MonthGrid = memo(function MonthGrid({
@@ -377,12 +377,12 @@ const MonthGrid = memo(function MonthGrid({
       <div className="mb-5 flex border-[3px] border-edge">
         <StatTile
           value={formatDuration(totalActive)}
-          label={days.length > 0 ? `Tracked in ${MONTH_NAME_FMT.format(new Date(days[0].day_start * 1000))}` : "Tracked"}
+          label={days.length > 0 ? t.calendar.trackedIn(MONTH_NAME_FMT.format(new Date(days[0].day_start * 1000))) : t.calendar.tracked}
           className="px-[18px]"
         />
         <StatTile
           value={String(emptyDays)}
-          label={emptyDays === 1 ? "Day with nothing tracked" : "Days with nothing tracked"}
+          label={t.calendar.daysWithNothingTracked(emptyDays)}
           className="border-l-2 border-edge px-[18px]"
         />
       </div>
@@ -439,7 +439,7 @@ const MonthGrid = memo(function MonthGrid({
                     —
                   </span>
                   <span className="text-center text-[9.5px] font-semibold uppercase leading-tight tracking-[0.11em] text-muted">
-                    Not recorded
+                    {t.calendar.notRecorded}
                   </span>
                 </>
               ) : (
@@ -482,7 +482,7 @@ function Legend({ dbNames }: { dbNames: ReadonlyMap<string, string> }) {
       ))}
       <span className="flex items-center gap-[7px] border-2 border-dashed border-edge bg-bg px-2.5 py-[5px] text-[11.5px] font-semibold uppercase tracking-[0.1em]">
         <span className="block h-2.5 w-2.5 border border-dashed border-muted" />
-        Not recorded
+        {t.calendar.notRecorded}
       </span>
     </div>
   );

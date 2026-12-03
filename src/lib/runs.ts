@@ -1,3 +1,5 @@
+import { strings } from "@/locales";
+
 import { formatDuration } from "./format";
 import type { CategoryRun } from "./tauri";
 
@@ -16,6 +18,6 @@ export function summarizeRun(run: CategoryRun): { projectLabel: string; apps: st
   const parts = real.map((p) => `${p.name} ${formatDuration(p.secs)}`);
   // Only label "no project" when it's mixed with real projects — otherwise the apps line
   // already carries it (an all-off-project run shouldn't read "no project Xm").
-  if (noProject && real.length > 0) parts.push(`no project ${formatDuration(noProject.secs)}`);
+  if (noProject && real.length > 0) parts.push(strings.views.runs.noProject(formatDuration(noProject.secs)));
   return { projectLabel: parts.join(" · "), apps: run.apps.join(", ") };
 }

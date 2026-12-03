@@ -1,6 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
+import { strings } from "@/locales";
 
 /** A settings group: a 3px-ink card with an Anton ink header bar (optional meta), then
  *  its rows divided by 2px ink rules. Ported from `design/settings.html` (`.setgrp`). */
@@ -106,7 +107,7 @@ export function ModePill({ mode }: { mode: string }) {
         exclude ? "bg-edge text-bg" : "bg-bg text-fg",
       )}
     >
-      {exclude ? "Excluded" : "Private"}
+      {exclude ? strings.settings.exclusions.excluded : strings.settings.exclusions.private}
     </span>
   );
 }

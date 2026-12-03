@@ -89,6 +89,7 @@ objc2-foundation = { version = "0.3.2", features = [
     "NSURL",
     "NSArray",
     "NSEnumerator",
+    "NSLocale",
     "block2",
 ] }
 # Start at login (D69): SMAppService registers the agent plist bundled inside the .app, so

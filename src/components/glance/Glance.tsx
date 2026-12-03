@@ -6,6 +6,9 @@ import { dayBounds } from "@/lib/dates";
 import { formatDuration } from "@/lib/format";
 import { getDay, quitApp, showMainWindow, type DayView } from "@/lib/tauri";
 import { ThemeProvider } from "@/providers/ThemeProvider";
+import { dateLocale, strings } from "@/locales";
+
+const t = strings.views;
 
 /**
  * The menubar tray's quick-glance popover (a separate webview at `#/glance`). A compact "today
@@ -48,7 +51,7 @@ function GlancePanel() {
     };
   }, []);
 
-  const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const now = new Date().toLocaleTimeString(dateLocale, { hour: "2-digit", minute: "2-digit" });
   const active = data?.active_secs ?? 0;
   const cats = (data?.categories ?? []).filter((c) => c.secs > 0);
   const top = cats[0];
@@ -68,25 +71,25 @@ function GlancePanel() {
         </span>
         <span className="ml-auto flex items-center gap-1.5 text-[9.5px] font-semibold uppercase tracking-[0.12em] text-bar-fg opacity-60">
           <span className="h-[7px] w-[7px] animate-pulse rounded-full bg-c-comms" />
-          Tracking
+          {t.glance.tracking}
         </span>
       </div>
 
       <div className="flex-1 px-[15px] pb-[13px] pt-3.5">
         <div className="mb-3 flex items-baseline justify-between">
           <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
-            Today
+            {t.common.today}
           </span>
           <span className="font-display text-[13px]">
-            <span className="text-c-research">▸</span> Now {now}
+            {t.glance.now(<span className="text-c-research">▸</span>, now)}
           </span>
         </div>
 
         {active === 0 ? (
           <div className="flex h-[150px] items-center justify-center px-4 text-center text-[13px] font-medium text-muted">
             {data?.unrecorded
-              ? "UsageOS wasn’t running today, so there’s nothing to show."
-              : "No activity tracked today yet."}
+              ? t.glance.notRunning
+              : t.glance.empty}
           </div>
         ) : (
           <>
@@ -95,16 +98,16 @@ function GlancePanel() {
             </div>
 
             <div className="mt-3 flex border-t-2 border-edge">
-              <Kpi label="Active" value={formatDuration(active)} />
+              <Kpi label={t.common.active} value={formatDuration(active)} />
               {top && (
-                <Kpi label="Top" value={top.name} swatch={categoryColorVar(top.slug, top.color)} />
+                <Kpi label={t.glance.top} value={top.name} swatch={categoryColorVar(top.slug, top.color)} />
               )}
-              <Kpi label="Focus" value={`${focusPct}%`} valueClass="text-c-research" />
+              <Kpi label={t.common.focus} value={`${focusPct}%`} valueClass="text-c-research" />
             </div>
 
             <div className="mt-3.5">
               <div className="mb-2 flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.16em] text-muted">
-                Where it went
+                {t.common.whereItWent}
                 <span className="h-px flex-1 bg-rule" />
               </div>
               {cats.slice(0, 3).map((c) => (
@@ -139,14 +142,14 @@ function GlancePanel() {
             onClick={() => void showMainWindow().catch(() => undefined)}
             className="flex-1 rounded-[7px] bg-bar-bg px-3.5 py-[9px] text-center text-[11px] font-semibold uppercase tracking-[0.06em] text-bar-fg"
           >
-            Open UsageOS →
+            {t.glance.open}
           </button>
           <button
             type="button"
             onClick={() => void quitApp().catch(() => undefined)}
             className="rounded-[7px] border border-rule bg-bg px-[13px] py-[9px] text-[11px] font-semibold uppercase tracking-[0.06em] text-muted"
           >
-            Quit
+            {t.glance.quit}
           </button>
         </div>
     </div>
@@ -222,7 +225,7 @@ function Donut({
   const dur = formatDuration(activeSecs);
   return (
     <div className="relative h-[132px] w-[132px]">
-      <svg viewBox="0 0 132 132" className="block w-full overflow-visible" role="img" aria-label="Category share">
+      <svg viewBox="0 0 132 132" className="block w-full overflow-visible" role="img" aria-label={t.glance.categoryShare}>
         <circle cx={C} cy={C} r={R} fill="none" stroke="var(--track)" strokeWidth={11} />
         {arcs.map(
           (a) =>
@@ -238,7 +241,7 @@ function Donut({
         >
           {dur}
         </div>
-        <div className="mt-1 text-[8px] font-semibold uppercase tracking-[0.2em] text-muted">Active</div>
+        <div className="mt-1 text-[8px] font-semibold uppercase tracking-[0.2em] text-muted">{t.common.active}</div>
       </div>
     </div>
   );

@@ -4,12 +4,15 @@ import { useEffect, useState } from "react";
 
 import { Modal } from "@/components/ui/Modal";
 import { Wordmark } from "@/components/ui/Wordmark";
+import { strings } from "@/locales";
+
+const t = strings.settings;
 
 const LINKS: ReadonlyArray<{ label: string; url: string }> = [
-  { label: "Website", url: "https://usageos.app" },
+  { label: t.about.website, url: "https://usageos.app" },
   { label: "GitHub", url: "https://github.com/f-gozie/usage-os" },
-  { label: "License · MIT", url: "https://github.com/f-gozie/usage-os/blob/main/LICENSE" },
-  { label: "Sponsor", url: "https://github.com/sponsors/f-gozie" },
+  { label: t.about.license, url: "https://github.com/f-gozie/usage-os/blob/main/LICENSE" },
+  { label: t.about.sponsor, url: "https://github.com/sponsors/f-gozie" },
 ];
 
 /**
@@ -25,19 +28,20 @@ export function AboutModal({ open, onClose }: { open: boolean; onClose: () => vo
   }, []);
 
   return (
-    <Modal open={open} onClose={onClose} title="About">
+    <Modal open={open} onClose={onClose} title={t.about.title}>
       <div className="flex flex-col items-center gap-3 py-2 text-center">
         <div className="flex justify-center">
           <Wordmark className="text-[44px]" />
         </div>
         {version && (
           <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
-            Version {version}
+            {t.about.version(version)}
           </div>
         )}
         <p className="max-w-[34ch] text-[14.5px] font-medium leading-relaxed">
-          A calm, private look at where your time goes.{" "}
-          <span className="font-semibold">Everything stays on your machine.</span>
+          {t.about.blurb((text) => (
+            <span className="font-semibold">{text}</span>
+          ))}
         </p>
         <div className="mt-1 flex flex-wrap justify-center gap-2">
           {LINKS.map((l) => (
@@ -52,7 +56,7 @@ export function AboutModal({ open, onClose }: { open: boolean; onClose: () => vo
           ))}
         </div>
         <div className="mt-3 w-full border-t border-rule pt-3 text-[11.5px] text-muted">
-          Open source under MIT · made by Favour · © 2026
+          {t.about.footer}
         </div>
       </div>
     </Modal>

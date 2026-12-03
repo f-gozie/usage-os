@@ -303,3 +303,47 @@ browser profile names ("Favour", 8.7h), Spotify tracks, WhatsApp calls and app v
       remote and `file://` projects stay. Checked on a copy of the real database: 245 → 44.
 - [ ] Not checked: JetBrains, Xcode and Sublime Text title formats (no project from them yet).
 - [ ] Not seen on device: the migration on the upgrading launch, a Zed or VS Code span.
+
+## More than one language (D78) — branch `feat/strings-file`
+
+A fork (`huangpd/usage-os`, 2026-11-30) translated the app into Simplified Chinese by replacing
+the English text in place, which can't be merged back. Three steps so a language is a folder of
+files instead of a fork.
+
+- [x] Step 1: all screen text read from `src/locales/en/` (about 290 strings across shell,
+      onboarding, settings and the views). No rendered change; no test was edited and all 97
+      pass. English is still the only language and nothing picks one yet.
+- [x] Step 2: the recap facts carry no English fragments (`Part`, `FocusFact.hour`); each
+      language writes its own recap (`recap_zh.rs`). Rust reads the Mac's language once
+      (`locale.rs`) and tells every window before its scripts run. Tray menu, permission
+      notification, "Uncategorized" and the default category names follow it; a default name
+      saved from a translated Settings screen is stored in English.
+- [x] Step 3: Simplified Chinese — `src/locales/zh-Hans/`, the Chinese recap, and the
+      Automation prompt (`src-tauri/infoplist/zh-Hans.lproj/InfoPlist.strings`, mapped in
+      `tauri.conf.json`). Dates use the app's language when it isn't English.
+- [x] Seen on device (2026-11-30) in a separate debug build with its own identifier
+      (`com.usageos.app.langtest`) and a copy of the real database, in Chinese and in English:
+      all seven onboarding steps, Day, Week, Calendar (year and month) and Settings. English
+      looked as before. Fixed from that pass: durations in Chinese stay "3h 55m" (the Chinese
+      words overflowed the dial), and the two-line onboarding headings get more line height.
+- [ ] Not seen on device: the tray menu, the glance, the permission notification and the real
+      Automation prompt in Chinese (macOS picks the Chinese text for the built bundle when
+      asked directly; the prompt itself was not triggered). The Timeline was not looked at.
+- [ ] Open: Jost and Anton have no Chinese characters, so Chinese text is the system font and
+      headings lose the poster look. Choose a display font or accept it.
+- [x] The Chinese recap sentences were rewritten by huangpd (2026-12-01, their commit on
+      PR #53, taken from PR #54).
+- [ ] Open: the Chinese screen text (`src/locales/zh-Hans/`) has not been read by a native
+      speaker. Parts of it started from `huangpd/usage-os`; credit them when this ships.
+- [ ] Open: straight apostrophes in the two capture-health warnings (`shell.captureHealth`),
+      carried over unchanged. The Uncategorized list says "showing as Other" in English while
+      the category is called "Uncategorized".
+- [x] `/usageos-review` (`reviews/2026-11-30-languages.md`): no criticals; five Chinese-only
+      warnings fixed the same day (category names by slug, legend fallback names, first
+      supported preferred language, two copy fixes). Not re-run in the app after those fixes.
+- [x] PR #53, a note to `huangpd`, README "Languages" section and the v0.1.7 changelog
+      entry (2026-12-03). The decision was renumbered D77 → D78: PR #52 merged first with D77.
+      huangpd's stray spaces in the after-midnight recap sentence were removed; they had not
+      answered the question after two days.
+- [ ] Open: v0.1.7 release, with an on-device check in Chinese first (tray menu, glance,
+      permission notification, Timeline — none seen on screen yet).
