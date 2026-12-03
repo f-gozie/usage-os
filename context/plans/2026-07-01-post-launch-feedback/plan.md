@@ -348,5 +348,8 @@ files instead of a fork.
       entry (2026-12-03). The decision was renumbered D77 → D78: PR #52 merged first with D77.
       huangpd's stray spaces in the after-midnight recap sentence were removed; they had not
       answered the question after two days.
-- [ ] Open: v0.1.7 release, with an on-device check in Chinese first (tray menu, glance,
-      permission notification, Timeline — none seen on screen yet).
+- [x] **Shipped in [v0.1.7](https://github.com/f-gozie/usage-os/releases/tag/v0.1.7)**
+      (2026-12-03, with PR #52's title projects; Homebrew cask bumped). Checked on the owner's
+      Mac before publishing: installed over 0.1.6 and opened in Chinese. Migration 10 ran
+      (448 → 58 projects, backup `usage.db.pre-0.1.7.bak`). The main window, tray menu and
+      glance read right. Not seen in Chinese: the permission notification.
