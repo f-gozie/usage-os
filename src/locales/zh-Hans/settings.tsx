@@ -50,9 +50,9 @@ export const settings: Strings["settings"] = {
         会把 {strong(String(count))} 个应用归入这个分类。
       </>
     ),
-    otherRules: "网站、标题和模式规则",
+    otherRules: "网站、标题等其他规则",
     advancedToggle: (open) => `${open ? "▾" : "▸"} 高级：按网站或窗口标题匹配`,
-    advancedPlaceholder: "例如：youtube.com 或 发票",
+    advancedPlaceholder: "例如：youtube.com 或「发票」",
     addRule: "添加",
     advancedHelp: (code, strong) => (
       <>
@@ -86,14 +86,14 @@ export const settings: Strings["settings"] = {
     privateWindowsNote: "— 不保存标题和网址",
     alwaysOn: "🔒 始终开启",
     addRow: "+ 添加排除项",
-    hint: "「排除」会完全不记录这个应用。「隐私」仍会统计时长，但不保存标题。",
+    hint: "「排除」会完全不记录这个应用。「仅记时长」会统计时长，但不保存标题。",
     excluded: "已排除",
-    private: "隐私",
+    private: "仅记时长",
   },
 
   exclusionEditor: {
     add: "添加排除项",
-    whatToMatch: "匹配什么",
+    whatToMatch: "匹配对象",
     matchTypeLabel: "匹配类型",
     app: "应用",
     website: "网站",
@@ -116,7 +116,7 @@ export const settings: Strings["settings"] = {
     modeLabel: "模式",
     exclude: "排除",
     excludeDescription: "完全不记录，不留下它运行过的任何痕迹。",
-    private: "隐私",
+    private: "仅记时长",
     privateDescription: "统计时长，但不保存标题和网址。",
     pickApp: "请先选择一个应用。",
     empty: "这里不能为空。",
@@ -145,7 +145,7 @@ export const settings: Strings["settings"] = {
     location: "数据存放位置",
     locationDescription: "就是这台电脑上的一个文件，不会存到其他任何地方。",
     showInFinder: "在访达中显示",
-    retention: "历史记录保留",
+    retention: "历史记录保留时长",
     retentionDescription: "早于这个期限的记录会自动删除。保留多久由你决定。",
     days: (count) => `${count} 天`,
     oneYear: "1 年",
@@ -153,7 +153,7 @@ export const settings: Strings["settings"] = {
     retentionRemoved: (count) => `已移除 ${count} 条超出新期限的记录。`,
     retentionUpdated: "保留期限已更新。",
     export: "导出",
-    exportDescription: "把全部记录导出为 CSV 带走，这是你的数据。",
+    exportDescription: "把全部记录导出为 CSV。数据是你的，随时可以带走。",
     exportCsv: "导出 CSV",
     exported: (fileName) => `已导出到 ${fileName}。`,
     delete: "删除",
@@ -187,7 +187,7 @@ export const settings: Strings["settings"] = {
     automaticDescription:
       "默认关闭。开启后，UsageOS 每天向 GitHub 询问一次是否有新版本，只发送版本号，绝不发送你的活动或任何记录的数据。更新均经过签名。",
     check: "检查更新",
-    available: (version) => `版本 ${version} 可以更新了。`,
+    available: (version) => `有新版本 ${version} 可用。`,
     checking: "正在检查…",
     upToDate: "已是最新版本。",
     checkFailed: "暂时无法检查，请稍后再试。",
@@ -204,11 +204,11 @@ export const settings: Strings["settings"] = {
     version: (version) => `版本 ${version}`,
     blurb: (strong) => (
       <>
-        平静、私密地看看你的时间都去了哪里。{strong("一切都留在这台电脑上。")}
+        安静、私密地看看你的时间都去哪儿了。{strong("一切都留在这台电脑上。")}
       </>
     ),
     website: "网站",
-    license: "许可 · MIT",
+    license: "许可证 · MIT",
     sponsor: "赞助",
     footer: "以 MIT 许可开源 · Favour 制作 · © 2026",
   },

@@ -333,8 +333,11 @@ files instead of a fork.
       headings lose the poster look. Choose a display font or accept it.
 - [x] The Chinese recap sentences were rewritten by huangpd (2026-12-01, their commit on
       PR #53, taken from PR #54).
-- [ ] Open: the Chinese screen text (`src/locales/zh-Hans/`) has not been read by a native
-      speaker. Parts of it started from `huangpd/usage-os`; credit them when this ships.
+- [x] huangpd read the Chinese screen text (comment on PR #53, 2026-12-03); their wording
+      changes landed on `fix/zh-wording`. Durations in running text are now in words
+      (`3 小时 55 分钟`); big numbers (dial, stat tiles, week, calendar cells, glance) keep
+      `3h 55m` through `formatDurationShort`, since the words overflowed the dial. Checked
+      on screen: Day, Timeline, Week, Settings.
 - [ ] Open: straight apostrophes in the two capture-health warnings (`shell.captureHealth`),
       carried over unchanged. The Uncategorized list says "showing as Other" in English while
       the category is called "Uncategorized".

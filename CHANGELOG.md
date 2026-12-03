@@ -2,7 +2,7 @@
 
 ## v0.1.7 — Simplified Chinese, and fewer made-up projects (2026)
 
-- **Simplified Chinese** — UsageOS now follows your Mac's language, and Simplified Chinese is the first language besides English. The daily recap in Chinese was written by [@huangpd](https://github.com/huangpd).
+- **Simplified Chinese** — UsageOS now follows your Mac's language, and Simplified Chinese is the first language besides English. The Chinese text was reviewed, and the daily recap written, by [@huangpd](https://github.com/huangpd).
 - **Fewer made-up projects** — UsageOS used to take a project name from any app's window title, so song names, calls and your Chrome profile name could show up as projects. Now only code editors' titles name a project, and the made-up projects from before are cleared once when you update. Projects found from a git folder or a file on your computer are kept.
 
 ## v0.1.6 — private windows stay private in every browser (2026)

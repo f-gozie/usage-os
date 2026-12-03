@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useWindowFocus } from "@/hooks/useWindowFocus";
 import { categoryColorVar } from "@/lib/categories";
 import { dayBounds } from "@/lib/dates";
-import { formatDuration } from "@/lib/format";
+import { formatDurationShort } from "@/lib/format";
 import { getDay, quitApp, showMainWindow, type DayView } from "@/lib/tauri";
 import { ThemeProvider } from "@/providers/ThemeProvider";
 import { dateLocale, strings } from "@/locales";
@@ -98,7 +98,7 @@ function GlancePanel() {
             </div>
 
             <div className="mt-3 flex border-t-2 border-edge">
-              <Kpi label={t.common.active} value={formatDuration(active)} />
+              <Kpi label={t.common.active} value={formatDurationShort(active)} />
               {top && (
                 <Kpi label={t.glance.top} value={top.name} swatch={categoryColorVar(top.slug, top.color)} />
               )}
@@ -222,7 +222,7 @@ function Donut({
     return { d: a1 > a0 ? arc(a0, a1) : null, color: categoryColorVar(c.slug, c.color), slug: c.slug };
   });
 
-  const dur = formatDuration(activeSecs);
+  const dur = formatDurationShort(activeSecs);
   return (
     <div className="relative h-[132px] w-[132px]">
       <svg viewBox="0 0 132 132" className="block w-full overflow-visible" role="img" aria-label={t.glance.categoryShare}>
