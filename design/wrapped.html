@@ -163,6 +163,9 @@ nav.tabs a[aria-current]{color:var(--fg);}
 .tiles{display:grid;gap:10px;}
 .tile{border:2px solid var(--edge);background:var(--surface);padding:.8em 1em;display:flex;align-items:baseline;gap:.8em;}
 .tile .n{font-family:'Anton',sans-serif;font-size:2em;line-height:1;min-width:2.2em;}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.facts .tile{align-items:center;}
+.facts .tile .n{min-width:3.4em;overflow-wrap:anywhere;}
 .tile .t{font-size:.95em;color:var(--muted);line-height:1.35;}
 
 .lrow{display:grid;grid-template-columns:14px 1fr auto 3.2em;gap:.7em;align-items:baseline;padding:.55em 0;border-bottom:1px solid var(--rule);}
@@ -289,7 +292,7 @@ nav.tabs a[aria-current]{color:var(--fg);}
     <ol>
       <li><b>The rings as the hero</b>, drawn on ink in every theme (section 1 says why).</li>
       <li><b>Where it opens:</b> a step off the Calendar’s year, not a new tab and not a notification (section 2).</li>
-      <li><b>The eight screens</b> and their words (section 3).</li>
+      <li><b>The nine screens</b> and their words (section 3).</li>
       <li><b>Three cards to save</b>, with names hidden when you ask (section 4).</li>
       <li><b>Your own AI reading the database</b>, as a guide file rather than a feature (section 5).</li>
       <li><b>The motion</b>, here and in <a href="wrapped-film.html" style="color:inherit">the film</a>.</li>
@@ -374,12 +377,12 @@ nav.tabs a[aria-current]{color:var(--fg);}
 
   <!-- ════════ 3. THE EIGHT SCREENS ════════ -->
   <section class="slab" id="flow">
-    <h2>3 · The eight screens</h2>
+    <h2>3 · The nine screens</h2>
     <p class="frame-note">Click through it, or use the left and right arrow keys. <b>Each screen
     arrives behind a block of one category colour</b>, its words rise into place, its numbers count
     up, and the rings and the mark draw themselves. Turn on Reduced motion to see the same screens
     as stills. The stage keeps one height, so Back, Next and the progress bar never move. The
-    whole thing as a 32-second film with sound is on <a href="wrapped-film.html" style="color:inherit"><b>the film board</b></a>.</p>
+    whole thing as a 40-second film with sound is on <a href="wrapped-film.html" style="color:inherit"><b>the film board</b></a>.</p>
     <div class="boardtools">
       <span class="lbl">Jump to</span>
       <div class="switch" id="jump" role="group" aria-label="Jump to screen"></div>
@@ -713,7 +716,6 @@ const SCREENS=[
  {t:'Places',r(){
     stage.className='stage';
     const apps=topN(S.byApp,12).filter(a=>!BROWSERS.has(a[0])).slice(0,6), sites=topN(S.bySite,6);
-    const ai=(S.byApp.Claude||0)+(S.byApp.Cursor||0)+(S.byApp.ChatGPT||0)+(S.bySite['chatgpt.com']||0);
     stage.innerHTML=`<div>
         <div class="eb">Places</div>
         <div class="wh">Where you spent it</div>
@@ -723,7 +725,23 @@ const SCREENS=[
       <div>
         <div class="colhead">Sites</div>
         ${sites.map(([n,v],i)=>`<div class="prow"><span class="ix">${i+1}</span><span class="nm">${n}</span><span class="fig" data-count="${Math.round(v/60)}" data-suf="h">${hrs(v)}h</span></div>`).join('')}
-        <p class="foot">Claude, ChatGPT and Cursor together: <b>${hrs(ai)}h</b>.</p>
+      </div>`;
+ }},
+ {t:'More',r(){
+    stage.className='stage one';
+    const [ft,fn]=topN(S.firstThing,1)[0], B=S.biggest, wd=S.byWeekday.map((v,i)=>[DOW[i],v]).sort((a,b)=>b[1]-a[1]);
+    const h12=h=>`${(h%12)||12}${h<12?'am':'pm'}`;
+    stage.innerHTML=`<div>
+        <div class="eb">The small print</div>
+        <div class="wh">A few more things</div>
+        <div class="facts">
+          <div class="tile"><span class="n" data-count="${S.switches}">${S.switches.toLocaleString('en-GB')}</span><span class="t">switches between apps and sites. About one every ${switchEvery(S)}.</span></div>
+          <div class="tile"><span class="n">${ft}</span><span class="t">was the first thing you opened on ${fn} of ${S.daysWith} days.</span></div>
+          <div class="tile"><span class="n" data-count="${Math.round(S.ai/60)}" data-suf="h">${hrs(S.ai)}h</span><span class="t">with an AI app or site in front. That’s ${pct(S.ai,S.total)} of the time.</span></div>
+          <div class="tile"><span class="n">${hm(B.total)}</span><span class="t">on your biggest day, ${dlong(B.date)}.</span></div>
+          <div class="tile"><span class="n">${h12(S.peakHour)}</span><span class="t">to ${h12((S.peakHour+1)%24)} was the hour you were most often at the computer.</span></div>
+          <div class="tile"><span class="n">${wd[0][0]}s</span><span class="t">had the most time, ${wd[6][0]}s the least.</span></div>
+        </div>
       </div>`;
  }},
  {t:'Edges',r(){

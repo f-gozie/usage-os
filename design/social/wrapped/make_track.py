@@ -1,6 +1,6 @@
 """Soundtrack for the UsageOS Wrapped film. Synthesised from scratch, so it is ours to post.
 
-120 BPM, 16 bars, 32 seconds. Every scene change in design/wrapped-film.html sits on a bar line of
+120 BPM, 20 bars, 40 seconds. Every scene change in design/wrapped-film.html sits on a bar line of
 this track; change BPM or the arrangement here and the film's BAR constant has to follow.
 
     python3 make_track.py out.wav
@@ -14,7 +14,7 @@ SR = 44100
 BEAT = 0.5            # 120 BPM
 S16 = BEAT / 4
 BAR = 4 * BEAT
-BARS = 16
+BARS = 20
 N = int(SR * BARS * BAR)
 rng = np.random.default_rng(11)
 
@@ -164,7 +164,7 @@ drums, low, mid, air, wet = bus(), bus(), bus(), bus(), bus()
 K, CH, OH, CL = kick(), hat(0.016), hat(0.085, 6500), clap()
 kicks = []
 
-GROOVE = list(range(2, 12)) + [14]          # bars with the full four-on-the-floor
+GROOVE = list(range(2, 16)) + [18]          # bars with the full four-on-the-floor
 for bar in range(BARS):
     c = chord(bar)
     if bar in GROOVE:
@@ -221,9 +221,9 @@ for s in range(8, 16):
     place(drums, CL, bt(7) + s * S16, 0.08 + 0.02 * (s - 8))
 place(air, crash(0.5), bt(8), 0.22)
 
-# bars 8–11: lead arpeggio with a dotted-eighth echo
+# bars 8–15: lead arpeggio with a dotted-eighth echo
 PATTERN = [0, 2, 1, 3, 2, 0, 3, 1, 0, 3, 2, 1, 3, 2, 0, 2]
-for bar in range(8, 12):
+for bar in range(8, 16):
     c = chord(bar)
     for s in range(16):
         if s % 4 == 0 and bar % 2 == 0 and s:
@@ -238,35 +238,41 @@ SLAMS = [0, 3, 6, 9, 12, 16, 19, 22, 25, 28]
 for i, s in enumerate(SLAMS):
     place(drums, tom(120 + 14 * (i % 5)), bt(10) + s * S16, 0.36, pan=(-0.3, 0.3)[i % 2])
 
-# bars 12–13: night. No kick; a drone, a clock, three bells
-place(air, crash(1.1), bt(12), 0.16)
-place(wet, crash(1.1), bt(12), 0.14)
-place(low, sub_drone(33, 2 * BAR), bt(12), 0.12)
-night = pad([57, 64, 69, 72], 2 * BAR)
-place(mid, night, bt(12), 0.14)
-place(wet, night, bt(12), 0.06)
-for b in range(8):
-    place(air, tick(2100 if b % 4 == 0 else 1500), bt(12, b), 0.16 if b % 4 == 0 else 0.10)
-for b, n in ((0, 76), (3, 81), (5, 84), (6.5, 79)):
-    place(wet, bell(n), bt(12, b), 0.26)
-    place(mid, bell(n), bt(12, b), 0.10, pan=0.2)
-place(low, boom(), bt(12, 2.5), 0.28)          # the marker lands
-place(air, riser(BAR), bt(13), 0.20)
-for s in range(12, 16):
-    place(drums, CL, bt(13) + s * S16, 0.12 + 0.04 * (s - 12))
+# bars 12–15: one hit for each of the four facts
+for bar in range(12, 16):
+    place(air, crash(0.45), bt(bar), 0.2)
+    place(drums, tom(150), bt(bar), 0.4)
+    place(drums, tom(110), bt(bar, 0.5), 0.3, pan=0.3)
 
-# bars 14–15: the end card. One bar of the groove, then a last chord left to ring
-place(air, crash(1.0), bt(14), 0.30)
-place(wet, crash(1.0), bt(14), 0.16)
-place(low, boom(), bt(14), 0.3)
-place(drums, K, bt(15), 0.78)
-kicks.append(bt(15))
+# bars 16–17: night. No kick; a drone, a clock, three bells
+place(air, crash(1.1), bt(16), 0.16)
+place(wet, crash(1.1), bt(16), 0.14)
+place(low, sub_drone(33, 2 * BAR), bt(16), 0.12)
+night = pad([57, 64, 69, 72], 2 * BAR)
+place(mid, night, bt(16), 0.14)
+place(wet, night, bt(16), 0.06)
+for b in range(8):
+    place(air, tick(2100 if b % 4 == 0 else 1500), bt(16, b), 0.16 if b % 4 == 0 else 0.10)
+for b, n in ((0, 76), (3, 81), (5, 84), (6.5, 79)):
+    place(wet, bell(n), bt(16, b), 0.26)
+    place(mid, bell(n), bt(16, b), 0.10, pan=0.2)
+place(low, boom(), bt(16, 2.5), 0.28)          # the marker lands
+place(air, riser(BAR), bt(17), 0.20)
+for s in range(12, 16):
+    place(drums, CL, bt(17) + s * S16, 0.12 + 0.04 * (s - 12))
+
+# bars 18–19: the end card. One bar of the groove, then a last chord left to ring
+place(air, crash(1.0), bt(18), 0.30)
+place(wet, crash(1.0), bt(18), 0.16)
+place(low, boom(), bt(18), 0.3)
+place(drums, K, bt(19), 0.78)
+kicks.append(bt(19))
 last = stab((57, 60, 64, 67, 71), 6000)
-place(mid, last, bt(15), 0.5)
-place(wet, last, bt(15), 0.30)
-place(low, bass(33), bt(15), 0.4)
-place(air, crash(1.3), bt(15), 0.22)
-place(wet, bell(81), bt(15), 0.18)
+place(mid, last, bt(19), 0.5)
+place(wet, last, bt(19), 0.30)
+place(low, bass(33), bt(19), 0.4)
+place(air, crash(1.3), bt(19), 0.22)
+place(wet, bell(81), bt(19), 0.18)
 
 # ── mix ────────────────────────────────────────────────────────────────
 duck = np.ones(N)

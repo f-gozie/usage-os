@@ -60,6 +60,8 @@ function makeYear(o){
     if(inR(key,o.away)||(R()<(wk?.2:.035)&&!(o.plant&&[615,804,1017].includes(key)))) continue;
     const push=seg=>{
       seg.s=Math.round(seg.s);seg.e=Math.round(seg.e); if(seg.e<=seg.s)return;
+      // How many app switches this block stood for: about one a minute, as on a real Mac.
+      seg.sw=Math.max(1,Math.round((seg.e-seg.s)/(.8+((seg.s*7+seg.e*13)%15)/10)));
       if(seg.s>=1440) carry.push({...seg,s:seg.s-1440,e:seg.e-1440});
       else if(seg.e>1440){day.segs.push({...seg,e:1440});carry.push({...seg,s:0,e:seg.e-1440});}
       else day.segs.push(seg);
@@ -86,9 +88,12 @@ function makeYear(o){
 
 const add=(o,k,v)=>{o[k]=(o[k]||0)+v;};
 const topN=(o,n)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n);
+const AI_APPS=new Set(['Claude','ChatGPT','Codex','Cursor','Copilot','Gemini','Perplexity']);
+const AI_SITES=/claude|chatgpt|openai|gemini\.google|perplexity|copilot/;
 function stats(days){
-  const S={total:0,byCat:{},byApp:{},bySite:{},byMonth:{},byProj:{},daysWith:0,empty:0,gaps:0,noProj:0,starts:[]};
-  let latest=null,longest=null,earliest=null;
+  const S={total:0,byCat:{},byApp:{},bySite:{},byMonth:{},byProj:{},daysWith:0,empty:0,gaps:0,noProj:0,starts:[],
+    switches:0,ai:0,firstThing:{},byHour:Array(24).fill(0),byWeekday:Array(7).fill(0)};
+  let latest=null,longest=null,earliest=null,biggest=null;
   for(const d of days){
     d.total=0;d.byCat={};
     if(d.gap)S.gaps++;
@@ -98,6 +103,8 @@ function stats(days){
     for(const x of d.segs){
       const len=x.e-x.s; d.total+=len; add(d.byCat,x.cat,len); add(S.byCat,x.cat,len); add(S.byApp,x.app,len);
       if(x.site)add(S.bySite,x.site,len);
+      if(AI_APPS.has(x.app)||(x.site&&AI_SITES.test(x.site)))S.ai+=len;
+      for(let t=x.s;t<x.e;){const nx=Math.min(x.e,(Math.floor(t/60)+1)*60);S.byHour[Math.floor(t/60)%24]+=nx-t;t=nx;}
       if(x.cat==='deep'){ if(x.proj){const m=S.byMonth[d.date.getMonth()]??={};add(m,x.proj,len);add(S.byProj,x.proj,len);} else S.noProj+=len; }
       if(run&&x.s-run.e<=5){run.e=x.e;add(run.by,x.cat+'|'+(x.site||x.app),len);}
       else{run={s:x.s,e:x.e,by:{[x.cat+'|'+(x.site||x.app)]:len}};}
@@ -112,11 +119,14 @@ function stats(days){
     }
     if(tail>=0&&(!latest||end>latest.at)) latest={at:end,day:d,seg:d.segs[tail]};
     const first=d.segs[tail+1];
-    if(first&&first.s>=240){S.starts.push(first.s); if(!earliest||first.s<earliest.at)earliest={at:first.s,day:d};}
+    if(first&&first.s>=240){S.starts.push(first.s); add(S.firstThing,first.site||first.app,1); if(!earliest||first.s<earliest.at)earliest={at:first.s,day:d};}
+    S.switches+=d.segs.reduce((a,x)=>a+(x.sw||1),0); S.byWeekday[d.date.getDay()]+=d.total;
+    if(!biggest||d.total>biggest.total)biggest=d;
     S.total+=d.total;
   }
   const st=[...S.starts].sort((a,b)=>a-b); S.usual=Math.round(st[Math.floor(st.length/2)]/15)*15;
-  S.latest=latest;S.longest=longest;S.earliest=earliest;S.first=days.find(d=>d.segs.length);
+  S.latest=latest;S.longest=longest;S.earliest=earliest;S.biggest=biggest;
+  S.peakHour=S.byHour.indexOf(Math.max(...S.byHour));S.first=days.find(d=>d.segs.length);
   S.projNames=topN(S.byProj,99).map(p=>p[0]);
   return S;
 }
@@ -140,6 +150,8 @@ const hm=m=>{const h=Math.floor(m/60),r=Math.round(m%60);return h?(r?`${h}h ${r}
 const clock=m=>{m=Math.round(m);const h=Math.floor(m/60)%24,r=m%60;return `${(h%12)||12}${r?':'+String(r).padStart(2,'0'):''}${h<12?'am':'pm'}`;};
 const dlong=d=>`${DOW[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
 const dshort=d=>`${DOW[d.getDay()].slice(0,3)} ${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)}`;
+/* "69 seconds" or "3 minutes": how often the apps changed. */
+const switchEvery=S=>{const secs=S.total*60/S.switches;return secs<90?`${Math.round(secs)} seconds`:`${Math.round(secs/60)} minutes`;};
 const pct=(a,b)=>Math.round(a/b*100)+'%';
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 const topCat=d=>CATN[topN(d.byCat,1)[0][0]];

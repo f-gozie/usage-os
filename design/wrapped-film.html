@@ -92,9 +92,9 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;back
       <button data-theme-btn="black" aria-pressed="false">Black</button>
     </div>
   </div>
-  <p class="board-sub">Thirty-two seconds, square, <b>cut to its own soundtrack</b>. One day becomes a
+  <p class="board-sub">Forty seconds, square, <b>cut to its own soundtrack</b>. One day becomes a
   year on the drop, then the year is taken apart on the beat: each kind of activity, the hours,
-  where they went, what was worked on, the latest night. It is drawn frame by frame from the same
+  where they went, what was worked on, four facts, the latest night. It is drawn frame by frame from the same
   made-up year as the Wrapped board, so it can be drawn from anyone’s real year the same way.</p>
 
   <section class="slab">
@@ -108,7 +108,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;back
         <div class="transport">
           <button class="btn primary" id="play">Play</button>
           <button class="btn" id="next" hidden>Next</button>
-          <input type="range" id="scrub" min="0" max="32" step="0.01" value="0" aria-label="Position">
+          <input type="range" id="scrub" min="0" max="40" step="0.01" value="0" aria-label="Position">
           <span class="time" id="time"></span>
         </div>
         <div class="transport">
@@ -118,7 +118,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;back
       </div>
       <div class="side">
         <p><b>The track.</b> Written for this, in code (<code>social/wrapped/make_track.py</code>), so
-        it is ours to post and every cut sits on a bar line: 120 beats a minute, sixteen bars. A
+        it is ours to post and every cut sits on a bar line: 120 beats a minute, twenty bars. A
         clock ticks under the single day, the beat lands when the year opens, it thins out for the
         night, and it ends on one chord.</p>
         <p><b>How it moves.</b> Flat colour and hard cuts on the beat. The rings count up in jumps
@@ -158,7 +158,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;back
 /* Everything is drawn as a pure function of time: render(t) gives the same frame every time,
    which is what lets it be scrubbed, stepped a scene at a time, and exported frame by frame.
    Every cut sits on a bar of social/wrapped/make_track.py (120 BPM: a beat is 0.5s, a bar 2s). */
-const W=1080, DUR=32, BEAT=.5, HOLE=.16;
+const W=1080, DUR=40, BEAT=.5, HOLE=.16;
 const cv=document.getElementById('film'), g=cv.getContext('2d');
 const INK='#161616', PAPER='#EEEBE1', FG='#F4F4F2', MUTED='#8C8C8A', PMUTED='#6A6A66', TRACK='#2A2A2A';
 const ON_INK={deep:'#3A6BF0',research:'#FF4B40',comms:'#F5C518',breaks:'#C6C6C4',personal:'#4FCB8A'};
@@ -222,6 +222,15 @@ const CATORDER=CATS.map(c=>[c.k,S.byCat[c.k]||0]).filter(c=>c[1]>0).sort((a,b)=>
 const SPANS=(()=>{let s=CATORDER.map(c=>Math.max(c[1]/S.total,.012));const k=s.reduce((a,b)=>a+b,0);return s.map(x=>x/k);})();
 const MONTHLIST=Object.keys(S.byMonth).map(Number).sort((a,b)=>a-b).map(m=>{const t=topN(S.byMonth[m],1)[0];return {m:MONTHS[m].slice(0,3).toUpperCase(),p:t[0].toUpperCase(),h:hrs(t[1])+'h'};});
 const LATE=S.latest, LATEI=YEAR.indexOf(LATE.day);
+const APPS=topN(S.byApp,12).filter(a=>!BROWSERS.has(a[0])), SITES=topN(S.bySite,3), FIRST=topN(S.firstThing,1)[0];
+const then=l=>l.length?'then '+l.map(([n,v])=>`${n} ${hrs(v)}h`).join(', '):'';
+const FACTS=[
+  {eyebrow:'MOST TIME IN',big:APPS[0][0].toUpperCase(),line:`${hrs(APPS[0][1])} hours`,then:then(APPS.slice(1,3))},
+  SITES.length?{eyebrow:'THE SITE YOU WERE ON MOST',big:SITES[0][0].replace(/^www\./,'').toUpperCase(),line:`${hrs(SITES[0][1])} hours`,then:then(SITES.slice(1,3))}
+    :{eyebrow:'IN ALL',big:String(Object.keys(S.byApp).length),line:'different apps'},
+  {eyebrow:'YOU SWITCHED APPS',big:S.switches.toLocaleString('en-GB')+' TIMES',count:S.switches,suffix:' TIMES',line:`about once every ${switchEvery(S)}`},
+  {eyebrow:'FIRST THING YOU OPENED',big:FIRST[0].replace(/^www\./,'').toUpperCase(),line:`on ${FIRST[1]} of ${S.daysWith} days`},
+];
 const mon=d=>`${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3).toUpperCase()}`;
 const ROLL=[2.0,2.5,3.0,3.125,3.25,3.375,3.5,3.5625,3.625,3.6875,3.75,3.8125,3.875,3.9375];   // the drum roll into the drop
 const ROLLN=[2,3,4,5,6,8,10,12,15,18,22,27,33,40];
@@ -321,7 +330,18 @@ const SCENES=[
     slam(r.h,1020,900,150,since,{a:'right',k:.1});
     MONTHLIST.forEach((_,k)=>{ g.fillStyle=k<=mi?FG:TRACK; g.fillRect(60+k*42,990,30,30); });
   }},
- {name:'Latest night',t0:24,t1:28,hold:27.1,what:'The beat drops out. The camera closes in on one ring and a marker lands on the time.',sound:'A drone, the clock again, bells. One low hit as the marker lands.',
+ {name:'Four facts',t0:24,t1:32,hold:31.9,what:'One fact a bar: the app with the most time, the site, how often you switched, and what you open first.',sound:'The groove carries on, with a hit on each fact.',
+  draw(lt){
+    const k=Math.min(3,Math.floor(lt/2)), since=lt-k*2, f=FACTS[k];
+    bg(ON_INK[['deep','comms','research','personal'][k]]);
+    txt(`${k+1} / 4`,1020,104,28,jost(600,{c:INK,a:'right',ls:6}));
+    rise(f.eyebrow,64,220,34,prog(since,.05,.4),jost(600,{c:INK,ls:6}));
+    const size=fit(f.big,950,330);
+    slam(f.count!=null?Math.round(eo(prog(since,0,1.1))*f.count).toLocaleString('en-GB')+f.suffix:f.big,60,560+size*.36,size,since,{c:INK,k:.16});
+    rise(f.line,64,880,44,prog(since,.4,.8),jost(500,{c:INK}));
+    if(f.then) rise(f.then,64,944,34,prog(since,.6,1.0),jost(500,{c:INK,o:.7}));
+  }},
+ {name:'Latest night',t0:32,t1:36,hold:35.1,what:'The beat drops out. The camera closes in on one ring and a marker lands on the time.',sound:'A drone, the clock again, bells. One low hit as the marker lands.',
   draw(lt){ bg(INK);
     const R=420, r0=R*HOLE, w=(R-r0)/YEAR.length, r=r0+(LATEI+.5)*w, a=ang(LATE.at);
     const f=eio(prog(lt,.2,1.2))-eio(prog(lt,3.3,3.9)), hit=lt-1.25, sh=hit>=0?Math.exp(-hit/.1)*9:0;
@@ -336,7 +356,7 @@ const SCENES=[
       rise(dlong(LATE.day.date),1020,990,34,prog(lt,1.6,2.0),jost(500,{a:'right'}));
       rise(`${CATN[LATE.seg.cat]}, on ${LATE.seg.site||LATE.seg.app}`,1020,1036,30,prog(lt,1.9,2.3),jost(500,{a:'right',c:MUTED})); }
   }},
- {name:'End card',t0:28,t1:32,hold:31.6,what:'The year, the mark, the name, and where to get it.',sound:'One more bar, then a last chord left to ring.',
+ {name:'End card',t0:36,t1:40,hold:39.6,what:'The year, the mark, the name, and where to get it.',sound:'One more bar, then a last chord left to ring.',
   draw(lt){ bg(PAPER);
     const k=back(prog(lt,0,.4)); g.fillStyle=INK; g.fillRect(350-280*k,350-280*k,560*k,560*k);
     if(k>.95) rings(350,350,250,YEAR.length*eio(prog(lt,.3,1.5)));
