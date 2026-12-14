@@ -456,3 +456,29 @@ _D78 addendum 2 (2026-11-30, from the review — `reviews/2026-11-30-languages.m
 - The assistant guide (`docs/assistant-guide.md`) gets far more useful once a history is filled in.
 
 _Changed: `src-tauri/migrations/0011_project_source.sql`, `src-tauri/src/agentlog/` (new: reader, `matcher`, `fill`, 11 tests), `src-tauri/src/db/agent.rs` (new), `db/mod.rs`, `enrich/project.rs` (`classify_folder`, `resolve_folder`), `rollup.rs`, `migrations.rs`, `lib.rs` (3 commands, the background pass), `src/bindings.ts` (regenerated), `src/components/settings/AgentProjectsSettings.tsx` (+3 tests), `src/components/timeline/TimelineRow.tsx` (+1 test), `src/lib/tauri.ts`, `src/locales/{en,zh-Hans}/`, `src/views/SettingsView.tsx`, `design/agent-projects.html`._
+
+### D80 — Wrapped: the year as a ring for every day, and the one place totals are stated
+**The owner wanted a Wrapped**, mostly as something worth posting: UsageOS has few users, so its reach is the design.
+
+**Decision** (boards: `design/wrapped.html`, `design/wrapped-film.html`; plan: `context/plans/2026-12-14-wrapped/`):
+- **The picture.** One thin ring of the day-dial per day, first day at the centre and today at the edge, midnight at the top. Colour still means only the category. It carries no names, so it is always safe to post.
+- **On ink in every theme.** A ring is one to three pixels thick and cannot carry the 1px outline that keeps Messaging yellow readable on paper (R77), so the ground does that job. In `paper` the rings take the dark themes' category values inside an `.ink` scope; this is a token-layer rule, not a per-component one.
+- **Two kinds of empty ring.** A day the Mac wasn't used is blank; a day UsageOS wasn't running is a faint dotted ring (D72).
+- **Where it lives.** One step off the Calendar's year, shown in the breadcrumb as `2026 › Wrapped`, reached from a row above the year grid from 1 December to 31 January. No tab, no notification, no badge.
+- **It moves and it has a film.** Scenes cut on the beat of a soundtrack synthesised for it (`design/social/wrapped/make_track.py`), so it can be posted without a licence. The in-app version is the same scenes, one at a time. This is the one surface allowed more than "one orchestrated load, then quiet"; reduced motion gets stills.
+- **The line against D73.** The Calendar states no year total, no percentages and no named single days. Wrapped states all three, and only Wrapped does: it is opened on purpose, once a year, and every figure is a statement about the person's own year with nothing beside it to rank against. The Calendar is unchanged.
+- **Still out:** badges, crews or personality types, streaks, scores (including on the opening guess), anything compared with other people or with another year, a "busiest month", a line written by a model.
+- **Latest night and day start** follow the recap's rule (D74): the night's tail is activity after midnight that a gap of three hours or more separates from the day.
+- **Privacy wording** is stated as what is true, not as a denial: "Completely local. It all stays on your Mac."
+
+**Alternatives rejected:**
+- A copy-and-paste summary for an AI assistant. Replaced by `docs/assistant-guide.md`: an assistant that runs on the Mac can read the database itself, and UsageOS still talks to nothing.
+- Apple's on-device model for any of the wording (measured in D74: it invents facts).
+- Rings on the page colour. Kept as a switch on the board; the yellow fails contrast at that thickness.
+- Heat or density to show a year. Colour would mean two things at once (the reason D73 rejected heat blocks).
+
+**Consequences:**
+- The numbers need a `get_wrapped` read-model in Rust; the boards compute theirs in JavaScript from a made-up year and are a spec, not an implementation.
+- A person's own year can be drawn on the boards with `?mine` from `design/_local/`, which is git-ignored and must stay so.
+
+_Changed: `design/wrapped.html`, `design/wrapped-film.html`, `design/wrapped-year.js`, `design/social/wrapped/`, `design/index.html`, `context/plans/2026-12-14-wrapped/`, `context/plans/README.md`._
