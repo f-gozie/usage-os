@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UsageOS — Wrapped</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Token preamble copied from calendar.html (a board that carries --c-personal). */
+:root,[data-theme="paper"]{
+  --bg:#EEEBE1; --surface:#F6F3EA; --fg:#161616; --muted:#6A6A66;
+  --edge:#161616; --rule:rgba(22,22,22,.16); --track:#D7D3C7;
+  --c-deep:#1B45BE; --c-research:#E0241B; --c-comms:#EAB308; --c-breaks:#161616; --c-personal:#2E8B57;
+  --now:#161616; --casing:#161616; --on-ink:#EEEBE1; --bar-bg:#161616; --bar-fg:#EEEBE1;
+}
+[data-theme="warm"]{
+  --bg:#1A1916; --surface:#24221A; --fg:#EDE9DD; --muted:#938E81;
+  --edge:#4A453B; --rule:rgba(237,233,221,.14); --track:#39342B;
+  --c-deep:#3358E0; --c-research:#F0463C; --c-comms:#F2BC0C; --c-breaks:#CFC9B8; --c-personal:#46B97E;
+  --now:#EDE9DD; --casing:transparent; --on-ink:#1A1916; --bar-bg:#100F0C; --bar-fg:#EDE9DD;
+}
+[data-theme="black"]{
+  --bg:#0E0E0E; --surface:#171719; --fg:#F4F4F2; --muted:#8C8C8A;
+  --edge:#2F2F2F; --rule:rgba(244,244,242,.12); --track:#252525;
+  --c-deep:#3A6BF0; --c-research:#FF4B40; --c-comms:#F5C518; --c-breaks:#C6C6C4; --c-personal:#4FCB8A;
+  --now:#F4F4F2; --casing:transparent; --on-ink:#0E0E0E; --bar-bg:#000000; --bar-fg:#F4F4F2;
+}
+/* PROPOSED token scope. The rings sit on the ink bar ground in every theme. In paper that
+   ground is ink, so the rings take the black theme's category values there. This lives in the
+   token layer, not inside a component. */
+.ink{background:var(--bar-bg);color:var(--bar-fg);}
+[data-theme="paper"] .ink{
+  --fg:#F4F4F2; --muted:#8C8C8A; --track:#252525; --rule:rgba(244,244,242,.14);
+  --c-deep:#3A6BF0; --c-research:#FF4B40; --c-comms:#F5C518; --c-breaks:#C6C6C4; --c-personal:#4FCB8A;
+  --casing:transparent;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html{background:var(--bg);transition:background .25s;}
+body{font-family:'Jost',sans-serif;color:var(--fg);background:var(--bg);padding:30px 20px 120px;}
+
+.board{max-width:1080px;margin:0 auto;}
+.board-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:8px;}
+h1.board-title{font-family:'Anton',sans-serif;font-size:40px;letter-spacing:.02em;text-transform:uppercase;line-height:1;}
+.board-sub{color:var(--muted);font-size:15px;max-width:680px;margin-top:10px;line-height:1.5;}
+.board-sub b{color:var(--fg);font-weight:600;}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);font-weight:600;}
+.frame-note{font-size:13.5px;color:var(--muted);line-height:1.55;margin:0 0 14px;max-width:800px;}
+.frame-note b{color:var(--fg);font-weight:600;}
+section.slab{margin-top:52px;}
+section.slab > h2{font-family:'Anton',sans-serif;font-size:21px;text-transform:uppercase;letter-spacing:.03em;border-bottom:3px solid var(--edge);padding-bottom:9px;margin-bottom:8px;}
+.verdict{border:2px solid var(--edge);background:var(--surface);padding:15px 17px;font-size:14px;line-height:1.6;margin:16px 0 0;}
+.verdict .tag{font-family:'Anton',sans-serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;background:var(--bar-bg);color:var(--bar-fg);padding:3px 8px;margin-right:9px;}
+.verdict ol,.verdict ul{margin:8px 0 0 20px;}
+.verdict li{margin-bottom:5px;}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;background:var(--track);padding:1px 4px;}
+
+.switch{display:flex;border:2px solid var(--edge);}
+.switch button{font-family:'Jost',sans-serif;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  padding:7px 13px;background:transparent;color:var(--fg);border:0;border-right:2px solid var(--edge);cursor:pointer;}
+.switch button:last-child{border-right:0;}
+.switch button[aria-pressed="true"]{background:var(--bar-bg);color:var(--bar-fg);}
+.boardtools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px;}
+.boardtools .lbl{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
+
+/* app window */
+.app{max-width:1000px;border:3px solid var(--edge);background:var(--bg);border-radius:5px;overflow:hidden;}
+.titlebar{background:var(--bar-bg);color:var(--bar-fg);display:flex;align-items:center;gap:10px;padding:9px 13px;}
+.dots{display:flex;gap:6px;}
+.dots i{width:10px;height:10px;border-radius:50%;display:block;}
+.wordmark{flex:1;text-align:center;font-family:'Anton',sans-serif;font-size:13px;letter-spacing:.16em;text-transform:uppercase;}
+.tracking{display:flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.82;}
+.tracking em{width:7px;height:7px;border-radius:50%;background:var(--c-personal);font-style:normal;animation:pulse 2.4s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.28;}}
+.appbody{padding:22px 26px 28px;}
+nav.tabs{display:flex;gap:24px;border-bottom:3px solid var(--edge);padding-bottom:11px;margin-bottom:20px;}
+nav.tabs a{font-family:'Jost',sans-serif;font-size:12.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-decoration:none;cursor:pointer;}
+nav.tabs a[aria-current]{color:var(--fg);}
+.stepper{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:14px;flex-wrap:wrap;}
+.stepper h2{font-family:'Anton',sans-serif;font-size:22px;letter-spacing:.02em;text-transform:uppercase;}
+.steps{display:flex;align-items:center;gap:8px;}
+.btn{height:34px;display:inline-flex;align-items:center;justify-content:center;padding:0 9px;min-width:36px;
+  border:2px solid var(--edge);background:var(--bg);color:var(--fg);font-family:'Jost',sans-serif;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;}
+.btn.wide{font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:0 14px;}
+.btn.primary{background:var(--bar-bg);color:var(--bar-fg);}
+.btn[disabled]{opacity:.3;cursor:default;}
+.btn:focus-visible,.wprog button:focus-visible,.guess:focus-visible{outline:2px solid var(--c-deep);outline-offset:2px;}
+.crumbs{display:flex;align-items:center;gap:9px;font-size:11.5px;font-weight:600;
+  letter-spacing:.13em;text-transform:uppercase;margin-bottom:16px;color:var(--muted);}
+.crumbs a{color:var(--muted);text-decoration:none;cursor:pointer;border-bottom:2px solid var(--rule);padding-bottom:2px;}
+.crumbs span[aria-current]{color:var(--fg);border-bottom:2px solid var(--edge);padding-bottom:2px;}
+.crumbs i{font-style:normal;opacity:.5;}
+.chip{display:inline-flex;align-items:center;gap:7px;border:2px solid var(--edge);padding:5px 10px;font-size:11.5px;
+  font-weight:600;letter-spacing:.1em;text-transform:uppercase;background:var(--bg);color:var(--fg);}
+.chip b{width:10px;height:10px;display:block;border:1px solid var(--casing);}
+.chips{display:flex;flex-wrap:wrap;gap:8px;}
+.chips.ink,.chips.page{padding:10px;}
+.chips.page{background:var(--surface);outline:2px solid var(--edge);outline-offset:-2px;}
+.ink .chip,.chips.ink .chip{background:transparent;border-color:var(--muted);color:var(--fg);}
+
+/* Year rung (from calendar.html), used for the entry point */
+.year{border:2px solid var(--edge);background:var(--surface);padding:12px 16px 8px;}
+.mrow{display:grid;grid-template-columns:42px 1fr;gap:10px;align-items:end;border-bottom:1px solid var(--rule);padding-bottom:3px;margin-bottom:3px;}
+.mrow:last-child{border-bottom:0;}
+.mrow > .mlabel{font-family:'Anton',sans-serif;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding-bottom:4px;}
+.days{display:grid;grid-template-columns:repeat(31,1fr);align-items:end;height:24px;}
+.d{height:100%;display:flex;flex-direction:column-reverse;align-items:center;}
+.d .stack{width:11px;display:flex;flex-direction:column-reverse;border:1px solid var(--casing);}
+.d .stack i{display:block;width:100%;}
+.d.none .stack{height:2px;background:var(--track);border-color:var(--rule);}
+.d.future .stack{height:0;border:0;}
+.d.gap .stack{height:100%;background:transparent;border:1px dashed var(--muted);opacity:.65;}
+.wentry{display:flex;align-items:center;gap:14px;border:2px solid var(--edge);background:var(--surface);padding:10px 12px;margin-bottom:14px;}
+.wentry .glyph{width:44px;height:44px;flex:none;}
+.wentry .txt{flex:1;font-size:14px;line-height:1.4;color:var(--muted);}
+.wentry .txt b{display:block;font-family:'Anton',sans-serif;font-size:16px;letter-spacing:.03em;text-transform:uppercase;color:var(--fg);font-weight:400;}
+
+/* ── the disc: one ring per day ─────────────────────────────────────── */
+.disc{position:relative;width:100%;max-width:var(--d,560px);aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none;}
+.disc.page{background:var(--surface);color:var(--fg);outline:2px solid var(--edge);outline-offset:-2px;}
+.disc canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.disc svg.over{position:absolute;inset:0;width:100%;height:100%;}
+.disc .num{font-family:'Anton',sans-serif;font-size:3px;fill:var(--muted);}
+.disc .guess{cursor:grab;}
+.readout{font-size:14px;font-weight:600;min-height:1.5em;}
+.readout.idle{color:var(--muted);font-weight:500;}
+
+.herogrid{display:grid;grid-template-columns:minmax(0,600px) 1fr;gap:26px;align-items:start;}
+.heroside h3{font-family:'Anton',sans-serif;font-size:30px;line-height:1;text-transform:uppercase;margin:6px 0 12px;}
+.heroside p{font-size:15px;line-height:1.55;color:var(--muted);margin-bottom:14px;}
+.heroside p b{color:var(--fg);font-weight:600;}
+.staterow{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px;}
+.staterow .cap{font-size:12px;color:var(--muted);margin-top:9px;line-height:1.45;}
+.staterow .cap b{display:block;color:var(--fg);font-weight:600;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;margin-bottom:3px;}
+
+/* ── the flow (inside the app) ──────────────────────────────────────── */
+.wtop{display:flex;align-items:center;gap:14px;margin-bottom:18px;}
+.wprog{flex:1;display:flex;gap:5px;}
+.wprog button{flex:1;height:8px;background:var(--track);border:0;padding:0;cursor:pointer;}
+.wprog button.on{background:var(--fg);}
+.stage{font-size:15px;min-height:520px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;align-items:center;}
+.stage.one{grid-template-columns:1fr;}
+.bigtext .stage{font-size:19px;align-items:start;}
+.stage .eb{font-size:.74em;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);font-weight:600;}
+.stage .wh{font-family:'Anton',sans-serif;font-size:2.7em;line-height:1;text-transform:uppercase;letter-spacing:.01em;margin:.25em 0 .4em;}
+.stage p{font-size:1em;line-height:1.55;color:var(--muted);margin-bottom:.9em;max-width:26em;}
+.stage p b{color:var(--fg);font-weight:600;}
+.stage .said{font-size:1.05em;font-weight:600;color:var(--fg);}
+.stagewrap{position:relative;overflow:hidden;}
+.wipe{position:absolute;inset:0;transform:translateX(-101%);z-index:5;pointer-events:none;}
+/* Type and rows rise into place from behind a straight edge; nothing fades. */
+.stage.enter [data-in]{animation:rise .55s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*60ms + 120ms);}
+@keyframes rise{from{clip-path:inset(0 0 100% 0);transform:translateY(100%);}to{clip-path:inset(0 0 0 0);transform:none;}}
+.stage.enter svg.draw path{stroke-dasharray:1;animation:dash .8s cubic-bezier(.6,0,.2,1) backwards;animation-delay:calc(var(--k,0)*150ms + 260ms);}
+@keyframes dash{from{stroke-dashoffset:1;}to{stroke-dashoffset:0;}}
+.wnav{display:flex;align-items:center;justify-content:space-between;margin-top:20px;border-top:3px solid var(--edge);padding-top:14px;}
+.wnav .count{font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
+
+.bigfig{font-family:'Anton',sans-serif;font-size:10em;line-height:1.08;letter-spacing:-.01em;margin-top:.04em;}
+.bigunit{font-family:'Anton',sans-serif;font-size:2.2em;line-height:1;text-transform:uppercase;margin-top:.25em;}
+.tiles{display:grid;gap:10px;}
+.tile{border:2px solid var(--edge);background:var(--surface);padding:.8em 1em;display:flex;align-items:baseline;gap:.8em;}
+.tile .n{font-family:'Anton',sans-serif;font-size:2em;line-height:1;min-width:2.2em;}
+.tile .t{font-size:.95em;color:var(--muted);line-height:1.35;}
+
+.lrow{display:grid;grid-template-columns:14px 1fr auto 3.2em;gap:.7em;align-items:baseline;padding:.55em 0;border-bottom:1px solid var(--rule);}
+.lrow:last-of-type{border-bottom:0;}
+.lrow .sw{width:12px;height:12px;border:1px solid var(--casing);align-self:center;display:block;}
+.lrow .nm{font-weight:600;font-size:1em;}
+.lrow .fig{font-family:'Anton',sans-serif;font-size:1.4em;line-height:1;}
+.lrow .pct{color:var(--muted);font-size:.85em;text-align:right;}
+.prow{display:grid;grid-template-columns:26px 1fr auto;gap:.7em;align-items:center;padding:.45em 0;border-bottom:1px solid var(--rule);}
+.prow:last-of-type{border-bottom:0;}
+.prow img{width:24px;height:24px;display:block;}
+.prow .nm{font-weight:600;overflow-wrap:anywhere;}
+.prow .fig{font-family:'Anton',sans-serif;font-size:1.25em;line-height:1;}
+.prow .ix{font-family:'Anton',sans-serif;color:var(--muted);font-size:.95em;text-align:center;}
+.colhead{font-family:'Anton',sans-serif;font-size:1.05em;letter-spacing:.06em;text-transform:uppercase;border-bottom:3px solid var(--edge);padding-bottom:.35em;margin-bottom:.2em;}
+.foot{font-size:.93em;color:var(--muted);line-height:1.5;margin-top:1em;}
+.foot b{color:var(--fg);font-weight:600;}
+
+.months{display:grid;grid-template-columns:1fr 1fr;gap:0 30px;}
+.mo{display:grid;grid-template-columns:3em 1fr auto;gap:.7em;align-items:baseline;padding:.5em 0;border-bottom:1px solid var(--rule);}
+.mo .m{font-size:.74em;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);}
+.mo .p{font-family:'Anton',sans-serif;font-size:1.45em;line-height:1.05;text-transform:uppercase;overflow-wrap:anywhere;}
+.mo .p small{display:block;font-family:'Jost',sans-serif;font-size:.56em;font-weight:500;color:var(--muted);text-transform:none;margin-top:.2em;}
+.mo .h{font-family:'Anton',sans-serif;font-size:1.1em;}
+
+.edges{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.edge{border:2px solid var(--edge);background:var(--surface);padding:.9em 1em;display:grid;grid-template-columns:88px 1fr;gap:1em;align-items:center;}
+.edge svg{width:88px;height:88px;display:block;}
+.edge .k{font-size:.72em;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);}
+.edge .v{font-family:'Anton',sans-serif;font-size:1.9em;line-height:1.05;margin:.1em 0 .15em;}
+.edge .w{font-size:.9em;color:var(--muted);line-height:1.4;}
+
+/* ── share cards (sized in container units so one markup scales to 1080) ── */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+.sc{container-type:inline-size;aspect-ratio:1;border:3px solid var(--edge);position:relative;overflow:hidden;background:var(--bg);color:var(--fg);}
+.sc .pad{position:absolute;inset:0;padding:6cqw;display:flex;flex-direction:column;}
+.sc .yr{font-family:'Anton',sans-serif;font-size:11cqw;line-height:.9;}
+.sc .ttl{font-family:'Anton',sans-serif;font-size:7.4cqw;line-height:1;text-transform:uppercase;}
+.sc .ln{font-size:3.3cqw;line-height:1.35;color:var(--muted);margin-top:1.6cqw;font-weight:500;}
+.sc .ft{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:3cqw;font-size:2.7cqw;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+.sc .ft b{font-family:'Anton',sans-serif;font-size:3.6cqw;letter-spacing:.16em;color:var(--fg);font-weight:400;}
+.sc .ft span:last-child{text-align:right;letter-spacing:.04em;text-transform:none;font-weight:500;}
+.sc.ink{background:var(--bar-bg);color:var(--bar-fg);}
+.sc.rings .disc{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);width:76cqw;max-width:none;background:transparent;}
+.sc.rings .pad{flex-direction:column;}
+.sc.rings .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:4cqw;}
+.sc.rings .hd .ln{margin-top:0;max-width:30cqw;text-align:right;font-size:2.9cqw;}
+.sc .mid{flex:1;display:flex;flex-direction:column;justify-content:center;}
+.sc .srow{display:grid;grid-template-columns:3cqw 1fr auto;gap:2.4cqw;align-items:baseline;font-size:4.2cqw;padding:1.7cqw 0;border-bottom:1px solid var(--rule);}
+.sc .srow i{width:3cqw;height:3cqw;border:1px solid var(--casing);align-self:center;display:block;}
+.sc .srow b{font-weight:600;}
+.sc .srow span{font-family:'Anton',sans-serif;}
+.sc .smo{display:grid;grid-template-columns:8cqw 1fr;gap:2cqw;align-items:baseline;padding:2cqw 0;border-bottom:1px solid var(--rule);}
+.sc .smo i{font-style:normal;font-size:2.5cqw;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);}
+.sc .smo b{font-family:'Anton',sans-serif;font-size:5.9cqw;font-weight:400;text-transform:uppercase;line-height:1.05;overflow-wrap:anywhere;}
+.cardcap{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;}
+.cardcap span{font-size:12px;color:var(--muted);line-height:1.4;}
+.cardcap .btn{flex:none;white-space:nowrap;}
+.toggle{display:inline-flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;cursor:pointer;user-select:none;}
+.toggle input{position:absolute;opacity:0;pointer-events:none;}
+.toggle i{width:38px;height:20px;border:2px solid var(--edge);display:block;position:relative;background:var(--bg);}
+.toggle i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;background:var(--fg);}
+.toggle input:checked + i{background:var(--bar-bg);}
+.toggle input:checked + i::after{left:20px;background:var(--bar-fg);}
+.toggle input:focus-visible + i{outline:2px solid var(--c-deep);outline-offset:2px;}
+
+/* ── your own AI, reading the database ──────────────────────────────── */
+.term{max-width:820px;border:3px solid var(--edge);background:var(--bar-bg);color:var(--bar-fg);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.6;padding:16px 18px;}
+.term .you{font-weight:700;}
+.term .you::before{content:"> ";opacity:.6;}
+.term .ai{opacity:.84;margin:6px 0 16px;white-space:pre-wrap;}
+.term .ai:last-child{margin-bottom:0;}
+.seg{display:flex;border:2px solid var(--edge);}
+.seg button{flex:1;font-family:'Jost',sans-serif;font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:7px 6px;
+  background:transparent;color:var(--fg);border:0;border-right:2px solid var(--edge);cursor:pointer;}
+.seg button:last-child{border-right:0;}
+.seg button[aria-pressed="true"]{background:var(--bar-bg);color:var(--bar-fg);}
+
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;}
+.note{border:2px solid var(--edge);background:var(--surface);padding:13px 15px;font-size:13.5px;line-height:1.55;color:var(--muted);}
+.note b{display:block;color:var(--fg);font-weight:600;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;}
+
+/* tuner (from calendar.html) */
+.tuner{position:fixed;right:18px;bottom:18px;width:258px;border:3px solid var(--edge);background:var(--surface);
+  padding:13px 14px 14px;z-index:60;max-height:76vh;overflow:auto;}
+.tuner h4{font-family:'Anton',sans-serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;}
+.tuner h4 button,.tuner .tbtn{border:2px solid var(--edge);background:var(--bg);color:var(--fg);font-family:'Jost',sans-serif;
+  font-size:9.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;cursor:pointer;}
+.tune{margin-bottom:11px;}
+.tune label{display:flex;justify-content:space-between;font-size:11px;font-weight:500;margin-bottom:4px;}
+.tune label var{font-style:normal;font-family:'Anton',sans-serif;letter-spacing:.04em;}
+.tune input[type=range]{width:100%;accent-color:var(--c-deep);}
+.tuner .mini{font-size:10.5px;color:var(--muted);line-height:1.45;border-top:1px solid var(--rule);padding-top:9px;}
+.tuner.collapsed .tune,.tuner.collapsed .mini{display:none;}
+
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important;}}
+.noanim *{animation:none !important;transition:none !important;}
+@media (max-width:900px){.herogrid,.stage,.sheetbody,.notes{grid-template-columns:1fr;}.cards,.staterow{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<div class="board">
+
+  <div class="board-head">
+    <div>
+      <div class="eyebrow">Board · proposed surface</div>
+      <h1 class="board-title">Wrapped</h1>
+    </div>
+    <div class="switch" role="group" aria-label="Theme">
+      <button data-theme-btn="paper" aria-pressed="true">Paper</button>
+      <button data-theme-btn="warm" aria-pressed="false">Warm</button>
+      <button data-theme-btn="black" aria-pressed="false">Black</button>
+    </div>
+  </div>
+  <p class="board-sub">Your year as one picture: <b>a ring for every day.</b> Then a short walk through
+  where the hours went, a few cards you can save, and nothing that scores you. Every number on this
+  board is computed from one made-up year, so the figures agree with each other.</p>
+
+  <div class="verdict">
+    <span class="tag">What this board asks you to decide</span>
+    <ol>
+      <li><b>The rings as the hero</b>, drawn on ink in every theme (section 1 says why).</li>
+      <li><b>Where it opens:</b> a step off the Calendar’s year, not a new tab and not a notification (section 2).</li>
+      <li><b>The eight screens</b> and their words (section 3).</li>
+      <li><b>Three cards to save</b>, with names hidden when you ask (section 4).</li>
+      <li><b>Your own AI reading the database</b>, as a guide file rather than a feature (section 5).</li>
+      <li><b>The motion</b>, here and in <a href="wrapped-film.html" style="color:inherit">the film</a>.</li>
+      <li><b>Where the line sits.</b> Wrapped states totals, shares and single days, which the Calendar
+      refuses to (D73). It needs its own decision before any of it is built (section 7).</li>
+    </ol>
+  </div>
+
+  <!-- ════════ 1. THE RINGS ════════ -->
+  <section class="slab">
+    <h2>1 · The rings</h2>
+    <p class="frame-note">One thin ring of the day-dial per day, stacked outward. The first day is at
+    the centre and today is at the edge; midnight is at the top, exactly as on the Day view. Colour
+    still means one thing, the category. <b>There are no names anywhere in it</b>, so it is the one
+    card that is always safe to post. Point at a ring to read the day.</p>
+
+    <div class="herogrid">
+      <div>
+        <div class="disc ink" id="hero" style="--d:600px"></div>
+      </div>
+      <div class="heroside">
+        <div class="eyebrow">2026, a ring a day</div>
+        <h3 id="heroTitle"></h3>
+        <p id="heroBody"></p>
+        <div class="readout idle" id="heroOut" data-idle="Point at a ring to read that day."></div>
+        <div class="chips ink" data-ground id="heroChips" style="margin:16px 0 18px"></div>
+        <button class="btn wide" id="replay">Draw it again</button>
+        <div class="verdict" style="font-size:13px">
+          <span class="tag">Why ink</span>
+          On the Day view every arc carries a 1px ink outline so the Messaging yellow stays readable
+          on paper (R77). A ring here is one to three pixels thick, so there is no room for an
+          outline. The ground does that job instead: on ink, all five colours clear the contrast
+          bar without one. Use <b>Ground</b> in the tuner to see it on the page colour and judge the
+          yellow for yourself.
+        </div>
+      </div>
+    </div>
+
+    <div class="staterow">
+      <div><div class="disc ink" id="st1" style="--d:100%"></div>
+        <div class="cap"><b>Thirteen days</b>Someone who installed it on 2 December. The rings are thick and the picture is still a picture. Below seven days with anything tracked, Wrapped isn’t offered.</div></div>
+      <div><div class="disc ink" id="st2" style="--d:100%"></div>
+        <div class="cap"><b>Ten weeks</b>October to now. Most of this year’s users look like this or the hero.</div></div>
+      <div><div class="disc ink" id="st3" style="--d:100%"></div>
+        <div class="cap"><b>A full 365</b>Next December. The thinnest the rings ever get; at 1080px wide each is still over a pixel.</div></div>
+    </div>
+    <p class="frame-note" style="margin-top:16px"><b>Two kinds of empty ring.</b> A day you didn’t touch
+    the computer is simply blank. A day UsageOS wasn’t running is a faint dotted ring, because those
+    are opposite facts and must not look the same (D72). The hero has both: a holiday in August
+    (blank) and four days in early June (dotted).</p>
+  </section>
+
+  <!-- ════════ 2. WHERE IT OPENS ════════ -->
+  <section class="slab">
+    <h2>2 · Where it opens</h2>
+    <p class="frame-note">No new tab. Wrapped is one step off the Calendar’s year, reached from a single
+    row above the year grid and shown in the breadcrumb as <b>2026 › Wrapped</b>. The row appears from
+    1 December to 31 January. It does not notify, badge the menu bar, or pop up: it waits to be
+    opened, like everything else in the app.</p>
+    <div class="app">
+      <div class="titlebar">
+        <div class="dots"><i style="background:var(--c-research)"></i><i style="background:var(--c-comms)"></i><i style="background:var(--c-deep)"></i></div>
+        <div class="wordmark">UsageOS</div>
+        <div class="tracking"><em></em> Tracking</div>
+      </div>
+      <div class="appbody">
+        <nav class="tabs"><a>Day</a><a>Week</a><a aria-current="page">Calendar</a><a>Timeline</a><a>Settings</a></nav>
+        <div class="crumbs"><span aria-current="page">2026</span></div>
+        <div class="stepper"><h2>2026</h2><div class="steps"><button class="btn">‹</button><button class="btn" disabled>›</button></div></div>
+        <div class="wentry">
+          <svg class="glyph" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" fill="var(--bar-bg)"/>
+            <g fill="none" stroke-width="2.2"><path d="M22 6a16 16 0 0 1 13.9 24" stroke="#3A6BF0"/><path d="M8.1 30A16 16 0 0 1 14 8.1" stroke="#F5C518"/>
+            <path d="M22 11a11 11 0 0 1 9.5 16.5" stroke="#FF4B40"/><path d="M12.5 27.5A11 11 0 0 1 16.5 12.5" stroke="#3A6BF0"/>
+            <path d="M22 16a6 6 0 0 1 5.2 9" stroke="#4FCB8A"/><path d="M16.8 25a6 6 0 0 1 2.2-8.2" stroke="#C6C6C4"/></g></svg>
+          <div class="txt"><b>2026, a ring a day</b>Your year so far, as one picture.</div>
+          <a class="btn wide primary" href="#flow">Open</a>
+        </div>
+        <div class="year" id="yeargrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════ 3. THE EIGHT SCREENS ════════ -->
+  <section class="slab" id="flow">
+    <h2>3 · The eight screens</h2>
+    <p class="frame-note">Click through it, or use the left and right arrow keys. <b>Each screen
+    arrives behind a block of one category colour</b>, its words rise into place, its numbers count
+    up, and the rings and the mark draw themselves. Turn on Reduced motion to see the same screens
+    as stills. The stage keeps one height, so Back, Next and the progress bar never move. The
+    whole thing as a 32-second film with sound is on <a href="wrapped-film.html" style="color:inherit"><b>the film board</b></a>.</p>
+    <div class="boardtools">
+      <span class="lbl">Jump to</span>
+      <div class="switch" id="jump" role="group" aria-label="Jump to screen"></div>
+      <label class="toggle"><input type="checkbox" id="tBig"><i></i>Large text</label>
+      <label class="toggle"><input type="checkbox" id="tNoanim"><i></i>Reduced motion</label>
+    </div>
+    <div class="app" id="wrapapp">
+      <div class="titlebar">
+        <div class="dots"><i style="background:var(--c-research)"></i><i style="background:var(--c-comms)"></i><i style="background:var(--c-deep)"></i></div>
+        <div class="wordmark">UsageOS</div>
+        <div class="tracking"><em></em> Tracking</div>
+      </div>
+      <div class="appbody">
+        <nav class="tabs"><a>Day</a><a>Week</a><a aria-current="page">Calendar</a><a>Timeline</a><a>Settings</a></nav>
+        <div class="crumbs"><a>2026</a><i>›</i><span aria-current="page">Wrapped</span></div>
+        <div class="wtop"><div class="wprog" id="wprog"></div></div>
+        <div class="stagewrap"><div class="stage" id="stage" aria-live="polite"></div><div class="wipe" id="wipe"></div></div>
+        <div class="wnav">
+          <button class="btn wide" id="wback">Back</button>
+          <span class="count" id="wcount"></span>
+          <button class="btn wide primary" id="wnext">Next</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════ 4. CARDS TO SAVE ════════ -->
+  <section class="slab">
+    <h2>4 · Cards to save</h2>
+    <p class="frame-note">Square, drawn on this computer and saved as a picture. It is completely local:
+    it stays on your Mac until you post it yourself. The rings card has no names to hide. On the other two,
+    <b>Hide names</b> swaps project names for “Project A, B, C” before you save. Apps you’ve marked
+    Private are counted in the hours and never named on a card.</p>
+    <div class="boardtools">
+      <label class="toggle"><input type="checkbox" id="tHide"><i></i>Hide names</label>
+    </div>
+    <div class="cards">
+      <div>
+        <div class="sc rings ink" id="scRings"></div>
+        <div class="cardcap"><span>The rings. Always on ink.</span><button class="btn wide">Save picture</button></div>
+      </div>
+      <div>
+        <div class="sc" id="scShare"></div>
+        <div class="cardcap"><span>Where it went. The UsageOS mark, filled with your year.</span><button class="btn wide">Save picture</button></div>
+      </div>
+      <div>
+        <div class="sc" id="scProj"></div>
+        <div class="cardcap"><span>What you worked on, month by month.</span><button class="btn wide">Save picture</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════ 5. YOUR OWN AI ════════ -->
+  <section class="slab">
+    <h2>5 · Your own AI, reading the database</h2>
+    <p class="frame-note">The copy-and-paste summary is gone. This replaces it, and it is <b>not a
+    screen in the app</b>. Everything UsageOS records is one ordinary database file on your Mac. An
+    assistant that runs on your Mac, such as Claude Code or Codex, can open that file and answer
+    questions from it. UsageOS itself still talks to nothing. All it would ship is a short guide
+    the assistant reads: where the file is, what each table means, and to open it read-only.</p>
+    <div class="term" id="term" aria-label="An example conversation in a terminal"></div>
+    <div class="notes">
+      <div class="note"><b>1 · Questions the app won’t answer</b>“How long did I spend on that project in October?” “When did I last touch the invoices?” The app shows you the day and leaves the asking to you. An assistant can just be asked.</div>
+      <div class="note"><b>2 · What you were actually doing</b>The window titles hold it, and rules can’t summarise them. A model can read a month of titles and say “mostly the sign-in rewrite, then two days lost to one bug”. This is the part no built-in screen can do.</div>
+      <div class="note"><b>3 · Write-ups</b>A weekly update, a timesheet for a client, the hours behind an invoice. The numbers already exist; the assistant does the formatting.</div>
+      <div class="note"><b>4 · The Wrapped the app won’t write</b>The story of the year, the roast, how this month compares with last. Judging is what the app refuses to do. Your own assistant can, because you asked it to.</div>
+      <div class="note"><b>What it costs</b>Whatever the assistant reads, the company behind it receives. Window titles can be private. The guide says this in its first lines and tells the assistant to leave titles alone unless you ask for them.</div>
+      <div class="note"><b>Why it’s worth doing</b>It costs a text file, not a feature. It is true to “your data is yours”: a plain file you can point your own tools at. And “I asked Claude what I did all year” is a better post than any screen we could design.</div>
+    </div>
+  </section>
+
+  <!-- ════════ 6. STATES ════════ -->
+  <section class="slab">
+    <h2>6 · When there’s less to show</h2>
+    <p class="frame-note">The rule from the rest of the app holds: a screen with nothing true to say is
+    left out, and the count in the footer changes to match. Nothing is padded.</p>
+    <div class="notes">
+      <div class="note"><b>No projects</b>Projects only exist for people who write code. Without any, “What you worked on” is skipped and its save card isn’t offered. Seven screens, two cards.</div>
+      <div class="note"><b>Website names turned off</b>If UsageOS can’t read page addresses, “Where you spent it” shows apps only, full width, and the browser takes its place in that list. With site names on, the browser is left out of Apps because the Sites column already says where that time went.</div>
+      <div class="note"><b>Private and excluded apps</b>A Private app appears by name on your own screen with its hours, as it does everywhere else in the app. It is never named on a save card. Excluded apps were never recorded, so there is nothing to show.</div>
+      <div class="note"><b>Under seven days</b>The row in the Calendar isn’t shown. Thirteen days (section 1) is roughly the least that still reads as a picture; tell me if seven is too low.</div>
+      <div class="note"><b>Still loading</b>Reading a year takes one pass over the data. The frame, the tabs, the breadcrumb and the hour marks draw at once; the rings then draw in from the centre. There is no skeleton, because the draw-in is the loading state.</div>
+      <div class="note"><b>Couldn’t read the year</b>The stage says “Couldn’t read this year. Try again.” with one Try again button where Next sits. No partial picture.</div>
+    </div>
+  </section>
+
+  <!-- ════════ 7. LEFT OUT ════════ -->
+  <section class="slab">
+    <h2>7 · Left out on purpose, and the line this crosses</h2>
+    <div class="verdict" style="margin-top:0">
+      <span class="tag">Not in it</span>
+      Badges. Crews or personality types. Streaks. Scores, including on the guess. Anything compared
+      with other people, which the app couldn’t do anyway. Anything compared with last year or last
+      month. A “busiest month”. An average day held up as a target. A line written by a model.
+    </div>
+    <div class="verdict">
+      <span class="tag">The line it does cross</span>
+      The Calendar decision (D73) left out a year total, percentages and named single days, on the
+      grounds that a superlative is the first step to a scoreboard. Wrapped states all three. The
+      case for allowing it here and only here: you open it yourself, once a year, and every figure
+      is a plain statement about your own year with nothing beside it to rank against. If you agree,
+      that becomes a new decision and the Calendar stays exactly as it is. If you don’t, the version
+      that survives is the rings, “Where you spent it” and the save card, with screens 3, 4 and 7 cut.
+    </div>
+    <div class="verdict">
+      <span class="tag">Left open</span>
+      The name (“Wrapped” is what people will search for; the row in the app says “a ring a day”).
+      Whether a past year’s Wrapped stays reachable after January. A poster-size export of the rings.
+      The public sample page for the website, which should be this same picture and is a separate board.
+    </div>
+  </section>
+
+</div>
+
+<div class="tuner" id="tuner">
+  <h4>Tune the rings <button id="tcollapse">Hide</button></h4>
+  <div class="tune"><label>Ring thickness <var id="v-fill">80</var>%</label>
+    <input type="range" id="s-fill" min="30" max="100" value="80"></div>
+  <div class="tune"><label>Centre hole <var id="v-hole">16</var>%</label>
+    <input type="range" id="s-hole" min="4" max="45" value="16"></div>
+  <div class="tune"><label>Hide pieces under <var id="v-min">0</var> min</label>
+    <input type="range" id="s-min" min="0" max="15" value="0"></div>
+  <div class="tune"><label>Draw-in time <var id="v-ms">2.6</var>s</label>
+    <input type="range" id="s-ms" min="0.4" max="6" step="0.2" value="2.6"></div>
+  <div class="tune"><label>Ground</label>
+    <div class="seg" id="s-ground" role="group" aria-label="Ground"><button data-g="ink" aria-pressed="true">Ink</button><button data-g="page" aria-pressed="false">Page</button></div></div>
+  <div class="tune"><label class="toggle" style="font-size:11.5px"><input type="checkbox" id="s-gaps" checked><i></i>Dotted ring when it wasn’t running</label></div>
+  <div class="mini">Drag until the picture reads right, then copy the numbers back to me.
+    <button class="tbtn" id="tcopy" style="display:block;width:100%;margin-top:8px;padding:5px;font-size:10.5px">Copy values</button>
+    <span id="tcopied" style="display:block;margin-top:6px;color:var(--c-personal);font-weight:600;"></span></div>
+</div>
+
+<script src="wrapped-year.js"></script>
+<script>
+let HIDE=false, GROUND='ink';
+const projName=p=>HIDE?'Project '+String.fromCharCode(65+S.projNames.indexOf(p)):p;
+
+/* ───────────────────────── drawing ───────────────────────── */
+const T={fill:.8,hole:.16,min:0,ms:2600,gaps:true};
+const reduced=()=>document.body.classList.contains('noanim')||matchMedia('(prefers-reduced-motion: reduce)').matches||document.hidden;
+const ang=m=>m/1440*2*Math.PI-Math.PI/2;
+const DISCS=[];
+
+function drawDisc(cv,days,o={}){
+  const css=cv.clientWidth; if(!css)return;
+  const dpr=Math.min(window.devicePixelRatio||1,2), from=o.from||0, upto=o.upto??days.length;
+  if(!o.keep){cv.width=cv.height=Math.round(css*dpr);}
+  const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+  const st=getComputedStyle(cv), C={}; CATS.forEach(c=>C[c.k]=st.getPropertyValue('--c-'+c.k).trim());
+  const muted=st.getPropertyValue('--muted').trim();
+  const R=css/2*(cv.dataset.bleed||.84), r0=R*T.hole, w=(R-r0)/days.length, cx=css/2;
+  for(let i=from;i<upto;i++){
+    const d=days[i], r=r0+(i+.5)*w;
+    if(d.gap){ if(T.gaps){g.setLineDash([1.5,5]);g.strokeStyle=muted;g.lineWidth=Math.max(w*.4,.7);g.beginPath();g.arc(cx,cx,r,0,7);g.stroke();g.setLineDash([]);} continue; }
+    g.lineWidth=Math.max(w*T.fill,.7);
+    for(const x of d.segs){ if(x.e-x.s<T.min)continue; g.strokeStyle=C[x.cat]; g.beginPath(); g.arc(cx,cx,r,ang(x.s),ang(x.e)); g.stroke(); }
+  }
+}
+function growDisc(cv,days,done){
+  cancelAnimationFrame(cv._raf);
+  if(reduced()){drawDisc(cv,days);done&&done();return;}
+  drawDisc(cv,days,{upto:0}); let t0=null,drawn=0;
+  const f=t=>{t0??=t;const p=Math.min(1,(t-t0)/T.ms),e=1-Math.pow(1-p,2),to=Math.round(e*days.length);
+    if(to>drawn){drawDisc(cv,days,{from:drawn,upto:to,keep:true});drawn=to;}
+    if(p<1)cv._raf=requestAnimationFrame(f);else done&&done();};
+  cv._raf=requestAnimationFrame(f);
+}
+const tri=(cls,fill)=>`<path class="${cls}" d="M50 7.6 L47.7 3.4 L52.3 3.4 Z" fill="${fill}" stroke="var(--fg)" stroke-width=".35"/>`;
+function mountDisc(el,days,o={}){
+  const marks=o.bare?'':[0,6,12,18].map(h=>{const a=h/24*2*Math.PI,s=Math.sin(a),c=-Math.cos(a);
+    return `<line x1="${50+43*s}" y1="${50+43*c}" x2="${50+45*s}" y2="${50+45*c}" stroke="var(--muted)" stroke-width=".35"/>
+      <text class="num" x="${50+47.8*s}" y="${50+47.8*c+1.1}" text-anchor="middle">${h||24}</text>`;}).join('');
+  el.innerHTML=`<canvas role="img" data-bleed="${o.bare?.93:.84}" aria-label="${o.label||'One ring for each day, coloured by category'}"></canvas>
+    <svg class="over" viewBox="0 0 100 100">${marks}<circle class="hov" cx="50" cy="50" r="0" fill="none" stroke="var(--fg)" stroke-width=".3" visibility="hidden"/>${o.extra||''}</svg>`;
+  const cv=el.querySelector('canvas'); const rec={el,cv,days,empty:!!o.empty};
+  const old=DISCS.findIndex(x=>x.el===el); if(old>=0)DISCS.splice(old,1); DISCS.push(rec);
+  if(!o.empty)(o.grow?growDisc:drawDisc)(cv,days);
+  if(o.out){
+    const hov=el.querySelector('.hov'), out=o.out, idle=()=>{hov.setAttribute('visibility','hidden');out.textContent=out.dataset.idle;out.classList.add('idle');};
+    el.addEventListener('pointermove',ev=>{const b=el.getBoundingClientRect(),x=(ev.clientX-b.left)/b.width*100-50,y=(ev.clientY-b.top)/b.height*100-50;
+      const r=Math.hypot(x,y),r0=42*T.hole,w=(42-r0)/days.length,i=Math.floor((r-r0)/w);
+      if(i<0||i>=days.length)return idle();
+      hov.setAttribute('r',r0+(i+.5)*w);hov.setAttribute('visibility','visible');out.textContent=dayLine(days[i]);out.classList.remove('idle');});
+    el.addEventListener('pointerleave',idle); idle();
+  }
+  return rec;
+}
+const redrawAll=()=>DISCS.forEach(r=>{if(r.el.isConnected&&!r.empty){cancelAnimationFrame(r.cv._raf);drawDisc(r.cv,r.days);}});
+
+function arcPath(cx,cy,r,a0,a1){const p=a=>[cx+r*Math.sin(a*Math.PI/180),cy-r*Math.cos(a*Math.PI/180)];const [x0,y0]=p(a0),[x1,y1]=p(a1);
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;}
+/* The Contexts mark, with your own shares. Gap at the top is midnight, as in the logo. */
+function donut(px,fluid){
+  const order=CATS.map(c=>[c.k,S.byCat[c.k]||0]).filter(c=>c[1]>0).sort((a,b)=>b[1]-a[1]);
+  const topGap=16,gap=5,avail=360-topGap-gap*(order.length-1),u=100/px;
+  let spans=order.map(c=>Math.max(c[1]/S.total*avail,3)); const k=avail/spans.reduce((a,b)=>a+b,0); spans=spans.map(s=>s*k);
+  let a=topGap/2; const paths=order.map((c,i)=>{const d=arcPath(50,50,33,a,a+spans[i]);a+=spans[i]+gap;
+    return `<path pathLength="1" style="--k:${i}" d="${d}" fill="none" stroke="var(--casing)" stroke-width="${10+2*u}"/><path pathLength="1" style="--k:${i}" d="${d}" fill="none" stroke="var(--c-${c[0]})" stroke-width="10"/>`;}).join('');
+  return `<svg class="draw" viewBox="0 0 100 100" width="${px}" height="${px}" role="img" aria-label="Share of time by category" style="display:block;${fluid?'width:100%':'max-width:100%'};height:auto">${paths}</svg>`;
+}
+function miniDial(d){
+  const runs=[]; for(const x of d.segs){const l=runs[runs.length-1]; if(l&&l.cat===x.cat&&x.s-l.e<=5)l.e=x.e; else runs.push({s:x.s,e:x.e,cat:x.cat});}
+  const arcs=runs.filter(r=>r.e-r.s>=3).map((r,i)=>{const p=arcPath(40,40,31,r.s/4,Math.min(r.e/4,359.9));
+    return `<path pathLength="1" style="--k:${i*.25}" d="${p}" fill="none" stroke="var(--casing)" stroke-width="9"/><path pathLength="1" style="--k:${i*.25}" d="${p}" fill="none" stroke="var(--c-${r.cat})" stroke-width="7"/>`;}).join('');
+  return `<svg class="draw" viewBox="0 0 80 80" role="img" aria-label="${dshort(d.date)}"><circle cx="40" cy="40" r="31" fill="none" stroke="var(--track)" stroke-width="7"/>${arcs}</svg>`;
+}
+const legend=()=>CATS.map(c=>`<span class="chip"><b style="background:var(--c-${c.k})"></b>${c.n}</span>`).join('');
+
+/* ───────────────────────── section 1 ───────────────────────── */
+const first=YEAR[0].date;
+document.getElementById('heroTitle').textContent=`${YEAR.length} days, one picture`;
+document.getElementById('heroBody').innerHTML=`<b>${first.getDate()} ${MONTHS[first.getMonth()]}</b> is at the centre and <b>today</b> is at the edge. The empty wedge on the right is sleep. The marks to the right of 24 are the late nights.`;
+document.getElementById('heroChips').innerHTML=legend();
+const heroRec=mountDisc(document.getElementById('hero'),YEAR,{out:document.getElementById('heroOut'),grow:true});
+document.getElementById('replay').addEventListener('click',()=>growDisc(heroRec.cv,YEAR));
+mountDisc(document.getElementById('st1'),NEW,{bare:true,label:'Thirteen days of rings'});
+mountDisc(document.getElementById('st2'),TEN,{bare:true,label:'Ten weeks of rings'});
+mountDisc(document.getElementById('st3'),FULL,{bare:true,label:'A full year of rings'});
+
+/* ───────────────────────── section 2: the year grid ───────────────────────── */
+(function(){
+  const byKey={}; YEAR.forEach(d=>byKey[d.date.getMonth()*100+d.date.getDate()]=d);
+  let h='';
+  for(let m=0;m<12;m++){
+    const len=new Date(2026,m+1,0).getDate(); let cells='';
+    for(let dd=1;dd<=31;dd++){
+      const d=byKey[m*100+dd];
+      if(dd>len||!d){cells+='<div class="d future"><div class="stack"></div></div>';continue;}
+      if(d.gap){cells+='<div class="d gap"><div class="stack"></div></div>';continue;}
+      if(!d.segs.length){cells+='<div class="d none"><div class="stack"></div></div>';continue;}
+      const full=12*60;
+      cells+=`<div class="d"><div class="stack">${CATS.map(c=>d.byCat[c.k]?`<i style="height:${Math.min(d.byCat[c.k],full)/full*22}px;background:var(--c-${c.k})"></i>`:'').join('')}</div></div>`;
+    }
+    h+=`<div class="mrow"><div class="mlabel">${MONTHS[m].slice(0,3)}</div><div class="days">${cells}</div></div>`;
+  }
+  document.getElementById('yeargrid').innerHTML=h;
+})();
+
+/* ───────────────────────── section 3: the flow ───────────────────────── */
+const stage=document.getElementById('stage');
+let guess=480, revealed=false, at=0;
+const guessMark=(g,real)=>`<g class="guess" tabindex="0" role="slider" aria-label="Your guess for when your day usually starts" aria-valuemin="0" aria-valuemax="1425" aria-valuenow="${g}" aria-valuetext="${clock(g)}" transform="rotate(${g/4} 50 50)">
+  <line x1="50" y1="8" x2="50" y2="${50-42*T.hole}" stroke="var(--fg)" stroke-width=".35"/>${tri('','var(--fg)')}</g>
+  ${real!=null?`<g transform="rotate(${real/4} 50 50)"><line x1="50" y1="8" x2="50" y2="${50-42*T.hole}" stroke="var(--fg)" stroke-width=".35" stroke-dasharray="1 1"/>${tri('','none')}</g>`:''}`;
+
+const SCREENS=[
+ {t:'Guess',r(){
+    stage.className='stage';
+    stage.innerHTML=`<div>
+        <div class="eb">Before you look</div>
+        <div class="wh">When does your day usually start?</div>
+        <p>Drag the marker to your guess, then see the year. Nobody’s keeping score.</p>
+        <p class="said" id="gsaid"></p>
+        <button class="btn wide primary" id="gshow">Show me</button>
+      </div>
+      <div class="disc ${GROUND}" id="gdisc" style="--d:470px;justify-self:center"></div>`;
+    const el=document.getElementById('gdisc'), said=document.getElementById('gsaid'), btn=document.getElementById('gshow');
+    const paint=()=>{
+      const rec=DISCS.find(x=>x.el===el), ov=el.querySelector('svg.over');
+      ov.querySelectorAll('g').forEach(n=>n.remove());
+      ov.insertAdjacentHTML('beforeend',guessMark(guess,revealed?S.usual:null));
+      said.innerHTML=revealed?`You said ${clock(guess)}. Most days started around ${clock(S.usual)}.<br><span style="font-weight:500;color:var(--muted)">Solid marker: your guess. Hollow marker: your year.</span>`:`Your guess: ${clock(guess)}`;
+      btn.style.visibility=revealed?'hidden':'visible';
+      if(rec)rec.empty=!revealed;
+    };
+    mountDisc(el,YEAR,{empty:!revealed}); paint();
+    const setFrom=ev=>{const b=el.getBoundingClientRect(),x=ev.clientX-b.left-b.width/2,y=ev.clientY-b.top-b.height/2;
+      guess=(Math.round((Math.atan2(x,-y)/(2*Math.PI)*1440+1440)%1440/15)*15)%1440;paint();};
+    let drag=false;
+    el.addEventListener('pointerdown',ev=>{if(revealed)return;drag=true;el.setPointerCapture(ev.pointerId);setFrom(ev);});
+    el.addEventListener('pointermove',ev=>{if(drag)setFrom(ev);});
+    el.addEventListener('pointerup',()=>drag=false);
+    el.addEventListener('keydown',ev=>{if(revealed)return;const k={ArrowRight:15,ArrowUp:15,ArrowLeft:-15,ArrowDown:-15}[ev.key];
+      if(k){ev.preventDefault();ev.stopPropagation();guess=(guess+k+1440)%1440;paint();el.querySelector('.guess').focus();}});
+    btn.addEventListener('click',()=>{revealed=true;paint();growDisc(el.querySelector('canvas'),YEAR);});
+ }},
+ {t:'Rings',r(){
+    stage.className='stage';
+    stage.innerHTML=`<div>
+        <div class="eb">2026, a ring a day</div>
+        <div class="wh">This is your year.</div>
+        <p>Each ring is one day, from <b>${first.getDate()} ${MONTHS[first.getMonth()]}</b> at the centre to <b>today</b> at the edge. Midnight is at the top and noon is at the bottom.</p>
+        <div class="readout idle" id="rout" data-idle="Point at a ring to read that day."></div>
+        <div class="chips ${GROUND}" data-ground style="margin-top:1em">${legend()}</div>
+      </div>
+      <div class="disc ${GROUND}" id="rdisc" style="--d:470px;justify-self:center"></div>`;
+    mountDisc(document.getElementById('rdisc'),YEAR,{out:document.getElementById('rout'),grow:true});
+ }},
+ {t:'Hours',r(){
+    stage.className='stage';
+    const full=Math.floor(S.total/1440), rest=Math.round((S.total-full*1440)/60);
+    stage.innerHTML=`<div>
+        <div class="eb">Time tracked</div>
+        <div class="bigfig" data-count="${Math.round(S.total/60)}">${hrs(S.total)}</div>
+        <div class="bigunit">hours</div>
+      </div>
+      <div>
+        <div class="tiles">
+          <div class="tile"><span class="n" data-count="${S.daysWith}">${S.daysWith}</span><span class="t">days with something tracked, out of ${YEAR.length} since ${first.getDate()} ${MONTHS[first.getMonth()]}</span></div>
+          <div class="tile"><span class="n" data-count="${S.empty}">${S.empty}</span><span class="t">days with nothing tracked</span></div>
+          <div class="tile"><span class="n" data-count="${S.gaps}">${S.gaps}</span><span class="t">of those, UsageOS wasn’t running</span></div>
+        </div>
+        <p class="foot">Laid end to end, that’s <b>${full} days and ${rest} hours</b>.</p>
+      </div>`;
+ }},
+ {t:'Where',r(){
+    stage.className='stage';
+    const order=CATS.map(c=>[c.k,S.byCat[c.k]||0]).sort((a,b)=>b[1]-a[1]);
+    const workIn=topN(Object.fromEntries(Object.entries(appsOf('deep'))),2).map(a=>a[0]);
+    stage.innerHTML=`<div style="justify-self:center">${donut(360)}</div>
+      <div>
+        <div class="eb">Where it went</div>
+        <div class="wh">Where the hours went</div>
+        ${order.map(([k,v])=>`<div class="lrow"><b class="sw" style="background:var(--c-${k})"></b><span class="nm">${CATN[k]}</span><span class="fig" data-count="${Math.round(v/60)}" data-suf="h">${hrs(v)}h</span><span class="pct" data-count="${Math.round(v/S.total*100)}" data-suf="%">${pct(v,S.total)}</span></div>`).join('')}
+        <p class="foot">Work was mostly in <b>${list(workIn)}</b>.</p>
+      </div>`;
+ }},
+ {t:'Projects',r(){
+    stage.className='stage one';
+    const ms=Object.keys(S.byMonth).map(Number).sort((a,b)=>a-b);
+    stage.innerHTML=`<div>
+        <div class="eb">Projects</div>
+        <div class="wh">What you worked on</div>
+        <div class="months">${ms.map(m=>{const t=topN(S.byMonth[m],2);return `<div class="mo"><span class="m">${MONTHS[m].slice(0,3)}</span>
+          <span class="p">${projName(t[0][0])}${t[1]?`<small>then ${projName(t[1][0])}, ${hm(t[1][1])}</small>`:''}</span><span class="h" data-count="${Math.round(t[0][1]/60)}" data-suf="h">${hrs(t[0][1])}h</span></div>`;}).join('')}</div>
+        <p class="foot"><b>${S.projNames.length} projects</b> in all. ${hrs(S.noProj)}h of Work wasn’t in any project.</p>
+      </div>`;
+ }},
+ {t:'Places',r(){
+    stage.className='stage';
+    const apps=topN(S.byApp,7).filter(a=>a[0]!=='Safari').slice(0,6), sites=topN(S.bySite,6);
+    const ai=(S.byApp.Claude||0)+(S.byApp.Cursor||0)+(S.bySite['chatgpt.com']||0);
+    stage.innerHTML=`<div>
+        <div class="eb">Places</div>
+        <div class="wh">Where you spent it</div>
+        <div class="colhead">Apps</div>
+        ${apps.map(([n,v])=>`<div class="prow"><img src="assets/app-icons/${ICON[n]}.png" alt=""><span class="nm">${n}</span><span class="fig" data-count="${Math.round(v/60)}" data-suf="h">${hrs(v)}h</span></div>`).join('')}
+      </div>
+      <div>
+        <div class="colhead">Sites</div>
+        ${sites.map(([n,v],i)=>`<div class="prow"><span class="ix">${i+1}</span><span class="nm">${n}</span><span class="fig" data-count="${Math.round(v/60)}" data-suf="h">${hrs(v)}h</span></div>`).join('')}
+        <p class="foot">Claude, ChatGPT and Cursor together: <b>${hrs(ai)}h</b>.</p>
+      </div>`;
+ }},
+ {t:'Edges',r(){
+    stage.className='stage one';
+    const L=S.latest,G=S.longest,E=S.earliest,F=S.first;
+    const [gc,ga]=topN(G.by,1)[0][0].split('|');
+    stage.innerHTML=`<div>
+        <div class="eb">The edges</div>
+        <div class="wh">Four days from the year</div>
+        <div class="edges">
+          <div class="edge">${miniDial(L.day)}<div><div class="k">Latest night</div><div class="v">${clock(L.at)}</div><div class="w">${dlong(L.day.date)}. ${CATN[L.seg.cat]}, on ${L.seg.site||L.seg.app}.</div></div></div>
+          <div class="edge">${miniDial(G.day)}<div><div class="k">Longest stretch</div><div class="v">${hm(G.len)}</div><div class="w">${dlong(G.day.date)}, from ${clock(G.s)}. ${CATN[gc]}, in ${ga}.</div></div></div>
+          <div class="edge">${miniDial(E.day)}<div><div class="k">Earliest start</div><div class="v">${clock(E.at)}</div><div class="w">${dlong(E.day.date)}.</div></div></div>
+          <div class="edge">${miniDial(F)}<div><div class="k">First day</div><div class="v">${F.date.getDate()} ${MONTHS[F.date.getMonth()]}</div><div class="w">${DOW[F.date.getDay()]}. ${hm(F.total)}, mostly ${topCat(F)}.</div></div></div>
+        </div>
+      </div>`;
+ }},
+ {t:'Keep',r(){
+    stage.className='stage';
+    stage.innerHTML=`<div>
+        <div class="eb">Keep it</div>
+        <div class="wh">Take a card with you</div>
+        <p>Save any of the three as a picture. The rings never show a name. On the others you can hide names first.</p>
+        <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:1.2em"><button class="btn wide primary">Save a picture</button><button class="btn wide">Save the video</button></p>
+        <p class="foot">The video is this year played back in half a minute. Both stay on this computer until you put them somewhere else.</p>
+      </div>
+      <div style="justify-self:center;width:100%;max-width:400px"><div class="sc rings ink" id="kcard"></div></div>`;
+    ringsCard(document.getElementById('kcard'));
+ }},
+];
+function appsOf(cat){const o={};YEAR.forEach(d=>d.segs.forEach(x=>{if(x.cat===cat)add(o,x.site||x.app,x.e-x.s);}));return o;}
+
+const prog=document.getElementById('wprog'), jump=document.getElementById('jump');
+SCREENS.forEach((s,i)=>{
+  prog.insertAdjacentHTML('beforeend',`<button aria-label="Screen ${i+1}: ${s.t}"></button>`);
+  jump.insertAdjacentHTML('beforeend',`<button aria-pressed="false">${i+1} ${s.t}</button>`);
+});
+const WIPE=['deep','comms','research','personal'];
+function decorate(){
+  stage.classList.remove('enter'); void stage.offsetWidth;
+  let i=0; stage.querySelectorAll('.eb,.wh,.bigfig,.bigunit,p,.colhead,.lrow,.prow,.mo,.tile,.edge,.chips,.readout').forEach(el=>{
+    if(el.closest('.sc'))return; el.setAttribute('data-in',''); el.style.setProperty('--i',Math.min(i++,16)); });
+  stage.classList.add('enter');
+  if(reduced())return;
+  stage.querySelectorAll('[data-count]').forEach(el=>{ const to=+el.dataset.count,suf=el.dataset.suf||'',t0=performance.now()+260;
+    const f=now=>{const p=Math.min(1,Math.max(0,(now-t0)/1100)),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e).toLocaleString('en-GB')+suf;if(p<1&&el.isConnected)requestAnimationFrame(f);};
+    el.textContent='0'+suf; requestAnimationFrame(f); });
+}
+let busy=false;
+function go(i,instant){
+  i=Math.max(0,Math.min(SCREENS.length-1,i));
+  if(instant||reduced()){show(i);return;}
+  if(busy)return; busy=true;
+  const dir=i>=at?1:-1, w=document.getElementById('wipe'), opt={duration:240,easing:'cubic-bezier(.7,0,.3,1)',fill:'forwards'};
+  w.style.background=`var(--c-${WIPE[i%WIPE.length]})`;
+  w.animate([{transform:`translateX(${-101*dir}%)`},{transform:'translateX(0)'}],opt).onfinish=()=>{
+    show(i);
+    w.animate([{transform:'translateX(0)'},{transform:`translateX(${101*dir}%)`}],opt).onfinish=()=>{busy=false;};
+  };
+}
+function show(i){
+  at=i;
+  for(let k=DISCS.length-1;k>=0;k--) if(stage.contains(DISCS[k].el)) DISCS.splice(k,1);
+  SCREENS[at].r();
+  [...prog.children].forEach((b,k)=>b.classList.toggle('on',k<=at));
+  [...jump.children].forEach((b,k)=>b.setAttribute('aria-pressed',String(k===at)));
+  document.getElementById('wcount').textContent=`${at+1} of ${SCREENS.length}`;
+  document.getElementById('wback').disabled=at===0;
+  document.getElementById('wnext').textContent=at===SCREENS.length-1?'Done':'Next';
+  decorate();
+}
+[...prog.children].forEach((b,k)=>b.addEventListener('click',()=>go(k)));
+[...jump.children].forEach((b,k)=>b.addEventListener('click',()=>go(k)));
+document.getElementById('wback').addEventListener('click',()=>go(at-1));
+document.getElementById('wnext').addEventListener('click',()=>go(at===SCREENS.length-1?0:at+1));
+document.getElementById('wrapapp').addEventListener('keydown',ev=>{if(ev.key==='ArrowRight')go(at+1);if(ev.key==='ArrowLeft')go(at-1);});
+document.getElementById('tBig').addEventListener('change',e=>{document.getElementById('wrapapp').classList.toggle('bigtext',e.target.checked);go(at,true);});
+document.getElementById('tNoanim').addEventListener('change',e=>document.body.classList.toggle('noanim',e.target.checked));
+
+/* ───────────────────────── section 4: cards ───────────────────────── */
+const foot=`<div class="ft"><b>UsageOS</b><span>Completely local, made on my Mac.<br>usageos.app</span></div>`;
+function ringsCard(el){
+  el.innerHTML=`<div class="disc" style="--d:none"></div><div class="pad"><div class="hd"><div class="yr">2026</div><div class="ln">A ring for every day at my computer.</div></div>${foot}</div>`;
+  mountDisc(el.querySelector('.disc'),YEAR,{bare:true});
+}
+function shareCard(el){
+  const order=CATS.map(c=>[c.k,S.byCat[c.k]||0]).sort((a,b)=>b[1]-a[1]);
+  el.innerHTML=`<div class="pad"><div class="ttl">Where ${hrs(S.total)} hours went</div><div class="ln">My 2026 at the computer, by kind.</div>
+    <div class="mid"><div style="display:grid;grid-template-columns:42cqw 1fr;gap:5cqw;align-items:center">
+      <div>${donut(150,true)}</div>
+      <div>${order.map(([k,v])=>`<div class="srow"><i style="background:var(--c-${k})"></i><b>${CATN[k]}</b><span>${pct(v,S.total)}</span></div>`).join('')}</div>
+    </div></div>${foot}</div>`;
+}
+function projCard(el){
+  const ms=Object.keys(S.byMonth).map(Number).sort((a,b)=>a-b);
+  el.innerHTML=`<div class="pad"><div class="ttl">What I worked on in 2026</div>
+    <div class="mid"><div style="display:grid;grid-template-columns:1fr 1fr;gap:0 5cqw">${ms.map(m=>`<div class="smo"><i>${MONTHS[m].slice(0,3)}</i><b>${projName(topN(S.byMonth[m],1)[0][0])}</b></div>`).join('')}</div></div>${foot}</div>`;
+}
+const drawCards=()=>{ringsCard(document.getElementById('scRings'));shareCard(document.getElementById('scShare'));projCard(document.getElementById('scProj'));};
+drawCards();
+document.getElementById('tHide').addEventListener('change',e=>{HIDE=e.target.checked;projCard(document.getElementById('scProj'));if(SCREENS[at].t==='Projects')go(at,true);});
+
+/* ───────────────────────── section 5: an example conversation ───────────────────────── */
+(function(){
+  const aug=YEAR.filter(d=>d.date.getMonth()===7), P=S.byMonth[7]||{}, [pn,pm]=topN(P,1)[0];
+  const days=aug.filter(d=>d.segs.some(x=>x.proj===pn)).length, sites={}, apps={};
+  aug.forEach(d=>d.segs.forEach(x=>{if(x.cat==='breaks'&&x.site)add(sites,x.site,x.e-x.s);if(x.proj===pn)add(apps,x.app,x.e-x.s);}));
+  let run=[],best=[]; aug.forEach(d=>{if(!d.segs.length&&!d.gap){run.push(d);if(run.length>best.length)best=[...run];}else run=[];});
+  const [sn,sm]=topN(sites,1)[0];
+  const proj='ledger-api', by=Object.keys(S.byMonth).map(Number).sort((a,b)=>a-b).filter(m=>S.byMonth[m][proj]).map(m=>[MONTHS[m].slice(0,3),S.byMonth[m][proj]]);
+  document.getElementById('term').innerHTML=`<div class="you">what did I spend August on?</div>
+<div class="ai">Mostly ${pn}: ${hm(pm)} across ${days} days, nearly all of it in ${list(topN(apps,2).map(a=>a[0]))}.${best.length>2?` Nothing was tracked from ${best[0].date.getDate()} to ${best[best.length-1].date.getDate()} August.`:''}
+Outside work, the biggest single thing was ${sn}, ${hm(sm)}.</div>
+<div class="you">how long on ${proj} this year, by month? I need it for an invoice</div>
+<div class="ai">${by.map(([m,v])=>`${m}  ${hm(v)}`).join('\n')}
+Total  ${hm(by.reduce((a,b)=>a+b[1],0))}</div>`;
+})();
+
+/* ───────────────────────── board chrome ───────────────────────── */
+document.querySelectorAll('[data-theme-btn]').forEach(b=>b.addEventListener('click',()=>{
+  document.documentElement.setAttribute('data-theme',b.dataset.themeBtn);
+  document.querySelectorAll('[data-theme-btn]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));
+  redrawAll();
+}));
+const bindT=(id,key,scale,fmt)=>{const s=document.getElementById('s-'+id),v=document.getElementById('v-'+id);
+  s.addEventListener('input',()=>{T[key]=s.value*scale;v.textContent=fmt?fmt(s.value):s.value;redrawAll();if(key==='hole'&&SCREENS[at].t==='Guess')go(at,true);});};
+bindT('fill','fill',.01);bindT('hole','hole',.01);bindT('min','min',1);bindT('ms','ms',1000,v=>(+v).toFixed(1));
+document.getElementById('s-gaps').addEventListener('change',e=>{T.gaps=e.target.checked;redrawAll();});
+document.querySelectorAll('#s-ground button').forEach(b=>b.addEventListener('click',()=>{GROUND=b.dataset.g;
+  document.querySelectorAll('#s-ground button').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));
+  document.querySelectorAll('.disc.ink,.disc.page,[data-ground]').forEach(d=>{d.classList.toggle('ink',GROUND==='ink');d.classList.toggle('page',GROUND==='page');});
+  redrawAll();}));
+document.getElementById('tcollapse').addEventListener('click',e=>{const t=document.getElementById('tuner');t.classList.toggle('collapsed');
+  e.target.textContent=t.classList.contains('collapsed')?'Show':'Hide';});
+document.getElementById('tcopy').addEventListener('click',()=>{
+  navigator.clipboard?.writeText(`rings: thickness ${Math.round(T.fill*100)}% · hole ${Math.round(T.hole*100)}% · hide under ${T.min}min · draw-in ${(T.ms/1000).toFixed(1)}s · ground ${GROUND} · dotted gaps ${T.gaps?'on':'off'}`);
+  document.getElementById('tcopied').textContent='Copied. Paste it back to me.';
+  setTimeout(()=>document.getElementById('tcopied').textContent='',2600);});
+
+go(0,true);
+let rz; addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(redrawAll,120);});
+</script>
+</body>
+</html>
