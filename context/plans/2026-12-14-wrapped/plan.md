@@ -53,10 +53,16 @@ Dates matter: the row in the Calendar shows from 1 December to 31 January.
       "A few more things", the four days, and the opening guess
 - [ ] A sound decision for the app (silent today)
 
-### 3. Keeping it
-- [ ] Save a card as a picture (canvas to PNG, written through a save dialog)
-- [ ] Hide names on the project card
+### 3. Keeping it — pictures done on `feat/wrapped-save`
+- [x] "Save picture" on every scene: the resting frame goes to Downloads as a PNG and is shown
+      in Finder. Rust checks it is a PNG, picks the name and never replaces a file.
+- [x] "Hide project names" renames projects "Project A", "Project B"… on screen and in the
+      saved picture
+- [x] A Private app counts in every total and is named nowhere in the Wrapped
+- [ ] See a picture saved from a running build. Covered by tests only: the Rust write, and the
+      stage with a stand-in canvas. A dev build ran, but its window couldn't be read reliably.
 - [ ] Save the video (record the canvas); decide whether it carries the soundtrack
+- [ ] Site and app names in a saved picture: today only project names can be hidden
 
 ### 4. Outside the app
 - [ ] A public sample page on the website, drawn from the made-up year
