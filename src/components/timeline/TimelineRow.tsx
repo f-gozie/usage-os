@@ -111,9 +111,19 @@ export function TimelineRow({ run, defaultOpen = false }: TimelineRowProps) {
                     />
                   )}
                 </span>
-                <span className="truncate text-muted" title={seg.title ?? undefined}>
-                  {seg.title ?? "—"}
-                </span>
+                {seg.project && seg.project_source ? (
+                  // The window only says the app's name; the project came from the tool's log.
+                  <span className="flex min-w-0 items-baseline gap-2">
+                    <span className="truncate font-semibold">{seg.project}</span>
+                    <span className="shrink-0 text-[11px] text-muted">
+                      {t.timeline.fromTool[seg.project_source]}
+                    </span>
+                  </span>
+                ) : (
+                  <span className="truncate text-muted" title={seg.title ?? undefined}>
+                    {seg.title ?? "—"}
+                  </span>
+                )}
                 <span className="text-right tabular-nums text-muted">{formatDuration(seg.secs)}</span>
               </div>
             );

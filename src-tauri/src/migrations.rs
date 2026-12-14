@@ -69,6 +69,11 @@ const MIGRATIONS: &[Migration] = &[
         name: "clear_title_projects",
         sql: include_str!("../migrations/0010_clear_title_projects.sql"),
     },
+    Migration {
+        version: 11,
+        name: "project_source",
+        sql: include_str!("../migrations/0011_project_source.sql"),
+    },
 ];
 
 /// Migration 8 seeds site rules that re-sort history, so applying it must be followed by a
@@ -456,7 +461,9 @@ mod tests {
                 (3, 'iTerm2', 'zsh', 120, 180, 0, NULL, 2),
                 (4, 'Google Chrome', 'mockup.html', 180, 240, 0,
                     'file:///Users/x/projects/nudge/mockup.html', 3);
-             DELETE FROM schema_migrations WHERE version = 10;",
+             -- Rewind to just before migration 10, undoing the later one's column so it re-applies.
+             ALTER TABLE activity_logs DROP COLUMN project_source;
+             DELETE FROM schema_migrations WHERE version >= 10;",
         )
         .unwrap();
         run_migrations(&mut conn).unwrap();

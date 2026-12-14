@@ -41,6 +41,7 @@ export const views: Strings["views"] = {
     empty: "这一天没有记录到活动。",
     switches: (count) => `· 切换 ${count} 次`,
     appStretches: (count) => `共 ${count} 段`,
+    fromTool: { "claude-code": "来自 Claude Code", codex: "来自 Codex" },
   },
   week: {
     thisWeek: "本周",

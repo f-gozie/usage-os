@@ -181,6 +181,31 @@ export const settings: Strings["settings"] = {
       "登录后，UsageOS 会在菜单栏里安静地启动，从你坐下的那一刻起记录这一天。",
   },
 
+  agentProjects: {
+    title: "来自 AI 工具的项目",
+    on: "已开启",
+    off: "已关闭",
+    intro:
+      "Claude 和终端不会说明你正在做哪个项目，所以这些时间会显示为没有项目。一些 AI 编程工具会在你的 Mac 上保留日志，记录每次会话的时间和所在的文件夹。UsageOS 可以用它把这些时间归到正确的项目下。它只读取时间和文件夹，绝不读取你写的内容或返回的内容，一切都留在你的 Mac 上。",
+    toolName: { "claude-code": "Claude Code", codex: "Codex" },
+    use: (name) => `使用 ${name}`,
+    found: (sessions, since) => `已在这台 Mac 上找到 · 自 ${since} 起共 ${sessions} 次会话`,
+    foundNoDate: (sessions) => `已在这台 Mac 上找到 · 共 ${sessions} 次会话`,
+    unreadable: (name) => `无法读取 ${name} 的日志。它们可能已被移动或清除。已经补全的内容会保留。`,
+    noneLabel: "这台 Mac 上没有支持的工具",
+    noneDescription: "支持 Claude Code 和 Codex。以后安装了其中一个，它会出现在这里。",
+    fill: "补全过去的日子",
+    fillDescription: (since) => `日志最早可追溯到 ${since}。也用它们来补全 UsageOS 已经记录的日子。`,
+    fillDescriptionNoDate: "也用这些日志来补全 UsageOS 已经记录的日子。",
+    fillTurnOnFirst: "请先开启一个工具。",
+    filling: "正在补全… 可能需要一分钟。",
+    filled: (days, duration) =>
+      `已补全 ${days} 天，现在有 ${duration} 归到了项目下。较早的日志会被工具自己清除；已经补全的内容会保留。`,
+    fillFailed: "暂时无法补全，请再试一次。",
+    fillButton: "补全",
+    tryAgain: "再试一次",
+  },
+
   update: {
     title: "软件更新",
     automatic: "自动更新",

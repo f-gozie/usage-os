@@ -55,6 +55,7 @@ vi.mock("@/lib/tauri", () => ({
   getPermissions: vi.fn().mockResolvedValue({ accessibility: true, automation: "granted" }),
   requestAccessibility: vi.fn().mockResolvedValue(undefined),
   requestAutomation: vi.fn().mockResolvedValue(undefined),
+  getAgentProjects: vi.fn().mockResolvedValue({ tools: [], filled_days: 0, filled_secs: 0 }),
   getLaunchAtLogin: vi.fn().mockResolvedValue(false),
   setLaunchAtLogin: vi.fn().mockResolvedValue(undefined),
 }));

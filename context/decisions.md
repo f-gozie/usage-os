@@ -427,3 +427,32 @@ _D78 addendum (2026-11-30, steps 2 and 3):_
 _Changed: `src-tauri/src/locale.rs`, `src-tauri/src/recap_zh.rs`, `rollup.rs` (`Part`, `FocusFact.hour`, `render_recap`), `lib.rs` (category names, tray, notification, the `language` init script), `src/locales/zh-Hans/`, `src/locales/index.ts`, date call sites, `src-tauri/infoplist/`, `tauri.conf.json`, `tsconfig.json` (`ES2021.Intl` for `formatRange`)._
 
 _D78 addendum 2 (2026-11-30, from the review — `reviews/2026-11-30-languages.md`):_ default category names are translated by built-in category (slug), not by name, and only while the stored name is one of that category's defaults. Nothing is mapped back on save: an unchanged name keeps what is stored, a changed one is stored as typed. The language is the first of the Mac's preferred languages that has a translation, so it matches the language macOS picks for the permission prompt.
+
+### D79 — Projects from AI tools: time in Claude or a terminal gets its project from the tool's own session log
+**Most of the owner's work had no project.** Of 1,011 tracked hours, 46 had one; 406 were the Claude app, whose window title is always "Claude". Claude Code and Codex already keep a session log on the Mac that says when each message was sent and which folder the session ran in.
+
+**Decision** (the board is `design/agent-projects.html`, built with its recommended options):
+- **What is read.** From each log line: its type, its timestamp and its folder, all top-level fields. The reader's structs name only those, so the JSON parser skips everything else without building it; the message is never named. A test feeds it logs containing a marker string and checks no ping can carry it.
+- **Which lines count.** A message the person sent. In Claude Code that is a `user` line that is not a tool's output coming back (`toolUseResult`), not a sub-agent's (`isSidechain`), not injected (`isMeta`) and not a summary (`isCompactSummary`). In Codex it is the `task_started` event that opens each turn; the folder comes from the session's `session_meta` / `turn_context` lines. Sub-agent log files are never opened.
+- **The rule.** A project-less stretch in an AI app or a terminal gets the project of any message sent within 10 minutes either side of it. One project takes the whole stretch. Several split it by how many messages each had, in the order the messages came; a share under a minute goes to the busier one. No message nearby leaves it with no project.
+- **The folder's project** is resolved the way a terminal's folder already is (D30: the git remote, else the folder name). A Claude Code worktree counts as the repository it was cut from. A folder that no longer exists can find a project UsageOS already knows by name, and never makes a new one.
+- **Stored on the row.** `activity_logs.project_id` is set and a new `project_source` column says which tool (`claude-code` | `codex`), so every existing view works unchanged and the result outlives the log. A shared stretch becomes one row per project over consecutive spans; the day's total time is unchanged.
+- **Off by default, per tool, in Settings only.** No onboarding step, banner or prompt (the owner dropped the board's onboarding step). "Fill in past days" runs once when clicked. While a tool is on, a pass every 10 minutes fills recent time; with nothing new to match it reads no logs.
+- **Never** for a row marked Private (D8), a row that already has a project, or the row capture is still writing.
+
+**Measured on the owner's database (a copy):** 10,333 stretches and 336 hours gained a project; hours with a project went from 46 to 382, the main project from 37 to 341. Total tracked time was unchanged at 1,010.83 hours. The full fill read 11 GB of logs in about 20 seconds.
+
+**Not built yet:** correcting a stretch's project by hand; using the logs for localhost and dashboards; Cursor (it keeps a database, not a log); the per-day progress count on "Fill in past days" (the whole job takes seconds, so it says "Filling in…").
+
+**Alternatives rejected:**
+- Counting any session activity, not just messages sent. It matched slightly more time (70% against 57% at 5 minutes) but an agent working unattended in the background would claim time spent on something else.
+- A side table of shares per row. Every reader would have had to learn it; one project per row needs none of them to change.
+- On by default when a tool is found. It would open someone's transcripts without asking.
+- Detecting agents from running processes. Still out (D39); this reads what the tools already wrote.
+
+**Consequences:**
+- A filled row's project can be wrong when two projects were worked on close together; there is no way to correct it until corrections are built.
+- `ActivityLog` and `TimelineSegment` carry `project_source` across the IPC. The CSV export is unchanged.
+- The assistant guide (`docs/assistant-guide.md`) gets far more useful once a history is filled in.
+
+_Changed: `src-tauri/migrations/0011_project_source.sql`, `src-tauri/src/agentlog/` (new: reader, `matcher`, `fill`, 11 tests), `src-tauri/src/db/agent.rs` (new), `db/mod.rs`, `enrich/project.rs` (`classify_folder`, `resolve_folder`), `rollup.rs`, `migrations.rs`, `lib.rs` (3 commands, the background pass), `src/bindings.ts` (regenerated), `src/components/settings/AgentProjectsSettings.tsx` (+3 tests), `src/components/timeline/TimelineRow.tsx` (+1 test), `src/lib/tauri.ts`, `src/locales/{en,zh-Hans}/`, `src/views/SettingsView.tsx`, `design/agent-projects.html`._

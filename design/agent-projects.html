@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UsageOS — Projects from AI tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root,[data-theme="paper"]{
+  --bg:#EEEBE1; --surface:#F6F3EA; --fg:#161616; --muted:#6A6A66;
+  --edge:#161616; --rule:rgba(22,22,22,.16); --track:#D7D3C7;
+  --c-deep:#1B45BE; --c-research:#E0241B; --c-comms:#EAB308; --c-breaks:#161616; --c-personal:#2E8B57;
+  --now:#161616; --casing:#161616; --on-ink:#EEEBE1; --bar-bg:#161616; --bar-fg:#EEEBE1;
+}
+[data-theme="warm"]{
+  --bg:#1A1916; --surface:#24221A; --fg:#EDE9DD; --muted:#938E81;
+  --edge:#4A453B; --rule:rgba(237,233,221,.14); --track:#39342B;
+  --c-deep:#3358E0; --c-research:#F0463C; --c-comms:#F2BC0C; --c-breaks:#CFC9B8; --c-personal:#46B97E;
+  --now:#EDE9DD; --casing:transparent; --on-ink:#1A1916; --bar-bg:#100F0C; --bar-fg:#EDE9DD;
+}
+[data-theme="black"]{
+  --bg:#0E0E0E; --surface:#171719; --fg:#F4F4F2; --muted:#8C8C8A;
+  --edge:#2F2F2F; --rule:rgba(244,244,242,.12); --track:#252525;
+  --c-deep:#3A6BF0; --c-research:#FF4B40; --c-comms:#F5C518; --c-breaks:#C6C6C4; --c-personal:#4FCB8A;
+  --now:#F4F4F2; --casing:transparent; --on-ink:#0E0E0E; --bar-bg:#000000; --bar-fg:#F4F4F2;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{background:var(--bg);transition:background .25s;}
+body{font-family:'Jost',sans-serif;color:var(--fg);background:var(--bg);padding:30px 16px 100px;}
+button{font-family:inherit;}
+.board{max-width:1080px;margin:0 auto;}
+.board-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:8px;}
+h1.board-title{font-family:'Anton',sans-serif;font-size:40px;letter-spacing:.02em;text-transform:uppercase;line-height:1;font-weight:400;}
+.board-sub{color:var(--muted);font-size:15px;max-width:690px;margin-top:10px;line-height:1.5;}
+.board-sub b{color:var(--fg);font-weight:600;}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);font-weight:600;}
+.frame-note{font-size:14px;color:var(--muted);line-height:1.6;margin:0 0 14px;max-width:820px;}
+.frame-note b{color:var(--fg);font-weight:600;}
+section.slab{margin-top:52px;}
+section.slab > h2{font-family:'Anton',sans-serif;font-size:21px;text-transform:uppercase;letter-spacing:.03em;border-bottom:3px solid var(--edge);padding-bottom:9px;margin-bottom:14px;font-weight:400;}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;background:var(--track);padding:1px 4px;}
+.controls{display:flex;gap:10px;flex-wrap:wrap;}
+.switch{display:flex;border:2px solid var(--edge);flex-wrap:wrap;}
+.switch button{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  padding:7px 13px;background:transparent;color:var(--fg);border:0;border-right:2px solid var(--edge);cursor:pointer;}
+.switch button:last-child{border-right:0;}
+.switch button[aria-pressed="true"]{background:var(--bar-bg);color:var(--bar-fg);}
+.switch button:focus-visible,.pill:focus-visible,.toggle:focus-visible,.segtitle button:focus-visible,.tl-head:focus-visible{outline:3px solid var(--c-deep);outline-offset:2px;}
+.headline-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:3px solid var(--edge);margin-top:22px;}
+.headline-nums > div{padding:14px 16px;border-right:2px solid var(--edge);}
+.headline-nums > div:last-child{border-right:0;}
+.headline-nums .n{font-family:'Anton',sans-serif;font-size:34px;line-height:1;}
+.headline-nums .l{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.4;}
+@media (max-width:720px){.headline-nums{grid-template-columns:1fr;}.headline-nums > div{border-right:0;border-bottom:2px solid var(--edge);}.headline-nums > div:last-child{border-bottom:0;}}
+
+/* app chrome */
+.app{border:3px solid var(--edge);background:var(--bg);border-radius:5px;overflow:hidden;}
+.big .app,.big .ob,.big .zoomable{zoom:1.22;}
+.titlebar{background:var(--bar-bg);color:var(--bar-fg);display:flex;align-items:center;gap:10px;padding:9px 13px;}
+.dots{display:flex;gap:6px;}
+.dots i{width:10px;height:10px;border-radius:50%;display:block;}
+.wordmark{flex:1;text-align:center;font-family:'Anton',sans-serif;font-size:13px;letter-spacing:.16em;text-transform:uppercase;}
+.tracking{display:flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.82;}
+.tracking em{width:7px;height:7px;border-radius:50%;background:var(--c-personal);font-style:normal;animation:pulse 2.4s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.28;}}
+@media (prefers-reduced-motion:reduce){.tracking em{animation:none;}}
+.appbody{padding:22px 26px 26px;}
+nav.tabs{display:flex;gap:24px;border-bottom:3px solid var(--edge);padding-bottom:11px;margin-bottom:20px;flex-wrap:wrap;}
+nav.tabs a{font-size:12.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);}
+nav.tabs a[aria-current]{color:var(--fg);}
+.stepper{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:14px;flex-wrap:wrap;}
+.stepper h3{font-family:'Anton',sans-serif;font-size:22px;letter-spacing:.02em;text-transform:uppercase;font-weight:400;}
+.steps{display:flex;gap:8px;}
+.btn{height:34px;display:flex;align-items:center;justify-content:center;padding:0 9px;min-width:36px;
+  border:2px solid var(--edge);background:var(--bg);color:var(--fg);font-weight:700;font-size:15px;}
+.btn.wide{font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:0 12px;}
+
+/* recap card — matches RecapCard.tsx */
+.recap{background:var(--surface);border:3px solid var(--edge);padding:16px 18px;}
+.recap .eye{font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.recap p{font-size:17px;line-height:1.45;font-weight:500;}
+.recap p .chg{border-bottom:2px solid var(--c-deep);}
+
+/* timeline — matches TimelineRow.tsx */
+.tl-row{border-top:1px solid var(--rule);}
+.tl-head{display:grid;grid-template-columns:50px 1fr;gap:16px;align-items:start;padding:14px 10px;margin:0 -10px;width:calc(100% + 20px);background:transparent;border:0;color:inherit;text-align:left;cursor:pointer;}
+.tl-head:hover{background:var(--surface);}
+.tl-time{text-align:right;font-size:13px;font-weight:600;color:var(--muted);padding-top:2px;font-variant-numeric:tabular-nums;}
+.tl-main{display:flex;gap:14px;min-width:0;}
+.tl-spine{width:5px;min-height:40px;align-self:stretch;flex-shrink:0;}
+.tl-body{flex:1;min-width:0;}
+.tl-cat{font-size:15px;font-weight:600;}
+.tl-proj{margin-top:7px;font-size:13px;font-weight:600;line-height:1.5;}
+.tl-apps{margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px;color:var(--muted);}
+.tl-apps span.a{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--fg);}
+.tl-apps img,.seg img{width:14px;height:14px;display:block;}
+.tl-dur{width:128px;flex-shrink:0;display:flex;justify-content:flex-end;gap:11px;align-items:flex-start;}
+.tl-dur .d{font-family:'Anton',sans-serif;font-size:18px;line-height:1;text-align:right;}
+.tl-dur .r{font-size:11px;font-weight:600;color:var(--muted);margin-top:3px;text-align:right;font-variant-numeric:tabular-nums;}
+.tl-dur .chev{width:12px;color:var(--muted);font-size:15px;transition:transform .15s;}
+.tl-row.open .chev{transform:rotate(90deg);}
+@media (prefers-reduced-motion:reduce){.tl-dur .chev{transition:none;}}
+.tl-segs{padding:0 10px 14px 66px;display:none;}
+.tl-row.open .tl-segs{display:block;}
+.tl-segs .cap{padding:8px 0;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
+.seg{display:grid;grid-template-columns:54px 150px minmax(0,1fr) auto;gap:14px;align-items:center;border-top:1px solid var(--rule);padding:6px 0;font-size:12.5px;position:relative;}
+.seg:first-of-type{border-top:0;}
+.seg .t{color:var(--muted);font-variant-numeric:tabular-nums;}
+.seg .app{display:flex;align-items:center;gap:8px;font-weight:600;border:0;border-radius:0;background:none;overflow:hidden;white-space:nowrap;}
+.seg .app span{overflow:hidden;text-overflow:ellipsis;}
+.seg .det{width:8px;height:8px;border-radius:2px;flex-shrink:0;}
+.seg .ti{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.seg .du{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;}
+.segtitle{display:flex;align-items:center;gap:6px;min-width:0;}
+.segtitle button{font-size:12.5px;font-weight:600;color:var(--fg);background:none;border:0;border-bottom:1px dashed var(--muted);padding:0;cursor:pointer;white-space:nowrap;}
+.segtitle .via{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--via-size,12px);}
+.menu{position:absolute;z-index:5;left:218px;top:100%;margin-top:2px;min-width:220px;background:var(--bg);border:2px solid var(--edge);}
+.menu .mh{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:9px 12px 6px;}
+.menu button{display:flex;justify-content:space-between;width:100%;text-align:left;font-size:13px;font-weight:500;padding:7px 12px;background:none;border:0;color:var(--fg);cursor:pointer;}
+.menu button:hover,.menu button:focus-visible{background:var(--surface);outline:none;}
+.menu .mf{font-size:11.5px;color:var(--muted);padding:7px 12px 9px;border-top:1px solid var(--rule);}
+
+/* inspector — matches DetailInspector */
+.insp{border:2px solid var(--edge);padding:12px 14px;display:flex;gap:12px;align-items:flex-start;background:var(--bg);}
+.insp .sw{width:14px;height:14px;border:1px solid var(--casing);margin-top:4px;flex-shrink:0;}
+.insp .tt{font-weight:600;font-size:15px;}
+.insp .st{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.45;}
+.insp .rt{margin-left:auto;text-align:right;}
+.insp .rt .d{font-family:'Anton',sans-serif;font-size:20px;line-height:1;}
+.insp .rt .r{font-size:11px;color:var(--muted);font-weight:600;margin-top:3px;}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:820px){.ba{grid-template-columns:1fr;}}
+.ba .lab{font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:7px;}
+
+/* strip */
+.strip-wrap{border:2px solid var(--edge);background:var(--bg);padding:14px 14px 10px;overflow-x:auto;}
+.strip-wrap svg{display:block;min-width:760px;width:100%;height:auto;}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+.legend span{display:flex;align-items:center;gap:6px;}
+.legend i{width:11px;height:11px;border:1px solid var(--casing);display:block;}
+.legend i.tick{width:2px;height:11px;border:0;background:var(--fg);}
+.legend i.got{background:var(--fg);border:0;height:7px;}
+.legend i.none{border:1.5px dashed var(--muted);background:transparent;height:7px;}
+
+/* tuning */
+.tune{border:2px solid var(--edge);background:var(--surface);padding:14px 16px;margin-top:14px;}
+.tune .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.tune-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px 24px;}
+.tune label{display:block;font-size:12.5px;line-height:1.35;}
+.tune label .v{font-family:'Anton',sans-serif;font-size:15px;margin-left:6px;}
+.tune input[type=range]{width:100%;accent-color:var(--fg);margin-top:4px;}
+.tune label.dim{opacity:.4;}
+.tune .chk{display:flex;align-items:center;gap:8px;margin-top:4px;}
+.tune button.copy{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;border:2px solid var(--edge);background:var(--bg);color:var(--fg);padding:6px 11px;cursor:pointer;}
+.readout{margin-top:14px;padding-top:12px;border-top:1px solid var(--rule);font-size:14px;line-height:1.6;}
+.readout b{font-family:'Anton',sans-serif;font-weight:400;font-size:17px;letter-spacing:.02em;}
+.policy-label{font-size:12.5px;margin-bottom:6px;}
+
+/* settings — matches primitives.tsx */
+.setgrp{border:3px solid var(--edge);margin-bottom:18px;background:var(--bg);}
+.setgrp h4{display:flex;justify-content:space-between;align-items:center;background:var(--bar-bg);color:var(--bar-fg);padding:10px 16px;font-family:'Anton',sans-serif;font-size:15px;letter-spacing:.04em;text-transform:uppercase;font-weight:400;}
+.setgrp h4 .meta{font-family:'Jost',sans-serif;font-size:10px;font-weight:600;letter-spacing:.12em;opacity:.6;}
+.setgrp.ghost{opacity:.45;}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;border-top:2px solid var(--edge);}
+.setrow:first-of-type{border-top:0;}
+.setrow .lb{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;}
+.setrow .lb img{width:18px;height:18px;}
+.setrow .ds{font-size:12px;color:var(--muted);margin-top:3px;max-width:56ch;line-height:1.5;}
+.setrow .ds.warn{color:var(--c-research);}
+.setrow.intro{display:block;}
+.setrow.intro p{font-size:13px;line-height:1.55;max-width:70ch;}
+.pill{white-space:nowrap;border:2px solid var(--edge);background:var(--bg);color:var(--fg);padding:5px 11px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;}
+.pill[disabled]{opacity:.4;cursor:default;}
+.toggle{width:44px;height:24px;border:2px solid var(--edge);background:var(--bg);position:relative;cursor:pointer;flex-shrink:0;}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;background:var(--muted);transition:left .15s;}
+.toggle[aria-checked="true"]{background:var(--c-deep);border-color:var(--c-deep);}
+.toggle[aria-checked="true"]::after{left:22px;background:var(--on-ink);}
+@media (prefers-reduced-motion:reduce){.toggle::after{transition:none;}}
+.notfound{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;}
+.meter{height:5px;background:var(--track);margin-top:8px;max-width:320px;}
+.meter i{display:block;height:100%;background:var(--c-deep);}
+
+/* onboarding — matches Onboarding.tsx */
+.ob-stage{position:relative;max-width:560px;margin:100px auto 50px;}
+.ob-stage .deco1{position:absolute;right:-60px;top:-70px;width:240px;height:240px;border-radius:50%;background:var(--c-comms);opacity:.9;}
+.ob-stage .deco2{position:absolute;left:-46px;bottom:-40px;width:120px;height:120px;border-bottom-left-radius:120px;background:var(--c-research);}
+.ob{position:relative;z-index:1;border:3px solid var(--edge);background:var(--bg);}
+.ob-head{display:flex;justify-content:space-between;align-items:center;background:var(--bar-bg);padding:12px 18px;}
+.ob-head .wm{font-family:'Anton',sans-serif;font-size:16px;letter-spacing:.04em;color:var(--bar-fg);}
+.ob-head .wm b{color:var(--c-research);font-weight:400;}
+.ob-head .st{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--bar-fg);opacity:.55;}
+.ob-prog{display:flex;gap:5px;padding:14px 18px 0;}
+.ob-prog i{height:5px;flex:1;background:var(--track);}
+.ob-prog i.on{background:var(--c-deep);}
+.ob-body{padding:22px 22px 8px;}
+.ob-body h3{font-family:'Anton',sans-serif;font-size:30px;line-height:1.05;text-transform:uppercase;font-weight:400;margin:6px 0 16px;}
+.why{list-style:none;}
+.why li{display:flex;gap:11px;font-size:14px;line-height:1.5;margin-bottom:10px;}
+.why li i{width:10px;height:10px;flex-shrink:0;margin-top:6px;border:1px solid var(--casing);}
+.grant{border:2px solid var(--edge);margin-top:14px;}
+.grant .g{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 14px;border-top:2px solid var(--edge);}
+.grant .g:first-child{border-top:0;}
+.grant .g .lb{font-weight:600;font-size:14px;display:flex;gap:8px;align-items:center;}
+.grant .g .lb img{width:18px;height:18px;}
+.grant .g .sb{font-size:12px;color:var(--muted);margin-top:2px;}
+.ob-foot{display:flex;justify-content:space-between;align-items:center;padding:16px 22px 18px;}
+.ob-foot .b{border:2px solid var(--edge);padding:8px 16px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;background:var(--bg);color:var(--fg);}
+.ob-foot .b.pri{background:var(--bar-bg);color:var(--bar-fg);}
+
+/* what it reads */
+table.reads{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5;border:2px solid var(--edge);}
+table.reads th{text-align:left;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:9px 12px;border-bottom:2px solid var(--edge);background:var(--surface);}
+table.reads td{vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rule);}
+table.reads td:first-child{font-weight:600;width:34%;}
+.yes,.no{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:2px 6px;margin-right:8px;border:2px solid var(--edge);}
+.no{border-color:var(--muted);color:var(--muted);}
+
+.decisions{counter-reset:d;list-style:none;}
+.decisions li{counter-increment:d;border-top:1px solid var(--rule);padding:12px 0 12px 38px;position:relative;font-size:14.5px;line-height:1.55;}
+.decisions li::before{content:counter(d);position:absolute;left:0;top:10px;font-family:'Anton',sans-serif;font-size:20px;}
+.decisions li b{font-weight:600;}
+.decisions .rec{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:var(--c-deep);color:#fff;padding:2px 6px;margin-left:6px;}
+ul.plain{list-style:none;font-size:14px;line-height:1.6;}
+ul.plain li{padding-left:16px;position:relative;margin-bottom:6px;}
+ul.plain li::before{content:"–";position:absolute;left:0;color:var(--muted);}
+.states{display:grid;grid-template-columns:1fr;gap:4px;}
+.state-label{font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:16px 0 7px;}
+</style>
+</head>
+<body>
+<div class="board" id="board">
+
+  <div class="board-head">
+    <div>
+      <div class="eyebrow">UsageOS · design board · for approval</div>
+      <h1 class="board-title">Projects from AI tools</h1>
+      <p class="board-sub">When someone works through Claude, ChatGPT or a terminal, the window title just says
+        “Claude”, so UsageOS can’t tell which project that time was for, and it lands under <b>no project</b>.
+        Claude Code and Codex already keep a log on the Mac of when each session ran and which folder it ran in.
+        This board shows UsageOS reading <b>only those two things</b> and using them to put that time under the
+        right project.</p>
+    </div>
+    <div class="controls">
+      <div class="switch" role="group" aria-label="Theme">
+        <button data-theme-btn="paper" aria-pressed="true">Paper</button>
+        <button data-theme-btn="warm" aria-pressed="false">Warm</button>
+        <button data-theme-btn="black" aria-pressed="false">Black</button>
+      </div>
+      <div class="switch" role="group" aria-label="Text size">
+        <button data-size="normal" aria-pressed="true">Normal text</button>
+        <button data-size="big" aria-pressed="false">Large text</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="headline-nums">
+    <div><div class="n">39%</div><div class="l">of one real Mac’s tracked time was in the Claude app, whose window always reads “Claude”.</div></div>
+    <div><div class="n">71%</div><div class="l">of the time in Claude and terminals could be given a project by matching it against Claude Code’s logs.</div></div>
+    <div><div class="n">≈5×</div><div class="l">more time on the main project than UsageOS shows today. Measured once on the owner’s own data; the days on this board are made up.</div></div>
+  </div>
+
+  <!-- ── 1 ─────────────────────────────────────────────────────────── -->
+  <section class="slab">
+    <h2>1 · What changes in a day</h2>
+    <p class="frame-note">A made-up Thursday: Slack in the morning, then most of the day in Claude with quick trips to the
+      browser and a terminal, a lunch break, a meeting, and an evening chat in Claude that wasn’t about any project.
+      Flip between <b>Today</b> and <b>With Claude Code</b>. The Timeline is the real component’s layout. Open a Work
+      block to see each stretch; in the “With” view, click a project name to correct it.</p>
+    <div class="controls" style="margin-bottom:14px">
+      <div class="switch" role="group" aria-label="Mode">
+        <button data-mode="before" aria-pressed="false">Today</button>
+        <button data-mode="after" aria-pressed="true">With Claude Code</button>
+      </div>
+    </div>
+
+    <div class="app">
+      <div class="titlebar">
+        <div class="dots"><i style="background:var(--c-research)"></i><i style="background:var(--c-comms)"></i><i style="background:var(--c-deep)"></i></div>
+        <div class="wordmark">UsageOS</div>
+        <div class="tracking"><em></em> Tracking</div>
+      </div>
+      <div class="appbody">
+        <nav class="tabs"><a>Day</a><a>Week</a><a>Calendar</a><a aria-current="page">Timeline</a><a>Settings</a></nav>
+        <div class="stepper">
+          <h3>Thursday, 9 October</h3>
+          <div class="steps"><span class="btn wide">Today</span><span class="btn">←</span><span class="btn">→</span></div>
+        </div>
+        <div id="timeline"></div>
+      </div>
+    </div>
+
+    <div class="ba" style="margin-top:18px">
+      <div>
+        <div class="lab">The recap on the Day view</div>
+        <div class="recap zoomable"><div class="eye">Daily recap</div><p id="recapText"></p></div>
+      </div>
+      <div>
+        <div class="lab">Clicking that Work arc on the dial</div>
+        <div class="insp zoomable" id="inspector"></div>
+      </div>
+    </div>
+    <p class="frame-note" style="margin-top:12px">The recap keeps its shape (D74). Only the sentence about where the
+      Work happened changes, and only when a project really carries most of it. It is underlined here to show what
+      moved. Category colours don’t change: this is about the <b>project</b> axis only, so the dial looks the same.</p>
+  </section>
+
+  <!-- ── 2 ─────────────────────────────────────────────────────────── -->
+  <section class="slab">
+    <h2>2 · How a stretch gets its project</h2>
+    <p class="frame-note">Top row: what was in front of you, by category. Under each project, the small ticks are the
+      times you sent Claude Code a message in that project’s folder. A stretch in Claude or a terminal gets the
+      project whose messages fall within a few minutes of it. If none do, it stays <b>no project</b>, which is
+      what happens to the evening chat. Change the rules below and watch the Timeline above change too.</p>
+    <div class="strip-wrap zoomable"><svg id="strip" viewBox="0 0 980 250" role="img" aria-label="Timeline of the day with project matches"></svg></div>
+    <div class="legend">
+      <span><i style="background:var(--c-deep)"></i>Work</span>
+      <span><i style="background:var(--c-research)"></i>Browsing</span>
+      <span><i style="background:var(--c-comms)"></i>Messaging</span>
+      <span><i style="background:var(--c-breaks)"></i>Entertainment</span>
+      <span><i class="tick"></i>A message to Claude Code</span>
+      <span><i class="got"></i>Time given to that project</span>
+      <span><i class="none"></i>Claude or terminal time left with no project</span>
+    </div>
+
+    <div class="tune">
+      <div class="row">
+        <div class="eyebrow">Tune the rules</div>
+        <button class="copy" id="copyVals">Copy current values</button>
+      </div>
+      <div class="policy-label">When two projects were active at once</div>
+      <div class="switch" role="group" aria-label="Two projects at once" style="margin-bottom:14px;width:fit-content">
+        <button data-policy="split" aria-pressed="true">Split the time</button>
+        <button data-policy="main" aria-pressed="false">Give it to the busier one</button>
+        <button data-policy="none" aria-pressed="false">Leave it with no project</button>
+      </div>
+      <div class="tune-grid">
+        <label>How close a message has to be, in minutes either side <span class="v" id="vWin"></span>
+          <input type="range" id="win" min="0" max="30" step="1" value="10"></label>
+        <label id="lMaj">How much of the nearby activity the busier one needs <span class="v" id="vMaj"></span>
+          <input type="range" id="maj" min="50" max="95" step="5" value="70"></label>
+        <label>Size of the “from Claude Code” note <span class="v" id="vVia"></span>
+          <input type="range" id="via" min="10" max="13" step="0.5" value="12"></label>
+        <label><span>Also use it for localhost and dashboards</span>
+          <span class="chk"><input type="checkbox" id="amb"> <span style="color:var(--muted)">Off: they stay “no project” as today (D30)</span></span></label>
+      </div>
+      <div class="readout" id="readout"></div>
+    </div>
+  </section>
+
+  <!-- ── 3 ─────────────────────────────────────────────────────────── -->
+  <section class="slab">
+    <h2>3 · Turning it on: Settings</h2>
+    <p class="frame-note">A new group after <b>Categories &amp; rules</b>. Off until you turn a tool on. Only tools that
+      are actually on the Mac get a switch; the rest say so. Pick a state to see each one.</p>
+    <div class="controls" style="margin-bottom:14px">
+      <div class="switch" role="group" aria-label="Settings state">
+        <button data-set="off" aria-pressed="true">Off</button>
+        <button data-set="on" aria-pressed="false">On</button>
+        <button data-set="filling" aria-pressed="false">Filling in</button>
+        <button data-set="done" aria-pressed="false">Filled in</button>
+        <button data-set="broken" aria-pressed="false">Can’t read</button>
+        <button data-set="none" aria-pressed="false">No tools found</button>
+      </div>
+    </div>
+    <div class="app">
+      <div class="titlebar">
+        <div class="dots"><i style="background:var(--c-research)"></i><i style="background:var(--c-comms)"></i><i style="background:var(--c-deep)"></i></div>
+        <div class="wordmark">UsageOS</div>
+        <div class="tracking"><em></em> Tracking</div>
+      </div>
+      <div class="appbody">
+        <nav class="tabs"><a>Day</a><a>Week</a><a>Calendar</a><a>Timeline</a><a aria-current="page">Settings</a></nav>
+        <div class="setgrp ghost"><h4><span>Categories &amp; rules</span></h4></div>
+        <div class="setgrp" id="aiGroup"></div>
+        <div class="setgrp ghost"><h4><span>Privacy &amp; exclusions</span></h4></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 4 ─────────────────────────────────────────────────────────── -->
+  <section class="slab">
+    <h2>4 · The first time: onboarding</h2>
+    <p class="frame-note">One optional step for new installs, after <b>Automation</b>, shown only if a supported tool is
+      on the Mac. People who already have UsageOS find it in Settings. There’s no reminder, banner or prompt
+      later on: the app doesn’t nag.</p>
+    <div class="ob-stage">
+      <span class="deco1"></span><span class="deco2"></span>
+      <div class="ob">
+        <div class="ob-head"><span class="wm">USAGE<b>OS</b></span><span class="st">Your AI tools</span></div>
+        <div class="ob-prog"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+        <div class="ob-body">
+          <div class="eyebrow">Optional</div>
+          <h3>Know which project<br>your AI time was for</h3>
+          <ul class="why">
+            <li><i style="background:var(--c-deep)"></i><span>Claude and terminals don’t say which project you’re in, so that time shows up with no project.</span></li>
+            <li><i style="background:var(--c-comms)"></i><span>Claude Code and Codex keep a log of when each session ran and which folder it was in. UsageOS can read just that, and never what you wrote.</span></li>
+            <li><i style="background:var(--c-research)"></i><span>Off unless you turn it on, here or later in Settings.</span></li>
+          </ul>
+          <div class="grant">
+            <div class="g"><div><div class="lb"><img src="assets/app-icons/claude.png" alt="">Claude Code</div><div class="sb">Found on this Mac</div></div><button class="toggle" role="switch" aria-checked="false" aria-label="Use Claude Code"></button></div>
+            <div class="g"><div><div class="lb">Codex</div><div class="sb">Found on this Mac</div></div><button class="toggle" role="switch" aria-checked="false" aria-label="Use Codex"></button></div>
+          </div>
+        </div>
+        <div class="ob-foot"><span class="b">Back</span><span class="b pri">Continue</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 5 ─────────────────────────────────────────────────────────── -->
+  <section class="slab">
+    <h2>5 · What it reads, exactly</h2>
+    <p class="frame-note">This matters more than the UI. These logs are full transcripts: everything typed into the
+      tool and everything it wrote back. UsageOS has to open them to find the times, so the promise has to be
+      narrow and checkable in the open source.</p>
+    <table class="reads">
+      <thead><tr><th>From each log</th><th>What UsageOS does with it</th></tr></thead>
+      <tbody>
+        <tr><td><span class="yes">Reads</span>When you sent a message</td><td>Matched against the time you spent in Claude or a terminal. Only the minute is kept.</td></tr>
+        <tr><td><span class="yes">Reads</span>The folder the session ran in</td><td>Turned into a project the same way a terminal folder already is (D30: the git remote, so a worktree or a renamed folder still lands on one project). A home folder or a folder outside any project gives no project.</td></tr>
+        <tr><td><span class="no">Never</span>What you typed, what came back, files, commands</td><td>Skipped line by line, never stored, never logged. Lines are read from the top-level fields only.</td></tr>
+        <tr><td><span class="no">Never</span>Anything to the network</td><td>Same rule as everything else (hard rule 1). No new macOS permission either: the logs live in your home folder.</td></tr>
+        <tr><td><span class="no">Never</span>Excluded or private apps</td><td>If Claude is set to Exclude or Private, its time is never given a project from the logs (D8).</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ── 6 ─────────────────────────────────────────────────────────── -->
+  <section class="slab">
+    <h2>6 · Decisions for you</h2>
+    <ol class="decisions">
+      <li><b>Two projects active at once.</b> Split the time by how busy each was <span class="rec">Recommended</span>,
+        give it to the busier one, or leave it with no project. Running two agents side by side is normal, and both
+        really had your attention; leaving it empty throws away the common case. The tuner shows the numbers for each.</li>
+      <li><b>Off by default, turned on per tool</b> <span class="rec">Recommended</span>. One onboarding step for new
+        installs plus the Settings group; no prompt or banner for existing users. The alternative is on by default
+        when a tool is found, which is more useful but reads someone’s transcripts without asking.</li>
+      <li><b>Fill in past days</b>, offered once in Settings, run only when clicked <span class="rec">Recommended</span>.
+        Claude Code clears old logs after a while, so what UsageOS fills in is saved with the day and stays when the
+        log goes.</li>
+      <li><b>Where the source shows.</b> Only on the stretch rows inside an open Timeline block (“from Claude Code”)
+        <span class="rec">Recommended</span>. The project line, recap and dial treat it like any other project, so there
+        aren’t two kinds of project to explain.</li>
+      <li><b>Localhost and dashboards.</b> D30 left these as “work, but no project”, waiting for exactly this kind of
+        signal. Off for the first version <span class="rec">Recommended</span>: a dashboard open in a meeting isn’t
+        evidence. The tuner’s checkbox shows what turning it on would do.</li>
+      <li><b>Corrections.</b> Click a project on a stretch to change it or set it to none; only that stretch changes.
+        Today there’s no way to correct a project at all, so this is new either way. A “fix all like this” rule is left
+        for later.</li>
+    </ol>
+  </section>
+
+  <!-- ── 7 ─────────────────────────────────────────────────────────── -->
+  <section class="slab">
+    <h2>7 · Left open on purpose</h2>
+    <ul class="plain">
+      <li><b>Cursor.</b> It keeps its history in a database, not a plain log, and it isn’t clear yet whether that holds
+        times and folders reliably. It needs a short spike before it gets a switch; on this board it just reads “Not on this Mac”.</li>
+      <li><b>ChatGPT and the Claude chat itself.</b> Plain chats have no folder, so they stay no project. That’s the
+        honest answer, and it’s why the match rate stops near 70%, not 100%.</li>
+      <li><b>The “short pieces” recap line.</b> Agent work hops between apps, so every busy day reads “it came in short
+        pieces”. Counting time on a project across apps would fix that, but it’s a separate change to D34/D74.</li>
+      <li><b>Letting AI tools read UsageOS.</b> The opposite direction, UsageOS answering questions from an agent, is a
+        separate proposal with its own privacy decision.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+(() => {
+  // ── synthetic day ───────────────────────────────────────────────
+  let seed = 11;
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const between = (a, b) => Math.round(a + rnd() * (b - a));
+  const T = (h, m) => (h * 60 + m) * 60;
+  const ICON = { "Claude": "claude", "Google Chrome": "chrome", "iTerm2": "iterm", "Slack": "slack", "WhatsApp": "whatsapp" };
+  const CAT = {
+    deep: ["Work", "var(--c-deep)"], research: ["Browsing", "var(--c-research)"],
+    comms: ["Messaging", "var(--c-comms)"], breaks: ["Entertainment", "var(--c-breaks)"],
+  };
+  const AGENT_APPS = new Set(["Claude", "iTerm2"]);
+  const AMBIGUOUS = new Set(["localhost", "posthog.com"]);
+  const segs = [];
+  let cur = 0;
+  const push = (app, cat, dur, title, proj, site) => { segs.push({ s: cur, e: cur + dur, app, cat, title, proj: proj || null, site: site || null }); cur += dur; };
+
+  function comms(until) {
+    while (cur < until) {
+      const r = rnd();
+      if (r < .45) push("Slack", "comms", between(30, 260), "#product — Slack");
+      else if (r < .75) push("WhatsApp", "comms", between(20, 140), "WhatsApp");
+      else push("Google Chrome", "comms", between(60, 320), "Inbox (3) — Gmail");
+    }
+  }
+  function agent(until, proj) {
+    while (cur < until) {
+      push("Claude", "deep", between(120, 560), "Claude");
+      const r = rnd();
+      if (r < .30) push("Google Chrome", "deep", between(40, 210), `${proj === "usage_os" ? "UsageOS" : "Nudge"} — localhost:3000`, null, "localhost");
+      else if (r < .42) push("Google Chrome", "deep", between(60, 240), "Signups • Dashboards • PostHog", null, "posthog.com");
+      else if (r < .56) push("Slack", "comms", between(10, 70), "#product — Slack");
+      else if (r < .70) push("iTerm2", "deep", between(60, 260), `~/projects/${proj} — zsh`, proj);
+      else if (r < .80) push("Google Chrome", "deep", between(60, 200), `Fix snooze drift · Pull request #212 · ${proj}`, proj, "github.com");
+      else if (r < .90) push("Google Chrome", "research", between(30, 150), "Home / X", null, "x.com");
+    }
+  }
+  cur = T(8, 34); comms(T(9, 22));
+  agent(T(12, 48), "nudge");
+  push("WhatsApp", "comms", 95, "WhatsApp");
+  push("Google Chrome", "breaks", 1820, "Football highlights — YouTube", null, "youtube.com");
+  push("WhatsApp", "comms", 140, "WhatsApp");
+  push("Google Chrome", "breaks", 1210, "Cooking with cast iron — YouTube", null, "youtube.com");
+  agent(T(15, 6), "usage_os");
+  push("Google Chrome", "comms", 1860, "Meet — Product sync", null, "meet.google.com");
+  agent(T(18, 2), "nudge");
+  while (cur < T(19, 25)) {
+    push("Claude", "deep", between(180, 480), "Claude");
+    push("Google Chrome", "research", between(30, 150), "flat vs tiered pricing for a small app — Google Search", null, "google.com");
+  }
+
+  // Messages sent to Claude Code, per project.
+  const msgs = [];
+  const session = (proj, a, b, lo, hi) => { for (let t = a; t < b; t += between(lo, hi)) msgs.push({ t, proj }); };
+  session("nudge", T(9, 27), T(12, 46), 60, 420);
+  session("usage_os", T(13, 41), T(15, 5), 90, 360);
+  session("nudge", T(13, 56), T(14, 52), 300, 720);
+  session("nudge", T(15, 42), T(18, 1), 60, 400);
+
+  // ── state ───────────────────────────────────────────────────────
+  const S = { mode: "after", policy: "split", win: 10, maj: 70, amb: false, via: 12, overrides: {}, open: null, menu: null };
+
+  const fmt = (secs) => { const t = Math.max(0, Math.floor(secs)); const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60); return h ? `${h}h ${m}m` : m ? `${m}m` : `${t}s`; };
+  const clock = (secs) => `${String(Math.floor(secs / 3600)).padStart(2, "0")}:${String(Math.floor(secs / 60) % 60).padStart(2, "0")}`;
+  const eligible = (g) => !g.proj && (AGENT_APPS.has(g.app) || (S.amb && AMBIGUOUS.has(g.site)));
+
+  // Returns [{proj|null, secs, via}] for one segment.
+  function attribute(g, i) {
+    const d = g.e - g.s;
+    if (g.proj) return [{ proj: g.proj, secs: d, via: null }];
+    if (S.mode === "before" || !eligible(g)) return [{ proj: null, secs: d, via: null }];
+    if (i in S.overrides) return [{ proj: S.overrides[i], secs: d, via: "you" }];
+    const w = S.win * 60, counts = {};
+    for (const m of msgs) if (m.t >= g.s - w && m.t <= g.e + w) counts[m.proj] = (counts[m.proj] || 0) + 1;
+    const names = Object.keys(counts);
+    if (!names.length) return [{ proj: null, secs: d, via: null }];
+    const total = names.reduce((a, n) => a + counts[n], 0);
+    names.sort((a, b) => counts[b] - counts[a]);
+    if (names.length === 1) return [{ proj: names[0], secs: d, via: "cc" }];
+    if (S.policy === "split") return names.map((n) => ({ proj: n, secs: d * counts[n] / total, via: "cc" }));
+    if (S.policy === "main" && counts[names[0]] / total >= S.maj / 100) return [{ proj: names[0], secs: d, via: "cc" }];
+    return [{ proj: null, secs: d, via: null }];
+  }
+
+  // Category-runs with excursion-absorb (D34a/D41: detours under 180s fold into the run).
+  function buildRuns() {
+    let raw = [];
+    segs.forEach((g, i) => {
+      const last = raw[raw.length - 1];
+      if (last && last.cat === g.cat) { last.idx.push(i); last.e = g.e; }
+      else raw.push({ cat: g.cat, s: g.s, e: g.e, idx: [i] });
+    });
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (let k = 1; k < raw.length - 1; k++) {
+        if (raw[k].e - raw[k].s < 180 && raw[k - 1].cat === raw[k + 1].cat) {
+          raw[k - 1].idx.push(...raw[k].idx, ...raw[k + 1].idx); raw[k - 1].e = raw[k + 1].e;
+          raw.splice(k, 2); changed = true; break;
+        }
+      }
+    }
+    return raw.map((r) => {
+      const projects = {}; const apps = [];
+      let switches = 0, prev = null;
+      for (const i of r.idx) {
+        const g = segs[i];
+        if (!apps.includes(g.app)) apps.push(g.app);
+        const parts = attribute(g, i);
+        for (const p of parts) { const k = p.proj || ""; projects[k] = (projects[k] || 0) + p.secs; }
+        const key = g.app + "|" + parts.map((p) => p.proj).join(",");
+        if (prev !== null && key !== prev) switches++;
+        prev = key;
+      }
+      return { ...r, secs: r.e - r.s, projects, apps, switches };
+    });
+  }
+
+  function projectLine(run) {
+    const real = Object.entries(run.projects).filter(([k]) => k).sort((a, b) => b[1] - a[1]);
+    const none = run.projects[""];
+    const buckets = real.length + (none ? 1 : 0);
+    if (buckets >= 2) {
+      const parts = real.map(([k, v]) => `${k} ${fmt(v)}`);
+      if (none) parts.push(`no project ${fmt(none)}`);
+      return parts.join("  ·  ");
+    }
+    if (real.length === 1) return real[0][0];
+    return run.apps.join(", ");
+  }
+  const icon = (app) => ICON[app] ? `<img src="assets/app-icons/${ICON[app]}.png" alt="">` : "";
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+  function segTitle(g, i) {
+    const parts = attribute(g, i);
+    const assigned = parts.some((p) => p.via);
+    if (!assigned) {
+      const shown = AGENT_APPS.has(g.app) && g.title === "Claude" ? "—" : g.title;
+      if (S.mode === "after" && eligible(g)) return `<span class="segtitle"><button data-fix="${i}" aria-haspopup="menu">${esc(shown === "—" ? "No project" : shown)}</button></span>`;
+      return `<span class="ti" title="${esc(g.title)}">${esc(shown)}</span>`;
+    }
+    const names = parts.map((p) => p.proj || "no project").join(", ");
+    const via = parts[0].via === "you" ? "set by you" : "from Claude Code";
+    return `<span class="segtitle"><button data-fix="${i}" aria-haspopup="menu">${esc(names)}</button><span class="via">${via}</span></span>`;
+  }
+
+  function menuHTML(i) {
+    const opts = ["nudge", "usage_os"].map((p) => `<button role="menuitem" data-pick="${p}">${p}</button>`).join("");
+    return `<div class="menu" role="menu"><div class="mh">Which project was this?</div>${opts}<button role="menuitem" data-pick="">No project</button><div class="mf">Only this stretch changes.</div></div>`;
+  }
+
+  let runs = [];
+  function renderTimeline() {
+    runs = buildRuns();
+    if (S.open === null) {
+      S.open = Math.max(0, runs.findIndex((r) => r.cat === "deep" && r.s <= T(14, 0) && r.e >= T(14, 0)));
+    }
+    const html = runs.map((r, k) => ({ r, k })).reverse().map(({ r, k }) => {
+      const hasProj = Object.keys(r.projects).some((p) => p);
+      const appsLine = hasProj ? `<div class="tl-apps">${r.apps.map((a) => `<span class="a">${icon(a)}${a}</span>`).join("")}${r.switches > 1 ? `<span>· ${r.switches} switches</span>` : ""}</div>` : "";
+      const segRows = [...r.idx].reverse().map((i) => {
+        const g = segs[i];
+        const det = g.cat !== r.cat ? `<span class="det" style="background:${CAT[g.cat][1]}" title="${CAT[g.cat][0]}"></span>` : "";
+        return `<div class="seg"><span class="t">${clock(g.s)}</span><span class="app">${icon(g.app)}<span>${g.app}</span>${det}</span>${segTitle(g, i)}<span class="du">${fmt(g.e - g.s)}</span>${S.menu === i ? menuHTML(i) : ""}</div>`;
+      }).join("");
+      return `<div class="tl-row ${S.open === k ? "open" : ""}">
+        <button class="tl-head" data-run="${k}" aria-expanded="${S.open === k}">
+          <div class="tl-time">${clock(r.s)}</div>
+          <div class="tl-main"><span class="tl-spine" style="background:${CAT[r.cat][1]}"></span>
+            <div class="tl-body"><div class="tl-cat">${CAT[r.cat][0]}</div><div class="tl-proj">${projectLine(r)}</div>${appsLine}</div>
+            <div class="tl-dur"><div><div class="d">${fmt(r.secs)}</div><div class="r">${clock(r.s)}–${clock(r.e)}</div></div><span class="chev" aria-hidden="true">›</span></div>
+          </div>
+        </button>
+        <div class="tl-segs"><div class="cap">${r.idx.length} app stretches</div>${segRows}</div>
+      </div>`;
+    }).join("");
+    document.getElementById("timeline").innerHTML = html;
+  }
+
+  function renderRecapAndInspector() {
+    const work = {};
+    let workTotal = 0;
+    segs.forEach((g, i) => { if (g.cat !== "deep") return; workTotal += g.e - g.s; for (const p of attribute(g, i)) { const k = p.proj || ""; work[k] = (work[k] || 0) + p.secs; } });
+    const real = Object.entries(work).filter(([k]) => k).sort((a, b) => b[1] - a[1]);
+    let where = "Work was mostly in Claude and Google Chrome.";
+    if (real.length && real[0][1] / workTotal >= 0.5) where = `<span class="chg">Most of the Work was on ${real[0][0]}</span>, in Claude and Google Chrome.`;
+    else if (real.length >= 2 && (real[0][1] + real[1][1]) / workTotal >= 0.65) where = `<span class="chg">Work went to ${real[0][0]} and ${real[1][0]}</span>, mostly in Claude and Google Chrome.`;
+    if (S.mode === "before") where = where.replace(/<[^>]+>/g, "");
+    document.getElementById("recapText").innerHTML =
+      `You were at the Mac from around 8:30 in the morning until around 7:30 in the evening. The morning and the afternoon went to Work, with Entertainment around lunch. ${where} It came in short pieces; the longest ran 41m in the morning.`;
+    const r = runs[S.open] || runs[0];
+    document.getElementById("inspector").innerHTML =
+      `<span class="sw" style="background:${CAT[r.cat][1]}"></span><div><div class="tt">${CAT[r.cat][0]}</div><div class="st">${projectLine(r)}${Object.keys(r.projects).some((p) => p) ? " · " + r.apps.join(", ") : ""}</div></div><div class="rt"><div class="d">${fmt(r.secs)}</div><div class="r">${clock(r.s)}–${clock(r.e)}</div></div>`;
+  }
+
+  // ── strip ───────────────────────────────────────────────────────
+  function renderStrip() {
+    const x0 = 96, x1 = 968, a = T(8, 30), b = T(19, 30);
+    const X = (t) => x0 + (t - a) / (b - a) * (x1 - x0);
+    const lanes = { front: 22, nudge: 82, usage_os: 142, none: 202 };
+    let svg = "";
+    for (let h = 9; h <= 19; h++) {
+      const x = X(T(h, 0));
+      svg += `<line x1="${x}" y1="10" x2="${x}" y2="232" stroke="var(--rule)"/><text x="${x}" y="246" font-size="11" fill="var(--muted)" text-anchor="middle" font-family="Jost" font-weight="600">${String(h).padStart(2, "0")}:00</text>`;
+    }
+    const label = (y, t) => `<text x="0" y="${y}" font-size="11.5" font-weight="600" fill="var(--fg)" font-family="Jost">${t}</text>`;
+    svg += label(lanes.front + 14, "In front of you") + label(lanes.nudge + 6, "nudge") + label(lanes.usage_os + 6, "usage_os") + label(lanes.none + 12, "No project");
+    segs.forEach((g) => { svg += `<rect x="${X(g.s)}" y="${lanes.front}" width="${Math.max(.6, X(g.e) - X(g.s))}" height="22" fill="${CAT[g.cat][1]}" stroke="var(--casing)" stroke-width=".5"/>`; });
+    if (S.mode === "after") {
+      const w = S.win * 60;
+      for (const m of msgs) {
+        const y = lanes[m.proj];
+        svg += `<rect x="${X(m.t - w)}" y="${y - 6}" width="${X(m.t + w) - X(m.t - w)}" height="12" fill="var(--track)" opacity=".45"/>`;
+      }
+    }
+    for (const m of msgs) svg += `<line x1="${X(m.t)}" y1="${lanes[m.proj] - 6}" x2="${X(m.t)}" y2="${lanes[m.proj] + 6}" stroke="var(--fg)" stroke-width="1.4"/>`;
+    segs.forEach((g, i) => {
+      if (!eligible(g)) return;
+      const parts = attribute(g, i);
+      let off = g.s;
+      for (const p of parts) {
+        const x = X(off), wd = Math.max(.8, X(off + p.secs) - X(off));
+        if (p.proj) svg += `<rect x="${x}" y="${lanes[p.proj] + 12}" width="${wd}" height="10" fill="var(--fg)"/>`;
+        else svg += `<rect x="${x + .5}" y="${lanes.none}" width="${Math.max(.5, wd - 1)}" height="12" fill="none" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="2 2"/>`;
+        off += p.secs;
+      }
+    });
+    document.getElementById("strip").innerHTML = svg;
+  }
+
+  function renderReadout() {
+    let agentTotal = 0, got = 0; const per = {};
+    const save = S.mode; S.mode = "after";
+    segs.forEach((g, i) => {
+      if (!eligible(g)) return;
+      agentTotal += g.e - g.s;
+      for (const p of attribute(g, i)) if (p.proj) { got += p.secs; per[p.proj] = (per[p.proj] || 0) + p.secs; }
+    });
+    S.mode = save;
+    const pct = agentTotal ? Math.round(100 * got / agentTotal) : 0;
+    const list = Object.entries(per).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${fmt(v)}`).join(" · ") || "nothing";
+    document.getElementById("readout").innerHTML =
+      `Time in Claude and terminals${S.amb ? ", localhost and dashboards" : ""} with a project: <b>${fmt(got)}</b> of <b>${fmt(agentTotal)}</b> (<b>${pct}%</b>). Given to: ${list}. Today, without the logs, it’s <b>0m</b>.`;
+  }
+
+  // ── settings states ─────────────────────────────────────────────
+  let setState = "off";
+  const toggle = (on, label) => `<button class="toggle" role="switch" aria-checked="${on}" aria-label="${label}"></button>`;
+  function renderSettings() {
+    const st = setState;
+    const on = st !== "off" && st !== "none";
+    const meta = st === "none" ? "" : on ? "On" : "Off";
+    const intro = `<div class="setrow intro"><p>Claude and terminals don’t say which project you’re in, so that time shows up with no project. Some AI coding tools keep a log on your Mac of when each session ran and which folder it was in. UsageOS can use that to put the time under the right project. It reads only the time and the folder, never what you wrote or what came back, and nothing leaves your Mac.</p></div>`;
+    let rows = "";
+    if (st === "none") {
+      rows = `<div class="setrow"><div><div class="lb">No supported tools on this Mac</div><div class="ds">Works with Claude Code and Codex. If you install one later, it shows up here.</div></div></div>`;
+    } else {
+      const ccDesc = "Found on this Mac · 214 sessions since 23 June";
+      const cxDesc = st === "broken" ? "Can’t read Codex’s logs any more. They may have moved or been cleared. What’s already filled in stays." : "Found on this Mac · 18 sessions since 2 September";
+      rows += `<div class="setrow"><div><div class="lb"><img src="assets/app-icons/claude.png" alt="">Claude Code</div><div class="ds">${ccDesc}</div></div>${toggle(on, "Use Claude Code")}</div>`;
+      rows += `<div class="setrow"><div><div class="lb">Codex</div><div class="ds ${st === "broken" ? "warn" : ""}">${cxDesc}</div></div>${st === "broken" ? `<button class="pill">Try again</button>` : toggle(st === "done" || st === "filling", "Use Codex")}</div>`;
+      rows += `<div class="setrow"><div><div class="lb"><img src="assets/app-icons/cursor.png" alt="">Cursor</div><div class="ds">Not supported yet.</div></div><span class="notfound">Not on this Mac</span></div>`;
+      let fillDesc = "The logs go back to 23 June. Use them for days UsageOS has already recorded, too.";
+      let fillCtl = `<button class="pill" ${on ? "" : "disabled"}>Fill in</button>`;
+      if (!on) fillDesc = "Turn a tool on first.";
+      if (st === "filling") { fillDesc = `Filling in… 46 of 118 days<div class="meter"><i style="width:39%"></i></div>`; fillCtl = `<button class="pill" disabled>Fill in</button>`; }
+      if (st === "done") { fillDesc = "Done. 118 days filled in, and 94 hours now have a project. Older logs get cleared by the tools themselves; what’s filled in stays."; fillCtl = ""; }
+      rows += `<div class="setrow"><div><div class="lb">Fill in past days</div><div class="ds">${fillDesc}</div></div>${fillCtl}</div>`;
+    }
+    document.getElementById("aiGroup").innerHTML = `<h4><span>Projects from AI tools</span><span class="meta">${meta}</span></h4>${intro}${rows}`;
+  }
+
+  // ── wiring ──────────────────────────────────────────────────────
+  function renderAll() { renderTimeline(); renderRecapAndInspector(); renderStrip(); renderReadout(); }
+  const press = (sel, el) => document.querySelectorAll(sel).forEach((o) => o.setAttribute("aria-pressed", String(o === el)));
+
+  document.querySelectorAll("[data-theme-btn]").forEach((b) => b.addEventListener("click", () => {
+    document.documentElement.setAttribute("data-theme", b.dataset.themeBtn); press("[data-theme-btn]", b);
+  }));
+  document.querySelectorAll("[data-size]").forEach((b) => b.addEventListener("click", () => {
+    document.getElementById("board").classList.toggle("big", b.dataset.size === "big"); press("[data-size]", b);
+  }));
+  document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => {
+    S.mode = b.dataset.mode; S.menu = null; press("[data-mode]", b); renderAll();
+  }));
+  document.querySelectorAll("[data-policy]").forEach((b) => b.addEventListener("click", () => {
+    S.policy = b.dataset.policy; press("[data-policy]", b);
+    document.getElementById("lMaj").classList.toggle("dim", S.policy !== "main"); renderAll();
+  }));
+  document.querySelectorAll("[data-set]").forEach((b) => b.addEventListener("click", () => {
+    setState = b.dataset.set; press("[data-set]", b); renderSettings();
+  }));
+  const bindRange = (id, key, out, suffix) => {
+    const el = document.getElementById(id);
+    const sync = () => { S[key] = Number(el.value); document.getElementById(out).textContent = el.value + suffix; };
+    el.addEventListener("input", () => { sync(); if (key === "via") document.documentElement.style.setProperty("--via-size", S.via + "px"); else renderAll(); });
+    sync();
+  };
+  bindRange("win", "win", "vWin", " min");
+  bindRange("maj", "maj", "vMaj", "%");
+  bindRange("via", "via", "vVia", "px");
+  document.getElementById("lMaj").classList.add("dim");
+  document.getElementById("amb").addEventListener("change", (e) => { S.amb = e.target.checked; renderAll(); });
+  document.getElementById("copyVals").addEventListener("click", (e) => {
+    const txt = `policy=${S.policy} window=${S.win}min majority=${S.maj}% via=${S.via}px localhost_and_dashboards=${S.amb}`;
+    navigator.clipboard?.writeText(txt).catch(() => undefined);
+    e.target.textContent = "Copied"; setTimeout(() => (e.target.textContent = "Copy current values"), 1400);
+  });
+
+  document.getElementById("timeline").addEventListener("click", (e) => {
+    const pick = e.target.closest("[data-pick]");
+    if (pick) {
+      S.overrides[S.menu] = pick.dataset.pick || null; S.menu = null; renderAll(); return;
+    }
+    const fix = e.target.closest("[data-fix]");
+    if (fix) { const i = Number(fix.dataset.fix); S.menu = S.menu === i ? null : i; renderTimeline(); return; }
+    const head = e.target.closest("[data-run]");
+    if (head) { const k = Number(head.dataset.run); S.open = S.open === k ? -1 : k; S.menu = null; renderTimeline(); renderRecapAndInspector(); }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.menu !== null) { S.menu = null; renderTimeline(); } });
+  document.querySelectorAll(".ob .toggle").forEach((t) => t.addEventListener("click", () => t.setAttribute("aria-checked", String(t.getAttribute("aria-checked") !== "true"))));
+  document.getElementById("aiGroup").addEventListener("click", (e) => {
+    const t = e.target.closest(".toggle"); if (t) t.setAttribute("aria-checked", String(t.getAttribute("aria-checked") !== "true"));
+  });
+
+  renderAll();
+  renderSettings();
+})();
+</script>
+</body>
+</html>

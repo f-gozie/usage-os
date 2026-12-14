@@ -47,6 +47,7 @@ is authored by hand; the runner just sequences and guards it.
 | 8 | `0008_seed_site_rules.sql` | Site rules and rule precedence; history is recategorized once (see D70). |
 | 9 | `0009_watch_coverage.sql` | Record when the app was running, so an empty day can say why (see D72). |
 | 10 | `0010_clear_title_projects.sql` | Clear projects made from non-editor window titles (see D77). |
+| 11 | `0011_project_source.sql` | `activity_logs.project_source`: which AI tool's log gave a row its project (see D79). |
 
 > **Deferred (audit B3):** adding `CHECK` constraints to the enum-like columns in `0001`
 > (`mode`, `match_type`, `alias_kind`, abstain reason) needs a table rebuild or would change a

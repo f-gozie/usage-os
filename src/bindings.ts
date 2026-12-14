@@ -303,6 +303,37 @@ async getUncategorizedApps() : Promise<Result<UncategorizedApp[], AppError>> {
 }
 },
 /**
+ * Which AI tools are on this Mac, which are turned on, and how much has been filled in.
+ */
+async getAgentProjects() : Promise<Result<AgentProjects, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_agent_projects") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async setAgentToolEnabled(tool: Tool, enabled: boolean) : Promise<Result<null, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_agent_tool_enabled", { tool, enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * "Fill in past days": match every recorded day against the logs, not just recent ones.
+ * Reading years of logs takes a while, so it runs off the async executor.
+ */
+async fillInAgentProjects() : Promise<Result<AgentProjects, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("fill_in_agent_projects") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Snapshot the two macOS capture permissions (Accessibility + Automation) for onboarding +
  * Settings. Non-macOS builds report accessibility=true / automation=NotApplicable.
  */
@@ -441,12 +472,38 @@ project_abstain_reason: string | null;
 /**
  * A "private" app (D8): time counts, but title/url are not recorded.
  */
-is_private: boolean }
+is_private: boolean; 
+/**
+ * Set when the project was filled in afterwards from an AI tool's session log (D79):
+ * "claude-code" | "codex". `None` when capture inferred it, or there is none.
+ */
+project_source: string | null }
+export type AgentProjects = { tools: AgentTool[]; 
+/**
+ * Days that have had time filled in from a log, and how much time in all.
+ */
+filled_days: number; filled_secs: number }
+/**
+ * One AI coding tool, as Settings shows it.
+ */
+export type AgentTool = { tool: Tool; 
+/**
+ * Its log folder exists on this Mac.
+ */
+found: boolean; 
+/**
+ * False when the folder is there but can't be read.
+ */
+readable: boolean; sessions: number; 
+/**
+ * When its oldest session began (Unix seconds).
+ */
+since: number | null; enabled: boolean }
 /**
  * Typed error contract for every command (replaces `Result<_, String>`).
  * Crosses to TS as a discriminated union the frontend can `switch` on `kind`.
  */
-export type AppError = { kind: "Db"; message: string } | { kind: "LockPoisoned" } | { kind: "Autostart"; message: string }
+export type AppError = { kind: "Db"; message: string } | { kind: "LockPoisoned" } | { kind: "Autostart"; message: string } | { kind: "AgentLog"; message: string }
 /**
  * Outcome of [`request_automation`], so the UI can guide the one case it can't resolve itself.
  * macOS only adds an app to the Automation list once it sends a real Apple Event to a *running*
@@ -640,6 +697,11 @@ category_color: string | null;
  */
 project: string | null; 
 /**
+ * The AI tool whose session log gave this stretch its project (D79): "claude-code" |
+ * "codex". `None` when capture inferred the project itself, or there is none.
+ */
+project_source: string | null; 
+/**
  * The focused-window title for this stretch — `None` when empty or blanked for a private
  * window (D8). Shown in the Timeline expand so a non-project stretch still says what it was.
  */
@@ -658,6 +720,7 @@ unwatched_secs: number;
  * Essentially none of the day was watched (the threshold lives in Rust only — rule 6).
  */
 unrecorded: boolean }
+export type Tool = "claude-code" | "codex"
 /**
  * An app with tracked time that matches no rule — its `category_id` is NULL, so it
  * rolls up as "Uncategorized" (Other). Surfaced in Settings so the user can sort it

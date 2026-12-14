@@ -30,6 +30,10 @@ which R77's 1px ink casing is still a real pixel (the casing is 1.25% of rendere
 80px the month cells come out 126×130 inside a 984px frame — so the compliant size fits the
 window, at the cost of the month scrolling. Below that, the casing silently stops doing its job.
 
+**`agent-projects.html`** — projects from AI tools (D79). Built with its recommended options, minus
+the onboarding step. Corrections, the recap sentence and localhost/dashboards are on the board and
+not built yet; the impl-plan lists every difference.
+
 **`recap.html`** — the daily recap as the shape of the day (D74). Six synthetic days with live
 thresholds; the facts and recaps on the board come from `recap-shape.js`, which mirrors the Rust.
 It also keeps the evidence for the decision: real on-device model output for the same facts, with
