@@ -44,7 +44,8 @@ background pass (10 min) ──────────────────�
 
 ## Checked
 
-- `cargo test` (209), `cargo clippy -D warnings`, `cargo fmt --check`, `tsc`, `vitest` (106).
+- `cargo test` (210), `cargo clippy -D warnings`, `cargo fmt --check`, `tsc`, `vitest` (107).
+- [The review](../reviews/2026-12-14-agent-projects.md): 0 critical, 10 warnings, all fixed.
 - The full fill on a copy of the owner's database: see D79 for the numbers.
 - **Not checked:** the Settings group and Timeline note in the running app. A dev build shares
   the installed app's database, and migration 11 would stop the installed 0.1.7 from starting

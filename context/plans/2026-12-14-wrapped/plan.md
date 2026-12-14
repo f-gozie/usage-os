@@ -12,7 +12,10 @@ Dates matter: the row in the Calendar shows from 1 December to 31 January.
 - [x] The rings: one ring of the day-dial per day, on ink in every theme
 - [x] Eight screens off the Calendar's year (`2026 › Wrapped`), no new tab, no notification
 - [x] Three cards to save, with names hidden on request
-- [x] The film: 32 seconds, square, cut to a soundtrack written for it
+- [x] The film: 40 seconds, square, cut to a soundtrack written for it
+- [x] More from the data: a "more things" screen and four facts in the film (the app with the
+      most time, the top site, how often apps were switched, the first thing opened; also time
+      with an AI in front, the biggest day, the busiest hour, the heaviest weekday)
 - [x] Checked against a real year (the owner's, 174 days)
 - [x] "Latest night" and "day start" use the recap's night rule (D74)
 
@@ -21,7 +24,9 @@ Dates matter: the row in the Calendar shows from 1 December to 31 January.
 ### 1. The numbers (Rust)
 - [ ] `get_wrapped(year)` read-model in `rollup.rs`: per-day segments for the rings, totals by
       category, top apps and sites, the main project per month, usual start, earliest start,
-      latest night, longest stretch, days with nothing tracked and days not running. One
+      latest night, longest stretch, days with nothing tracked and days not running; switches
+      between apps and sites, the first thing opened, time with an AI app or site in front,
+      the biggest day, the busiest hour, totals by weekday. One
       bounded scan, like `get_year`. Every figure computed in Rust (hard rule 6).
 - [ ] Tests for each figure, including the night rule and a year with gaps
 

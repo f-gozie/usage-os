@@ -482,3 +482,13 @@ _Changed: `src-tauri/migrations/0011_project_source.sql`, `src-tauri/src/agentlo
 - A person's own year can be drawn on the boards with `?mine` from `design/_local/`, which is git-ignored and must stay so.
 
 _Changed: `design/wrapped.html`, `design/wrapped-film.html`, `design/wrapped-year.js`, `design/social/wrapped/`, `design/index.html`, `context/plans/2026-12-14-wrapped/`, `context/plans/README.md`._
+
+_D79 addendum (2026-12-14, from the review — `reviews/2026-12-14-agent-projects.md`):_
+- **A background task finishing is not a message.** Claude Code logs it as a `user` line with `origin.kind` other than `human`; about half of recent lines were these. They are skipped. Lines with no `origin` (older logs) still count.
+- **A tool that is off has its logs counted, never opened.** Settings shows how many sessions there are from a folder listing; the date they go back to is read only once the tool is on.
+- **A fill adds no project that gets no time.** Only folders with a message near some stretch are looked up, inside the fill's transaction.
+- **The row capture is writing is never touched**, even right after the Mac wakes: the newest captured row is skipped, and a row that grew since it was read is left alone.
+- **A stretch too short to share goes to one project** (the busiest, the earlier on a tie).
+- **Re-measured on a copy of the owner's database:** 7,916 messages, 9,860 stretches and 320 hours gained a project; hours with a project 46 → 367, the main project 37 → 327; total time unchanged; the full fill took 14 seconds. These replace the figures above.
+
+_D80 addendum (2026-12-14):_ the film is 40 seconds: four bars were added for four facts, one a bar (the app with the most time, the top site, how often apps were switched, the first thing opened). The screens gain "A few more things": those, plus time with an AI app or site in front, the biggest day, the busiest hour and the heaviest weekday. "Biggest day" and "heaviest weekday" name a single maximum inside one person's year; nothing is compared across people or years.

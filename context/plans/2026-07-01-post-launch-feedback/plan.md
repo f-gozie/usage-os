@@ -367,9 +367,9 @@ own session logs say when a message was sent and in which folder.
 - [x] A pass every 10 minutes while a tool is on
 - [x] "from Claude Code" on the Timeline's stretch rows
 - [x] English and Simplified Chinese strings
-- [x] Checked on a copy of the owner's database: 336 hours gained a project
+- [x] Checked on a copy of the owner's database: 320 hours gained a project
 - [ ] See it in the running app (needs a database the installed 0.1.7 isn't using)
-- [ ] `/usageos-review`
+- [x] `/usageos-review` ([review](reviews/2026-12-14-agent-projects.md): 0 critical, 5 warnings fixed; Codex unavailable)
 - [ ] Correct a stretch's project by hand
 - [ ] The recap names the project when one carries most of the Work
 - [ ] Localhost and dashboards; Cursor
