@@ -114,6 +114,19 @@ async getWrapped(days: CalendarDay[], yearEnd: number) : Promise<Result<WrappedV
 }
 },
 /**
+ * Save a picture of one Wrapped scene to the Downloads folder and return its path, for the
+ * frontend to show in Finder. The page draws the picture; Rust only checks it is a PNG and
+ * chooses the name (see `wrapped::save_picture`). Nothing leaves the machine.
+ */
+async saveWrappedPicture(png: number[], year: number, scene: string) : Promise<Result<string, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("save_wrapped_picture", { png, year, scene }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Build the Timeline view — the day's category-runs, each with its inner app-switch
  * segments (D34) — for a `[start_time, end_time]` Unix-second range. Same read-model
  * inputs as `get_day`; numbers in Rust (hard rule 6).
@@ -516,7 +529,7 @@ since: number | null; enabled: boolean }
  * Typed error contract for every command (replaces `Result<_, String>`).
  * Crosses to TS as a discriminated union the frontend can `switch` on `kind`.
  */
-export type AppError = { kind: "Db"; message: string } | { kind: "LockPoisoned" } | { kind: "Autostart"; message: string } | { kind: "AgentLog"; message: string }
+export type AppError = { kind: "Db"; message: string } | { kind: "LockPoisoned" } | { kind: "Autostart"; message: string } | { kind: "AgentLog"; message: string } | { kind: "Save"; message: string }
 /**
  * Outcome of [`request_automation`], so the UI can guide the one case it can't resolve itself.
  * macOS only adds an app to the Automation list once it sends a real Apple Event to a *running*
@@ -722,7 +735,11 @@ export type Setting = { key: string; value: string }
  * Which System Settings → Privacy pane a request should open.
  */
 export type SettingsPane = "accessibility" | "automation"
-export type Stretch = { day_start: number; start_secs: number; secs: number; category: string; place: string }
+export type Stretch = { day_start: number; start_secs: number; secs: number; category: string; 
+/**
+ * `None` when most of it was in a Private app.
+ */
+place: string | null }
 /**
  * A category-run plus its inner app-switch segments — one expandable Timeline row (D34).
  */

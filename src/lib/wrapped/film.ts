@@ -612,6 +612,21 @@ export function createFilm(view: WrappedView, text: FilmText, fmt: FilmFormat): 
   };
 }
 
+/** The same year with every project renamed "Project A", "Project B"… (largest first), for a
+ *  picture that shouldn't carry a client's name. Nothing else changes. */
+export function hideProjectNames(view: WrappedView, label: (letter: string) => string): WrappedView {
+  const totals = new Map<string, number>();
+  for (const m of view.months) {
+    for (const p of [m.project, m.then]) if (p) totals.set(p.name, (totals.get(p.name) ?? 0) + p.secs);
+  }
+  const order = [...totals.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name]) => name);
+  const hide = <P extends { name: string }>(p: P): P => ({ ...p, name: label(String.fromCharCode(65 + (order.indexOf(p.name) % 26))) });
+  return {
+    ...view,
+    months: view.months.map((m) => ({ ...m, project: hide(m.project), then: m.then ? hide(m.then) : null })),
+  };
+}
+
 /** The days a year's Wrapped covers: 1 January to 31 December, as the caller's calendar sees them. */
 export function calendarDays(year: number): { start: number; month: number; weekday: number }[] {
   const days = [];

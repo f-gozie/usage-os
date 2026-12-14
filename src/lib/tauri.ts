@@ -106,6 +106,11 @@ export async function getWrapped(days: CalendarDay[], yearEnd: number): Promise<
   return unwrap(await commands.getWrapped(days, yearEnd));
 }
 
+/** Save a PNG of one Wrapped scene to Downloads; returns where it went. */
+export async function saveWrappedPicture(png: number[], year: number, scene: string): Promise<string> {
+  return unwrap(await commands.saveWrappedPicture(png, year, scene));
+}
+
 export async function getTimeline(startTime: number, endTime: number): Promise<TimelineView> {
   return unwrap(await commands.getTimeline(startTime, endTime));
 }

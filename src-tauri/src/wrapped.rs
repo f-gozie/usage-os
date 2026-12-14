@@ -110,7 +110,8 @@ pub struct Stretch {
     pub start_secs: i64,
     pub secs: i64,
     pub category: String,
-    pub place: String,
+    /// `None` when most of it was in a Private app.
+    pub place: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, specta::Type)]
@@ -165,12 +166,62 @@ struct Seg<'a> {
     row: &'a WrappedRow,
 }
 
+const PNG_MAGIC: &[u8] = &[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A];
+const MAX_PICTURE_BYTES: usize = 16 * 1024 * 1024;
+
+/// Write a picture of one Wrapped scene into `dir` as "UsageOS Wrapped 2026 hours.png", never
+/// over a file that is already there. Only a PNG of a sane size is accepted, and `scene` is
+/// reduced to letters, digits and hyphens, so nothing the page sends can choose the path.
+pub fn save_picture(
+    dir: &std::path::Path,
+    png: &[u8],
+    year: i32,
+    scene: &str,
+) -> std::io::Result<std::path::PathBuf> {
+    if !png.starts_with(PNG_MAGIC) || png.len() > MAX_PICTURE_BYTES {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "not a picture this app made",
+        ));
+    }
+    let scene: String = scene
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '-')
+        .take(24)
+        .collect();
+    let stem = format!("UsageOS Wrapped {year} {scene}");
+    for n in 1..100 {
+        let name = if n == 1 {
+            format!("{}.png", stem.trim_end())
+        } else {
+            format!("{} ({n}).png", stem.trim_end())
+        };
+        let path = dir.join(name);
+        match std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&path)
+        {
+            Ok(mut file) => {
+                std::io::Write::write_all(&mut file, png)?;
+                return Ok(path);
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(e),
+        }
+    }
+    Err(std::io::Error::new(
+        std::io::ErrorKind::AlreadyExists,
+        "too many pictures with this name",
+    ))
+}
+
 /// A stretch in progress: where it began, where it has reached, and what filled it (by
 /// category index and place).
 struct Run<'a> {
     start: i64,
     end: i64,
-    by: HashMap<(usize, &'a str), i64>,
+    by: HashMap<(usize, Option<&'a str>), i64>,
 }
 
 fn site_of(row: &WrappedRow) -> Option<&str> {
@@ -178,9 +229,10 @@ fn site_of(row: &WrappedRow) -> Option<&str> {
     (!site.is_empty() && !NOT_SITES.contains(&site)).then_some(site)
 }
 
-/// What a row was: its site, or else its app.
-fn place_of(row: &WrappedRow) -> &str {
-    site_of(row).unwrap_or(&row.process_name)
+/// What a row was: its site, or else its app. A Private app (D8) is never named: its time
+/// counts everywhere, and it appears in no list and no fact.
+fn place_of(row: &WrappedRow) -> Option<&str> {
+    (!row.is_private).then(|| site_of(row).unwrap_or(&row.process_name))
 }
 
 fn top(map: HashMap<&str, i64>, n: usize) -> Vec<Place> {
@@ -290,7 +342,9 @@ pub fn build_wrapped(
             }
             total += len;
             cat_secs[cat] += len;
-            *apps.entry(&row.process_name).or_default() += len;
+            if !row.is_private {
+                *apps.entry(&row.process_name).or_default() += len;
+            }
             if let Some(site) = site_of(row) {
                 *sites.entry(site).or_default() += len;
             }
@@ -353,7 +407,7 @@ pub fn build_wrapped(
                             start_secs: r.start,
                             secs,
                             category: cats[*c].name.clone(),
-                            place: clean_label(place),
+                            place: place.map(clean_label),
                         });
                     }
                 }
@@ -383,7 +437,7 @@ pub fn build_wrapped(
                         day_start: day.start,
                         at_secs: at,
                         category: Some(cats[cat].name.clone()),
-                        place: Some(clean_label(place_of(row))),
+                        place: place_of(row).map(clean_label),
                     });
                 }
             }
@@ -391,7 +445,9 @@ pub fn build_wrapped(
         let opening = segs.get(tail.map_or(0, |k| k + 1));
         if let Some(seg) = opening.filter(|s| s.s >= DAY_STARTS_FROM_SECS) {
             starts.push(seg.s);
-            *first_things.entry(place_of(seg.row)).or_default() += 1;
+            if let Some(place) = place_of(seg.row) {
+                *first_things.entry(place).or_default() += 1;
+            }
             if view
                 .earliest_start
                 .as_ref()
@@ -556,6 +612,7 @@ mod tests {
             category_id: Some(cat),
             site: None,
             project_id: None,
+            is_private: false,
         }
     }
 
@@ -594,6 +651,36 @@ mod tests {
             &unwatched,
             D0 + days as i64 * DAY,
         )
+    }
+
+    #[test]
+    fn a_saved_picture_never_replaces_one_and_never_leaves_its_folder() {
+        let dir = std::env::temp_dir().join(format!("usageos-wrapped-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("dir");
+        let png = [PNG_MAGIC, &[1, 2, 3]].concat();
+
+        let first = save_picture(&dir, &png, 2026, "hours").expect("save");
+        assert_eq!(
+            first.file_name().and_then(|n| n.to_str()),
+            Some("UsageOS Wrapped 2026 hours.png")
+        );
+        let second = save_picture(&dir, &png, 2026, "hours").expect("save");
+        assert_eq!(
+            second.file_name().and_then(|n| n.to_str()),
+            Some("UsageOS Wrapped 2026 hours (2).png")
+        );
+        assert_eq!(std::fs::read(&first).expect("read"), png);
+
+        // A scene name can't climb out of the folder, and only a PNG is written.
+        let odd = save_picture(&dir, &png, 2026, "../../etc/x").expect("save");
+        assert_eq!(odd.parent(), Some(dir.as_path()));
+        assert_eq!(
+            odd.file_name().and_then(|n| n.to_str()),
+            Some("UsageOS Wrapped 2026 etcx.png")
+        );
+        assert!(save_picture(&dir, b"<html>", 2026, "hours").is_err());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
@@ -773,6 +860,24 @@ mod tests {
     }
 
     #[test]
+    fn a_private_app_counts_but_is_never_named() {
+        let mut bank = row(0, 540, 780, "Bank", 2); // the longest stretch, the first thing opened
+        bank.is_private = true;
+        let v = build(vec![bank, row(0, 800, 860, "Zed", 1)], 1);
+        assert_eq!(v.active_secs, 5 * 3600);
+        assert_eq!(v.categories[0].name, "Browsing");
+        assert_eq!(
+            v.apps.iter().map(|a| a.name.as_str()).collect::<Vec<_>>(),
+            vec!["Zed"]
+        );
+        assert_eq!(v.app_count, 1);
+        assert!(v.first_thing.is_none());
+        assert!(!format!("{v:?}").contains("Bank"));
+        let s = v.longest_stretch.expect("a stretch");
+        assert_eq!((s.secs, s.place), (4 * 3600, None));
+    }
+
+    #[test]
     fn the_longest_stretch_joins_rows_a_few_minutes_apart() {
         let v = build(
             vec![
@@ -784,6 +889,9 @@ mod tests {
         );
         let s = v.longest_stretch.expect("a stretch");
         assert_eq!((s.start_secs, s.secs), (540 * 60, 160 * 60));
-        assert_eq!((s.category.as_str(), s.place.as_str()), ("Work", "Zed"));
+        assert_eq!(
+            (s.category.as_str(), s.place.as_deref()),
+            ("Work", Some("Zed"))
+        );
     }
 }

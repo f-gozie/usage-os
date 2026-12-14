@@ -86,6 +86,12 @@ export const views: Strings["views"] = {
     done: "完成",
     count: (at, of) => `${at} / ${of}`,
     empty: "今年没有记录到任何内容，所以没有年度回顾可看。",
+    savePicture: "保存图片",
+    saving: "正在保存…",
+    saved: "已保存到“下载”文件夹。",
+    saveFailed: "无法保存图片。",
+    hideNames: "隐藏项目名称",
+    hiddenProject: (letter) => `项目 ${letter}`,
     film: {
       wordmark: "USAGEOS",
       oneDay: "一天",

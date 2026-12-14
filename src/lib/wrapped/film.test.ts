@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { calendarDays, createFilm, wrappedYearOn, type FilmFormat, type FilmText } from "./film";
+import { calendarDays, createFilm, hideProjectNames, wrappedYearOn, type FilmFormat, type FilmText } from "./film";
 import type { WrappedView } from "@/lib/tauri";
 import { en } from "@/locales/en";
 
@@ -98,6 +98,27 @@ describe("the Wrapped's scenes", () => {
     expect(film.scenes.map((s) => s.id)).toEqual(["one-day", "year", "kinds", "hours", "where", "fact-1", "fact-2", "end"]);
     const g = fakeContext();
     expect(() => film.render(g, film.duration)).not.toThrow();
+  });
+});
+
+describe("hiding project names", () => {
+  it("renames every project by size and changes nothing else", () => {
+    const original = view({
+      months: [
+        { month: 3, project: { name: "ledger-api", secs: 40 }, then: { name: "client-x", secs: 5 } },
+        { month: 4, project: { name: "client-x", secs: 90 }, then: null },
+      ],
+    });
+    const hidden = hideProjectNames(original, (letter) => `Project ${letter}`);
+    expect(hidden.months.map((m) => [m.project.name, m.then?.name ?? null])).toEqual([
+      ["Project B", "Project A"],
+      ["Project A", null],
+    ]);
+    expect(hidden.months[0].project.secs).toBe(40);
+    expect(hidden.apps).toBe(original.apps);
+    expect(JSON.stringify(hidden)).not.toContain("client-x");
+    const label = createFilm(hidden, TEXT, FORMAT).scenes.find((s) => s.id === "projects")?.label;
+    expect(label).toBe("WHAT YOU WORKED ON: Mar Project B, Apr Project A");
   });
 });
 

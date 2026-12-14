@@ -89,6 +89,12 @@ export const views = {
     done: "Done",
     count: (at: number, of: number) => `${at} of ${of}`,
     empty: "Nothing was tracked this year, so there’s no Wrapped to show.",
+    savePicture: "Save picture",
+    saving: "Saving…",
+    saved: "Saved to your Downloads folder.",
+    saveFailed: "Couldn’t save the picture.",
+    hideNames: "Hide project names",
+    hiddenProject: (letter: string) => `Project ${letter}`,
     film: {
       wordmark: "USAGEOS",
       oneDay: "ONE DAY",

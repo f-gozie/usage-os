@@ -154,6 +154,8 @@ pub struct WrappedRow {
     pub category_id: Option<i64>,
     pub site: Option<String>,
     pub project_id: Option<i64>,
+    /// The person marked this app Private (D8): its time counts, its name is not shown.
+    pub is_private: bool,
 }
 
 /// Every active row overlapping `[start, end)`, clipped to it, oldest first. One bounded scan,
@@ -161,7 +163,7 @@ pub struct WrappedRow {
 pub fn get_wrapped_rows(conn: &Connection, start: i64, end: i64) -> Result<Vec<WrappedRow>> {
     let scan_lo = start.saturating_sub(MAX_SPAN_LOOKBACK_SECS);
     let mut stmt = conn.prepare(
-        "SELECT start_time, end_time, process_name, category_id, site, project_id
+        "SELECT start_time, end_time, process_name, category_id, site, project_id, is_private
          FROM activity_logs
          WHERE start_time >= ?1 AND start_time < ?3 AND end_time > ?2 AND is_idle = 0
          ORDER BY start_time ASC",
@@ -174,6 +176,7 @@ pub fn get_wrapped_rows(conn: &Connection, start: i64, end: i64) -> Result<Vec<W
             category_id: row.get(3)?,
             site: row.get(4)?,
             project_id: row.get(5)?,
+            is_private: row.get::<_, i64>(6)? != 0,
         })
     })?;
     rows.collect()
