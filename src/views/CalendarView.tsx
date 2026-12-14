@@ -6,10 +6,13 @@ import { buildYearModel, DAY_DATE_FMT, dayLabel, dayState } from "@/components/c
 import { DateStepper } from "@/components/common/DateStepper";
 import { ErrorState } from "@/components/common/ErrorState";
 import { MiniDial } from "@/components/dial/MiniDial";
+import { Pill } from "@/components/settings/primitives";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { StatTile } from "@/components/ui/StatTile";
+import { WrappedStage } from "@/components/wrapped/WrappedStage";
 import { useMonthData, useYearData } from "@/hooks/useCalendarData";
 import { useMinuteNow } from "@/hooks/useMinuteNow";
+import { useWrappedData } from "@/hooks/useWrappedData";
 import {
   addMonths,
   addYears,
@@ -22,6 +25,7 @@ import {
 } from "@/lib/dates";
 import { CANONICAL_CATEGORIES, categoryColorVar, categoryDisplayName } from "@/lib/categories";
 import { formatDurationShort } from "@/lib/format";
+import { WRAPPED_MIN_DAYS, wrappedYearOn } from "@/lib/wrapped/film";
 import { getCategories, getSettings, updateSetting, type DaySlice } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
 import { dateLocale, strings } from "@/locales";
@@ -57,6 +61,8 @@ export interface CalendarViewProps {
 export function CalendarView({ date, onDateChange, onOpenDay }: CalendarViewProps) {
   const [rung, setRung] = useState<Rung>("month");
   const [layout, setLayout] = useState<YearLayout>("wall");
+  // The Wrapped is a step off the year (D80), not a rung of its own in the picker.
+  const [wrappedOpen, setWrappedOpen] = useState(false);
 
   // Remembered across launches. A read failure just leaves the default — a missing preference
   // is not worth an error state.
@@ -136,6 +142,32 @@ export function CalendarView({ date, onDateChange, onOpenDay }: CalendarViewProp
 
   const state = rung === "year" ? year : month;
 
+  // Offered in December for this year and in January for the last, once there is enough of it.
+  const wrappedOffered =
+    rung === "year" &&
+    wrappedYearOn(today) === date.getFullYear() &&
+    (year.data?.days.filter((d) => d.active_secs > 0).length ?? 0) >= WRAPPED_MIN_DAYS;
+  const wrapped = useWrappedData(date.getFullYear(), wrappedOpen);
+
+  if (wrappedOpen) {
+    return (
+      <div>
+        <div className="mb-4">
+          <Breadcrumb rung="year" date={date} onYear={() => setWrappedOpen(false)} leaf={t.wrapped.crumb} />
+        </div>
+        {wrapped.error ? (
+          <ErrorState message={wrapped.error} onRetry={wrapped.refresh} />
+        ) : !wrapped.data ? (
+          <Skeleton className="mx-auto aspect-square w-full max-w-[620px]" />
+        ) : wrapped.data.days.length === 0 ? (
+          <p className="py-10 text-center text-sm text-muted">{t.wrapped.empty}</p>
+        ) : (
+          <WrappedStage view={wrapped.data} onDone={() => setWrappedOpen(false)} />
+        )}
+      </div>
+    );
+  }
+
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
@@ -157,6 +189,18 @@ export function CalendarView({ date, onDateChange, onOpenDay }: CalendarViewProp
           rung === "year" ? <LayoutPicker layout={layout} onChange={chooseLayout} /> : undefined
         }
       />
+
+      {wrappedOffered && (
+        <div className="mb-3.5 flex items-center gap-3.5 border-2 border-edge bg-surface px-3 py-2.5">
+          <div className="flex-1">
+            <div className="font-display text-base uppercase tracking-[0.03em]">
+              {t.wrapped.entryTitle(date.getFullYear())}
+            </div>
+            <div className="text-sm text-muted">{t.wrapped.entryDescription}</div>
+          </div>
+          <Pill onClick={() => setWrappedOpen(true)}>{t.wrapped.open}</Pill>
+        </div>
+      )}
 
       {/* Until the new range arrives the previous one stays on screen, dimmed and inert, so a
           heading never sits over another month's cells. */}
@@ -203,10 +247,21 @@ export function CalendarView({ date, onDateChange, onOpenDay }: CalendarViewProp
 }
 
 /** The drill-down's spine: always visible, every rung above you one click away. */
-function Breadcrumb({ rung, date, onYear }: { rung: Rung; date: Date; onYear: () => void }) {
+function Breadcrumb({
+  rung,
+  date,
+  onYear,
+  leaf,
+}: {
+  rung: Rung;
+  date: Date;
+  onYear: () => void;
+  /** A step below the year that isn't a month: the Wrapped. */
+  leaf?: string;
+}) {
   return (
     <div className="flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.13em] text-muted">
-      {rung === "year" ? (
+      {rung === "year" && !leaf ? (
         <span aria-current="page" className="border-b-2 border-edge pb-0.5 text-fg">
           {date.getFullYear()}
         </span>
@@ -223,7 +278,7 @@ function Breadcrumb({ rung, date, onYear }: { rung: Rung; date: Date; onYear: ()
             →
           </span>
           <span aria-current="page" className="border-b-2 border-edge pb-0.5 text-fg">
-            {date.toLocaleDateString(dateLocale, { month: "long" })}
+            {leaf ?? date.toLocaleDateString(dateLocale, { month: "long" })}
           </span>
         </>
       )}
