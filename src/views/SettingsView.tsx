@@ -2,6 +2,7 @@ import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { useEffect, useMemo, useState } from "react";
 
 import { AboutModal } from "@/components/settings/AboutModal";
+import { AgentProjectsSettings } from "@/components/settings/AgentProjectsSettings";
 import { BackgroundSettings } from "@/components/settings/BackgroundSettings";
 import { CategoryEditorModal } from "@/components/settings/CategoryEditorModal";
 import { DeleteAllModal } from "@/components/settings/DeleteAllModal";
@@ -180,6 +181,8 @@ export function SettingsView() {
           hint={t.categories.hint}
         />
       </SettingGroup>
+
+      <AgentProjectsSettings />
 
       {/* Privacy & exclusions */}
       <SettingGroup title={t.exclusions.title}>

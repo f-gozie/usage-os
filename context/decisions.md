@@ -427,3 +427,68 @@ _D78 addendum (2026-11-30, steps 2 and 3):_
 _Changed: `src-tauri/src/locale.rs`, `src-tauri/src/recap_zh.rs`, `rollup.rs` (`Part`, `FocusFact.hour`, `render_recap`), `lib.rs` (category names, tray, notification, the `language` init script), `src/locales/zh-Hans/`, `src/locales/index.ts`, date call sites, `src-tauri/infoplist/`, `tauri.conf.json`, `tsconfig.json` (`ES2021.Intl` for `formatRange`)._
 
 _D78 addendum 2 (2026-11-30, from the review — `reviews/2026-11-30-languages.md`):_ default category names are translated by built-in category (slug), not by name, and only while the stored name is one of that category's defaults. Nothing is mapped back on save: an unchanged name keeps what is stored, a changed one is stored as typed. The language is the first of the Mac's preferred languages that has a translation, so it matches the language macOS picks for the permission prompt.
+
+### D79 — Projects from AI tools: time in Claude or a terminal gets its project from the tool's own session log
+**Most of the owner's work had no project.** Of 1,011 tracked hours, 46 had one; 406 were the Claude app, whose window title is always "Claude". Claude Code and Codex already keep a session log on the Mac that says when each message was sent and which folder the session ran in.
+
+**Decision** (the board is `design/agent-projects.html`, built with its recommended options):
+- **What is read.** From each log line: its type, its timestamp and its folder, all top-level fields. The reader's structs name only those, so the JSON parser skips everything else without building it; the message is never named. A test feeds it logs containing a marker string and checks no ping can carry it.
+- **Which lines count.** A message the person sent. In Claude Code that is a `user` line that is not a tool's output coming back (`toolUseResult`), not a sub-agent's (`isSidechain`), not injected (`isMeta`) and not a summary (`isCompactSummary`). In Codex it is the `task_started` event that opens each turn; the folder comes from the session's `session_meta` / `turn_context` lines. Sub-agent log files are never opened.
+- **The rule.** A project-less stretch in an AI app or a terminal gets the project of any message sent within 10 minutes either side of it. One project takes the whole stretch. Several split it by how many messages each had, in the order the messages came; a share under a minute goes to the busier one. No message nearby leaves it with no project.
+- **The folder's project** is resolved the way a terminal's folder already is (D30: the git remote, else the folder name). A Claude Code worktree counts as the repository it was cut from. A folder that no longer exists can find a project UsageOS already knows by name, and never makes a new one.
+- **Stored on the row.** `activity_logs.project_id` is set and a new `project_source` column says which tool (`claude-code` | `codex`), so every existing view works unchanged and the result outlives the log. A shared stretch becomes one row per project over consecutive spans; the day's total time is unchanged.
+- **Off by default, per tool, in Settings only.** No onboarding step, banner or prompt (the owner dropped the board's onboarding step). "Fill in past days" runs once when clicked. While a tool is on, a pass every 10 minutes fills recent time; with nothing new to match it reads no logs.
+- **Never** for a row marked Private (D8), a row that already has a project, or the row capture is still writing.
+
+**Measured on the owner's database (a copy):** 10,333 stretches and 336 hours gained a project; hours with a project went from 46 to 382, the main project from 37 to 341. Total tracked time was unchanged at 1,010.83 hours. The full fill read 11 GB of logs in about 20 seconds.
+
+**Not built yet:** correcting a stretch's project by hand; using the logs for localhost and dashboards; Cursor (it keeps a database, not a log); the per-day progress count on "Fill in past days" (the whole job takes seconds, so it says "Filling in…").
+
+**Alternatives rejected:**
+- Counting any session activity, not just messages sent. It matched slightly more time (70% against 57% at 5 minutes) but an agent working unattended in the background would claim time spent on something else.
+- A side table of shares per row. Every reader would have had to learn it; one project per row needs none of them to change.
+- On by default when a tool is found. It would open someone's transcripts without asking.
+- Detecting agents from running processes. Still out (D39); this reads what the tools already wrote.
+
+**Consequences:**
+- A filled row's project can be wrong when two projects were worked on close together; there is no way to correct it until corrections are built.
+- `ActivityLog` and `TimelineSegment` carry `project_source` across the IPC. The CSV export is unchanged.
+- The assistant guide (`docs/assistant-guide.md`) gets far more useful once a history is filled in.
+
+_Changed: `src-tauri/migrations/0011_project_source.sql`, `src-tauri/src/agentlog/` (new: reader, `matcher`, `fill`, 11 tests), `src-tauri/src/db/agent.rs` (new), `db/mod.rs`, `enrich/project.rs` (`classify_folder`, `resolve_folder`), `rollup.rs`, `migrations.rs`, `lib.rs` (3 commands, the background pass), `src/bindings.ts` (regenerated), `src/components/settings/AgentProjectsSettings.tsx` (+3 tests), `src/components/timeline/TimelineRow.tsx` (+1 test), `src/lib/tauri.ts`, `src/locales/{en,zh-Hans}/`, `src/views/SettingsView.tsx`, `design/agent-projects.html`._
+
+### D80 — Wrapped: the year as a ring for every day, and the one place totals are stated
+**The owner wanted a Wrapped**, mostly as something worth posting: UsageOS has few users, so its reach is the design.
+
+**Decision** (boards: `design/wrapped.html`, `design/wrapped-film.html`; plan: `context/plans/2026-12-14-wrapped/`):
+- **The picture.** One thin ring of the day-dial per day, first day at the centre and today at the edge, midnight at the top. Colour still means only the category. It carries no names, so it is always safe to post.
+- **On ink in every theme.** A ring is one to three pixels thick and cannot carry the 1px outline that keeps Messaging yellow readable on paper (R77), so the ground does that job. In `paper` the rings take the dark themes' category values inside an `.ink` scope; this is a token-layer rule, not a per-component one.
+- **Two kinds of empty ring.** A day the Mac wasn't used is blank; a day UsageOS wasn't running is a faint dotted ring (D72).
+- **Where it lives.** One step off the Calendar's year, shown in the breadcrumb as `2026 › Wrapped`, reached from a row above the year grid from 1 December to 31 January. No tab, no notification, no badge.
+- **It moves and it has a film.** Scenes cut on the beat of a soundtrack synthesised for it (`design/social/wrapped/make_track.py`), so it can be posted without a licence. The in-app version is the same scenes, one at a time. This is the one surface allowed more than "one orchestrated load, then quiet"; reduced motion gets stills.
+- **The line against D73.** The Calendar states no year total, no percentages and no named single days. Wrapped states all three, and only Wrapped does: it is opened on purpose, once a year, and every figure is a statement about the person's own year with nothing beside it to rank against. The Calendar is unchanged.
+- **Still out:** badges, crews or personality types, streaks, scores (including on the opening guess), anything compared with other people or with another year, a "busiest month", a line written by a model.
+- **Latest night and day start** follow the recap's rule (D74): the night's tail is activity after midnight that a gap of three hours or more separates from the day.
+- **Privacy wording** is stated as what is true, not as a denial: "Completely local. It all stays on your Mac."
+
+**Alternatives rejected:**
+- A copy-and-paste summary for an AI assistant. Replaced by `docs/assistant-guide.md`: an assistant that runs on the Mac can read the database itself, and UsageOS still talks to nothing.
+- Apple's on-device model for any of the wording (measured in D74: it invents facts).
+- Rings on the page colour. Kept as a switch on the board; the yellow fails contrast at that thickness.
+- Heat or density to show a year. Colour would mean two things at once (the reason D73 rejected heat blocks).
+
+**Consequences:**
+- The numbers need a `get_wrapped` read-model in Rust; the boards compute theirs in JavaScript from a made-up year and are a spec, not an implementation.
+- A person's own year can be drawn on the boards with `?mine` from `design/_local/`, which is git-ignored and must stay so.
+
+_Changed: `design/wrapped.html`, `design/wrapped-film.html`, `design/wrapped-year.js`, `design/social/wrapped/`, `design/index.html`, `context/plans/2026-12-14-wrapped/`, `context/plans/README.md`._
+
+_D79 addendum (2026-12-14, from the review — `reviews/2026-12-14-agent-projects.md`):_
+- **A background task finishing is not a message.** Claude Code logs it as a `user` line with `origin.kind` other than `human`; about half of recent lines were these. They are skipped. Lines with no `origin` (older logs) still count.
+- **A tool that is off has its logs counted, never opened.** Settings shows how many sessions there are from a folder listing; the date they go back to is read only once the tool is on.
+- **A fill adds no project that gets no time.** Only folders with a message near some stretch are looked up, inside the fill's transaction.
+- **The row capture is writing is never touched**, even right after the Mac wakes: the newest captured row is skipped, and a row that grew since it was read is left alone.
+- **A stretch too short to share goes to one project** (the busiest, the earlier on a tie).
+- **Re-measured on a copy of the owner's database:** 7,916 messages, 9,860 stretches and 320 hours gained a project; hours with a project 46 → 367, the main project 37 → 327; total time unchanged; the full fill took 14 seconds. These replace the figures above.
+
+_D80 addendum (2026-12-14):_ the film is 40 seconds: four bars were added for four facts, one a bar (the app with the most time, the top site, how often apps were switched, the first thing opened). The screens gain "A few more things": those, plus time with an AI app or site in front, the biggest day, the busiest hour and the heaviest weekday. "Biggest day" and "heaviest weekday" name a single maximum inside one person's year; nothing is compared across people or years.

@@ -36,3 +36,6 @@ storybook-static
 
 # Astro generated cache/types
 .astro/
+
+# Boards drawn from your own data (never committed)
+design/_local/

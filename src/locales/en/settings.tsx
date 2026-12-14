@@ -207,6 +207,35 @@ export const settings = {
       "UsageOS starts quietly in the menu bar when you log in — your day is tracked from the moment you sit down.",
   },
 
+  agentProjects: {
+    title: "Projects from AI tools",
+    on: "On",
+    off: "Off",
+    intro:
+      "Claude and terminals don’t say which project you’re in, so that time shows up with no project. Some AI coding tools keep a log on your Mac of when each session ran and which folder it was in. UsageOS can use that to put the time under the right project. It reads only the time and the folder, never what you typed or what the tool replied, and it all stays on your Mac.",
+    toolName: { "claude-code": "Claude Code", codex: "Codex" },
+    use: (name: string) => `Use ${name}`,
+    found: (sessions: number, since: string) =>
+      `Found on this Mac · ${sessions} ${sessions === 1 ? "session" : "sessions"} since ${since}`,
+    foundNoDate: (sessions: number) =>
+      `Found on this Mac · ${sessions} ${sessions === 1 ? "session" : "sessions"}`,
+    unreadable: (name: string) =>
+      `Can’t read ${name}’s logs. They may have moved or been cleared. What’s already filled in stays.`,
+    noneLabel: "No AI coding tools found on this Mac",
+    noneDescription: "Works with Claude Code and Codex. If you install one later, it shows up here.",
+    fill: "Fill in past days",
+    fillDescription: (since: string) =>
+      `The logs go back to ${since}. Use them for days UsageOS has already recorded, too.`,
+    fillDescriptionNoDate: "Use the logs for days UsageOS has already recorded, too.",
+    fillTurnOnFirst: "Turn a tool on first.",
+    filling: "Filling in… This can take a minute.",
+    filled: (days: number, duration: string) =>
+      `So far, ${days} ${days === 1 ? "day has" : "days have"} had time filled in, and ${duration} now has a project. The tools delete their own old logs after a while; what’s filled in here stays.`,
+    fillFailed: "Couldn’t fill in just now.",
+    fillButton: "Fill in",
+    tryAgain: "Try again",
+  },
+
   update: {
     title: "Software update",
     automatic: "Automatic updates",

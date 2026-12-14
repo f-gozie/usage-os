@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UsageOS — Wrapped film</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Token preamble copied from calendar.html (a board that carries --c-personal). */
+:root,[data-theme="paper"]{
+  --bg:#EEEBE1; --surface:#F6F3EA; --fg:#161616; --muted:#6A6A66;
+  --edge:#161616; --rule:rgba(22,22,22,.16); --track:#D7D3C7;
+  --c-deep:#1B45BE; --c-research:#E0241B; --c-comms:#EAB308; --c-breaks:#161616; --c-personal:#2E8B57;
+  --casing:#161616; --bar-bg:#161616; --bar-fg:#EEEBE1;
+}
+[data-theme="warm"]{
+  --bg:#1A1916; --surface:#24221A; --fg:#EDE9DD; --muted:#938E81;
+  --edge:#4A453B; --rule:rgba(237,233,221,.14); --track:#39342B;
+  --c-deep:#3358E0; --c-research:#F0463C; --c-comms:#F2BC0C; --c-breaks:#CFC9B8; --c-personal:#46B97E;
+  --casing:transparent; --bar-bg:#100F0C; --bar-fg:#EDE9DD;
+}
+[data-theme="black"]{
+  --bg:#0E0E0E; --surface:#171719; --fg:#F4F4F2; --muted:#8C8C8A;
+  --edge:#2F2F2F; --rule:rgba(244,244,242,.12); --track:#252525;
+  --c-deep:#3A6BF0; --c-research:#FF4B40; --c-comms:#F5C518; --c-breaks:#C6C6C4; --c-personal:#4FCB8A;
+  --casing:transparent; --bar-bg:#000000; --bar-fg:#F4F4F2;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{background:var(--bg);}
+body{font-family:'Jost',sans-serif;color:var(--fg);background:var(--bg);padding:30px 20px 100px;}
+.board{max-width:1080px;margin:0 auto;}
+.board-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:8px;}
+h1.board-title{font-family:'Anton',sans-serif;font-size:40px;letter-spacing:.02em;text-transform:uppercase;line-height:1;}
+.board-sub{color:var(--muted);font-size:15px;max-width:700px;margin-top:10px;line-height:1.5;}
+.board-sub b{color:var(--fg);font-weight:600;}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);font-weight:600;}
+.frame-note{font-size:13.5px;color:var(--muted);line-height:1.55;margin:0 0 14px;max-width:800px;}
+.frame-note b{color:var(--fg);font-weight:600;}
+section.slab{margin-top:48px;}
+section.slab > h2{font-family:'Anton',sans-serif;font-size:21px;text-transform:uppercase;letter-spacing:.03em;border-bottom:3px solid var(--edge);padding-bottom:9px;margin-bottom:8px;}
+.verdict{border:2px solid var(--edge);background:var(--surface);padding:15px 17px;font-size:14px;line-height:1.6;margin:16px 0 0;}
+.verdict .tag{font-family:'Anton',sans-serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;background:var(--bar-bg);color:var(--bar-fg);padding:3px 8px;margin-right:9px;}
+.switch{display:flex;border:2px solid var(--edge);flex-wrap:wrap;}
+.switch button{font-family:'Jost',sans-serif;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  padding:7px 13px;background:transparent;color:var(--fg);border:0;border-right:2px solid var(--edge);cursor:pointer;}
+.switch button:last-child{border-right:0;}
+.switch button[aria-pressed="true"]{background:var(--bar-bg);color:var(--bar-fg);}
+.btn{height:34px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;
+  border:2px solid var(--edge);background:var(--bg);color:var(--fg);font-family:'Jost',sans-serif;font-weight:600;font-size:11px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;}
+.btn.primary{background:var(--bar-bg);color:var(--bar-fg);}
+.btn:focus-visible,.switch button:focus-visible{outline:2px solid var(--c-deep);outline-offset:2px;}
+
+.filmgrid{display:grid;grid-template-columns:minmax(0,640px) 1fr;gap:26px;align-items:start;}
+.screen{border:3px solid var(--edge);background:#161616;line-height:0;}
+.screen canvas{width:100%;height:auto;display:block;}
+.transport{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;}
+.transport input[type=range]{flex:1;min-width:160px;accent-color:var(--c-deep);}
+.transport .time{font-family:'Anton',sans-serif;font-size:15px;letter-spacing:.04em;min-width:92px;text-align:right;}
+.side p{font-size:14.5px;line-height:1.55;color:var(--muted);margin-bottom:12px;}
+.side p b{color:var(--fg);font-weight:600;}
+.status{font-size:12.5px;font-weight:600;color:var(--c-personal);min-height:1.4em;margin-top:8px;}
+table.shots{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px;}
+table.shots th{font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 10px 8px 0;border-bottom:3px solid var(--edge);}
+table.shots td{padding:9px 10px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top;line-height:1.45;}
+table.shots td:first-child{font-family:'Anton',sans-serif;font-size:15px;white-space:nowrap;cursor:pointer;}
+table.shots td:nth-child(2){font-weight:600;white-space:nowrap;}
+table.shots td:nth-child(3),table.shots td:nth-child(4){color:var(--muted);}
+.toggle{display:inline-flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;cursor:pointer;user-select:none;color:var(--fg);}
+.toggle input{position:absolute;opacity:0;pointer-events:none;}
+.toggle i{width:38px;height:20px;border:2px solid var(--edge);display:block;position:relative;background:var(--bg);}
+.toggle i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;background:var(--fg);}
+.toggle input:checked + i{background:var(--bar-bg);}
+.toggle input:checked + i::after{left:20px;background:var(--bar-fg);}
+.toggle input:focus-visible + i{outline:2px solid var(--c-deep);outline-offset:2px;}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;background:var(--track);padding:1px 4px;}
+@media (max-width:900px){.filmgrid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="board">
+
+  <div class="board-head">
+    <div>
+      <div class="eyebrow">Board · motion</div>
+      <h1 class="board-title">Wrapped film</h1>
+    </div>
+    <div class="switch" role="group" aria-label="Theme">
+      <button data-theme-btn="paper" aria-pressed="true">Paper</button>
+      <button data-theme-btn="warm" aria-pressed="false">Warm</button>
+      <button data-theme-btn="black" aria-pressed="false">Black</button>
+    </div>
+  </div>
+  <p class="board-sub">Forty seconds, square, <b>cut to its own soundtrack</b>. One day becomes a
+  year on the drop, then the year is taken apart on the beat: each kind of activity, the hours,
+  where they went, what was worked on, four facts, the latest night. It is drawn frame by frame from the same
+  made-up year as the Wrapped board, so it can be drawn from anyone’s real year the same way.</p>
+
+  <section class="slab">
+    <h2>1 · The film</h2>
+    <p class="frame-note">Press <b>Play</b> (browsers won’t start sound on their own). Its colours are
+    fixed, so the theme switch only changes this page. The finished file, with sound, is
+    <code>social/wrapped/usageos-wrapped-sample.mp4</code>.</p>
+    <div class="filmgrid">
+      <div>
+        <div class="screen"><canvas id="film" width="1080" height="1080" role="img" aria-label="Animated film of a year drawn as rings"></canvas></div>
+        <div class="transport">
+          <button class="btn primary" id="play">Play</button>
+          <button class="btn" id="next" hidden>Next</button>
+          <input type="range" id="scrub" min="0" max="40" step="0.01" value="0" aria-label="Position">
+          <span class="time" id="time"></span>
+        </div>
+        <div class="transport">
+          <div class="switch" id="chips" role="group" aria-label="Jump to scene"></div>
+        </div>
+        <audio id="snd" src="social/wrapped/usageos-wrapped-track.m4a" preload="auto"></audio>
+      </div>
+      <div class="side">
+        <p><b>The track.</b> Written for this, in code (<code>social/wrapped/make_track.py</code>), so
+        it is ours to post and every cut sits on a bar line: 120 beats a minute, twenty bars. A
+        clock ticks under the single day, the beat lands when the year opens, it thins out for the
+        night, and it ends on one chord.</p>
+        <p><b>How it moves.</b> Flat colour and hard cuts on the beat. The rings count up in jumps
+        with the drum roll, spin into place, and get pushed into so you can read them. Stripes of
+        colour bend into the UsageOS mark. Project names land one per drum hit. Nothing flashes
+        the whole frame faster than three times a second.</p>
+        <p><b>As it would be in the app.</b> Turn on <b>One scene at a time</b>: each scene plays,
+        then waits for Next. That is the in-app Wrapped, drawn from your own year. It is silent
+        here; whether the app plays sound at all is yours to call.</p>
+        <p style="display:flex;gap:18px;flex-wrap:wrap">
+          <label class="toggle"><input type="checkbox" id="tSound" checked><i></i>Sound</label>
+          <label class="toggle"><input type="checkbox" id="tPaced"><i></i>One scene at a time</label>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slab">
+    <h2>2 · Scene by scene</h2>
+    <p class="frame-note">Click a time to jump there. Bars are two seconds each.</p>
+    <table class="shots" id="shots"><thead><tr><th>At</th><th>Scene</th><th>What happens</th><th>What you hear</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section class="slab">
+    <h2>3 · Left open</h2>
+    <div class="verdict" style="margin-top:0"><span class="tag">For you to call</span>
+      The track itself: I can measure it but not hear it, so its feel is your judgement. A tall
+      9:16 cut for stories. A 15-second cut. Whether the app’s own Save video ships with the first
+      Wrapped. Whether the in-app version has sound.</div>
+  </section>
+</div>
+
+<!-- "?mine" draws the boards from your own year, exported to design/_local/ (git-ignored). -->
+<script>if(new URLSearchParams(location.search).has('mine'))document.write('<script src="_local/my-year.js"><\/script>');</script>
+<script src="wrapped-year.js"></script>
+<script>
+/* Everything is drawn as a pure function of time: render(t) gives the same frame every time,
+   which is what lets it be scrubbed, stepped a scene at a time, and exported frame by frame.
+   Every cut sits on a bar of social/wrapped/make_track.py (120 BPM: a beat is 0.5s, a bar 2s). */
+const W=1080, DUR=40, BEAT=.5, HOLE=.12;
+const cv=document.getElementById('film'), g=cv.getContext('2d');
+/* The film's grade: the app's five category colours, lifted, on a blacker ink and a brighter
+   paper. Video compression halves colour detail, so thin lines in the app's own values come
+   out grey; these survive it. The app and the boards keep the design-system values. */
+const INK='#0B0B0B', PAPER='#F5F1E6', FG='#FFFFFF', MUTED='#9A9A96', PMUTED='#5A5A56', TRACK='#262626';
+const ON_INK={deep:'#4C7DFF',research:'#FF4A3D',comms:'#FFD01F',breaks:'#EDE8DA',personal:'#3EE08B'};
+const ON_PAPER={deep:'#1F4FE6',research:'#F0281C',comms:'#F7B500',breaks:'#0B0B0B',personal:'#17A75C'};
+const ALL_INK={deep:INK,research:INK,comms:INK,breaks:INK,personal:INK};
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), prog=(t,a,b)=>clamp((t-a)/(b-a)), lerp=(a,b,p)=>a+(b-a)*p;
+const eo=p=>1-Math.pow(1-p,3), eio=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+const back=p=>{const c=1.9;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2);};
+const pop=(since,k=.15,tau=.05)=>since<0?0:1+k*Math.exp(-since/tau);       // lands big, settles fast
+const pulse=t=>Math.exp(-(t%BEAT)/.09);                                     // the kick, as a number
+const ang=m=>m/1440*2*Math.PI-Math.PI/2;
+const bg=c=>{g.fillStyle=c;g.fillRect(0,0,W,W);};
+const jost=(w,o={})=>({f:'Jost',w,...o});
+
+function txt(s,x,y,size,o={}){
+  g.font=`${o.w||400} ${size}px ${o.f||'Anton'}`; g.fillStyle=o.c||FG; g.textAlign=o.a||'left'; g.textBaseline='alphabetic';
+  if('letterSpacing' in g) g.letterSpacing=(o.ls||0)+'px';
+  const a0=g.globalAlpha; g.globalAlpha=a0*(o.o??1); g.fillText(s,x,y); g.globalAlpha=a0;
+  if('letterSpacing' in g) g.letterSpacing='0px';
+}
+function fit(s,maxW,maxSize){ g.font='400 100px Anton'; if('letterSpacing' in g)g.letterSpacing='0px'; return Math.min(maxSize,100*maxW/g.measureText(s).width); }
+/* Type rises into place from behind a straight edge at its baseline. */
+function rise(s,x,y,size,p,o={}){
+  if(p<=0)return; p=eo(clamp(p));
+  g.save(); g.beginPath(); g.rect(0,y-size*1.15,W,size*1.33); g.clip(); txt(s,x,y+(1-p)*size*1.2,size,o); g.restore();
+}
+/* Type lands oversized and snaps to size. `since` is seconds since its hit. */
+function slam(s,x,y,size,since,o={}){
+  if(since<0)return; const k=pop(since,o.k??.22,o.tau??.05), ax=o.a==='center'?x:o.a==='right'?x:x, ay=y-size*.36;
+  g.save(); g.translate(ax,ay); g.scale(k,k); g.translate(-ax,-ay); txt(s,x,y,size,o); g.restore();
+}
+function cam(z,fx,fy,fn){ g.save(); g.translate(W/2,W/2); g.scale(z,z); g.translate(-fx,-fy); fn(); g.restore(); }
+
+/* n days as n rings. Drawn directly every frame so it stays sharp at any zoom. */
+/* A day as solid runs: five-minute steps, each given to whatever filled most of it. Thousands
+   of few-second slivers read as grey noise once compressed; runs read as colour. */
+function runsOf(d){
+  if(d._runs)return d._runs;
+  const bins=new Array(288).fill(null).map(()=>({}));
+  for(const x of d.segs) for(let t=x.s;t<x.e;){const b=Math.min(287,Math.floor(t/5)),nx=Math.min(x.e,(b+1)*5);bins[b][x.cat]=(bins[b][x.cat]||0)+nx-t;t=nx;}
+  const runs=[];
+  bins.forEach((bin,b)=>{ let cat=null,best=.75; for(const k in bin) if(bin[k]>best){best=bin[k];cat=k;}
+    const last=runs[runs.length-1];
+    if(cat&&last&&last.cat===cat&&last.e===b*5) last.e=(b+1)*5; else if(cat) runs.push({s:b*5,e:(b+1)*5,cat}); });
+  return d._runs=runs;
+}
+/* n days as n rings. Drawn directly every frame so it stays sharp at any zoom. Rings overlap
+   their neighbours a little, so no ink shows between them. */
+function rings(cx,cy,R,n,o={}){
+  n=Math.max(1,Math.min(YEAR.length,Math.round(n)));
+  const r0=R*HOLE, w=(R-r0)/n, rot=o.rot||0, base=g.globalAlpha, pal=o.pal||ON_INK;
+  for(let i=0;i<n;i++){ const d=YEAR[i], r=r0+(i+.5)*w;
+    if(d.gap){ if(n===YEAR.length&&!o.cat){g.globalAlpha=base*(o.dim??1);g.setLineDash([2,7]);g.strokeStyle=MUTED;g.lineWidth=Math.max(w*.4,.8);g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();g.setLineDash([]);} continue; }
+    const hi=o.hi===i; g.lineWidth=hi?o.hiW:Math.max(w*(n>40?1.12:.86),1);
+    for(const s of runsOf(d)){ if(o.cat&&s.cat!==o.cat&&!hi)continue;
+      g.globalAlpha=base*(hi?1:(o.dim??1)); g.strokeStyle=hi?ON_INK[s.cat]:pal[s.cat]; g.beginPath(); g.arc(cx,cy,r,ang(s.s)+rot,ang(s.e)+rot); g.stroke(); } }
+  g.globalAlpha=base;
+}
+function ticks(cx,cy,R,alpha=1,upto=4){
+  if(alpha<=0)return; g.save(); g.globalAlpha*=alpha;
+  [0,6,12,18].slice(0,upto).forEach(h=>{const a=h/24*2*Math.PI,s=Math.sin(a),c=-Math.cos(a);
+    g.strokeStyle=MUTED;g.lineWidth=3;g.beginPath();g.moveTo(cx+(R+10)*s,cy+(R+10)*c);g.lineTo(cx+(R+24)*s,cy+(R+24)*c);g.stroke();
+    txt(String(h||24),cx+(R+47)*s,cy+(R+47)*c+11,28,{c:MUTED,a:'center'});});
+  g.restore();
+}
+function marker(cx,cy,a,r0,r1,since){            // a hand from the hole to the rim, and a triangle outside it
+  const s=Math.cos(a), c=Math.sin(a), k=pop(since,.5,.06);
+  g.strokeStyle=FG; g.lineWidth=3; g.beginPath(); g.moveTo(cx+r0*s,cy+r0*c); g.lineTo(cx+(r1+4)*s,cy+(r1+4)*c); g.stroke();
+  g.save(); g.translate(cx+(r1+6)*s,cy+(r1+6)*c); g.rotate(a+Math.PI/2); g.scale(k,k); g.fillStyle=FG;
+  g.beginPath(); g.moveTo(0,0); g.lineTo(-15,-28); g.lineTo(15,-28); g.closePath(); g.fill(); g.restore();
+}
+
+/* Facts, all from the shared year. */
+const first=YEAR[0].date, last=YEAR[YEAR.length-1].date, ONE=YEAR.slice(0,14).find(d=>d.total>360)||YEAR[0];
+const CATORDER=CATS.map(c=>[c.k,S.byCat[c.k]||0]).filter(c=>c[1]>0).sort((a,b)=>b[1]-a[1]);
+const SPANS=(()=>{let s=CATORDER.map(c=>Math.max(c[1]/S.total,.012));const k=s.reduce((a,b)=>a+b,0);return s.map(x=>x/k);})();
+const MONTHLIST=Object.keys(S.byMonth).map(Number).sort((a,b)=>a-b).map(m=>{const t=topN(S.byMonth[m],1)[0];return {m:MONTHS[m].slice(0,3).toUpperCase(),p:t[0].toUpperCase(),h:hrs(t[1])+'h'};});
+const LATE=S.latest, LATEI=YEAR.indexOf(LATE.day);
+const APPS=topN(S.byApp,12).filter(a=>!BROWSERS.has(a[0])), SITES=topN(S.bySite,3), FIRST=topN(S.firstThing,1)[0];
+const then=l=>l.length?'then '+l.map(([n,v])=>`${n} ${hrs(v)}h`).join(', '):'';
+const FACTS=[
+  {eyebrow:'MOST TIME IN',big:APPS[0][0].toUpperCase(),line:`${hrs(APPS[0][1])} hours`,then:then(APPS.slice(1,3))},
+  SITES.length?{eyebrow:'THE SITE YOU WERE ON MOST',big:SITES[0][0].replace(/^www\./,'').toUpperCase(),line:`${hrs(SITES[0][1])} hours`,then:then(SITES.slice(1,3))}
+    :{eyebrow:'IN ALL',big:String(Object.keys(S.byApp).length),line:'different apps'},
+  {eyebrow:'YOU SWITCHED APPS',big:S.switches.toLocaleString('en-GB')+' TIMES',count:S.switches,suffix:' TIMES',line:`about once every ${switchEvery(S)}`},
+  {eyebrow:'FIRST THING YOU OPENED',big:FIRST[0].replace(/^www\./,'').toUpperCase(),line:`on ${FIRST[1]} of ${S.daysWith} days`},
+];
+const mon=d=>`${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3).toUpperCase()}`;
+const ROLL=[2.0,2.5,3.0,3.125,3.25,3.375,3.5,3.5625,3.625,3.6875,3.75,3.8125,3.875,3.9375];   // the drum roll into the drop
+const ROLLN=[2,3,4,5,6,8,10,12,15,18,22,27,33,40];
+const SLAMS=[0,3,6,9,12,16,19,22,25,28].map(s=>s*.125);                                        // one tom per project name
+
+/* The strip that bends into the mark: straight at p=0, a ring with the gap at the top at p=1. */
+function strip(p,drop){
+  const R=250, th=lerp(780,100,p), my=lerp(690,850,p), kap=p/R, n=CATORDER.length;
+  const gapLen=lerp(0,5*Math.PI/180*R,p), L=lerp(W,(360-16)*Math.PI/180*R,p), avail=L-gapLen*(n-1);
+  const pt=(s,d)=>{ if(kap<1e-6)return [540+s,my+d]; const rho=1/kap,a=s/rho; return [540+(rho+d)*Math.sin(a),(my-rho)+(rho+d)*Math.cos(a)]; };
+  let s1=L/2; const out=[];
+  CATORDER.forEach((c,i)=>{ const len=SPANS[i]*avail, s0=s1-len, steps=Math.max(2,Math.ceil(len/8)), dy=drop?(1-eo(prog(drop,i*.05,.32+i*.05)))*-1100:0;
+    g.beginPath();
+    for(let k=0;k<=steps;k++){const [x,y]=pt(lerp(s0,s1,k/steps),th/2); k?g.lineTo(x,y+dy):g.moveTo(x,y+dy);}
+    for(let k=steps;k>=0;k--){const [x,y]=pt(lerp(s0,s1,k/steps),-th/2); g.lineTo(x,y+dy);}
+    g.closePath(); g.fillStyle=ON_PAPER[c[0]]; g.fill(); g.strokeStyle=INK; g.lineWidth=3; g.lineJoin='miter'; g.stroke();
+    out.push({k:c[0],x:540+(s0+s1)/2,w:len,share:c[1]/S.total}); s1=s0-gapLen; });
+  return out;
+}
+
+const SCENES=[
+ {name:'One day',t0:0,t1:4,hold:1.95,what:'A single day draws round the dial. Then the days start stacking: 2, 3, 4, 6, 10, 18, 40.',sound:'A clock ticking. A swell and a drum roll.',
+  draw(lt){ bg(INK);
+    if(lt<2){
+      const R=300, lw=58, sweep=eio(prog(lt,.15,1.7))*1440;
+      g.strokeStyle=TRACK; g.lineWidth=lw; g.beginPath(); g.arc(540,540,R,0,7); g.stroke();
+      g.lineWidth=lw; for(const s of runsOf(ONE)){ if(s.s>=sweep)break; g.strokeStyle=ON_INK[s.cat]; g.beginPath(); g.arc(540,540,R,ang(s.s),ang(Math.min(s.e,sweep))); g.stroke(); }
+      if(sweep<1440) marker(540,540,ang(sweep),R-lw/2-90,R+lw/2,1);
+      ticks(540,540,R+30,1,Math.floor(lt/BEAT)+1);
+      rise('ONE DAY',540,562,108,prog(lt,.5,1.0),{a:'center'});
+      rise(dlong(ONE.date),540,614,30,prog(lt,.8,1.3),jost(500,{c:MUTED,a:'center'}));
+      rise('USAGEOS',60,96,34,prog(lt,.1,.6),{ls:6});
+    } else {
+      let i=0; ROLL.forEach((f,k)=>{if(lt>=f)i=k;}); const n=ROLLN[i], since=lt-ROLL[i];
+      cam(pop(since,.07,.05),540,540,()=>rings(540,500,360,n));
+      txt('USAGEOS',60,96,34,{ls:6});
+      slam(`${n} DAYS`,60,1040,150,since,{k:.1});
+      txt(mon(YEAR[n-1].date),1020,1036,30,jost(600,{c:MUTED,ls:5,a:'right'}));
+    }
+  }},
+ {name:'A year',t0:4,t1:10,hold:7.9,what:'On the drop the rest of the year pours out and spins into place. Then the camera pushes into the top of the disc to read it.',sound:'The beat lands: kick, clap, bass, chords.',
+  draw(lt,t){ bg(INK);
+    const n=lerp(40,YEAR.length,eo(prog(lt,0,3.0))), rot=lerp(-2.4,0,eo(prog(lt,0,2.8)));
+    const push=eio(prog(lt,4.0,4.9))-eio(prog(lt,5.5,6.0));
+    const z=lerp(1.75,1,eo(prog(lt,0,2.6)))*lerp(1,2.15,push)*(1+.012*pulse(t));
+    cam(z,lerp(540,585,push),lerp(540,262,push),()=>{ rings(540,540,455,n,{rot}); ticks(540,540,455,prog(lt,2.6,3.0)); });
+    const hud=1-push; g.save(); g.globalAlpha=hud;
+    slam('2026',60,150,118,lt,{k:.6,tau:.07});
+    txt(`${Math.round(n)} DAYS`,1020,1040,60,{a:'right'});
+    txt(mon(YEAR[Math.round(n)-1].date),60,1036,30,jost(600,{c:MUTED,ls:5}));
+    rise('A RING FOR EVERY DAY',1020,96,26,prog(lt,3.0,3.4),jost(600,{a:'right',ls:5}));
+    g.restore();
+    if(push>0){ g.save(); g.globalAlpha=push; g.fillStyle=INK; g.fillRect(0,870,W,210);
+      rise('MIDNIGHT IS AT THE TOP.',60,960,64,prog(lt,4.4,4.8)); rise('THE EMPTY PART IS SLEEP.',60,1036,64,prog(lt,4.9,5.3),{c:MUTED}); g.restore(); }
+  }},
+ {name:'The kinds',t0:10,t1:12,hold:11.95,what:'One kind of activity lights up on each beat, with its name and its share.',sound:'Four chord hits, one per beat.',
+  draw(lt,t){
+    const k=Math.min(3,Math.floor(lt/BEAT)), c=CATORDER[k]||CATORDER[CATORDER.length-1], since=lt-k*BEAT, word=CATN[c[0]].toUpperCase();
+    bg(ON_INK[c[0]]);
+    cam(pop(since,.05,.06),540,540,()=>rings(540,440,400,YEAR.length,{cat:c[0],pal:ALL_INK}));
+    slam(word,60,1040,fit(word,650,190),since,{c:INK,k:.12});
+    slam(Math.round(c[1]/S.total*100)+'%',1020,1040,130,since,{c:INK,a:'right',k:.12});
+  }},
+ {name:'Hours',t0:12,t1:16,hold:15.0,what:'The total climbs with the melody while a circle, a triangle and a bar land on the beat.',sound:'The beat strips back; a line climbs; a roll.',
+  draw(lt,t){ bg(ON_PAPER.deep);
+    const c1=back(prog(lt,.5,.8)), c2=back(prog(lt,1.0,1.3)), c3=eo(prog(lt,1.5,1.9));
+    if(c1>0){g.fillStyle=ON_PAPER.research;g.beginPath();g.arc(940,930,235*c1,0,7);g.fill();}
+    if(c2>0){g.fillStyle=ON_PAPER.comms;g.beginPath();g.moveTo(1010,70);g.lineTo(1010,70+190*c2);g.lineTo(1010-190*c2,70);g.closePath();g.fill();}
+    if(c3>0){g.fillStyle=INK;g.fillRect(0,990,560*c3,90);}
+    rise('TIME AT THE COMPUTER',70,150,30,prog(lt,.1,.5),jost(600,{c:PAPER,ls:6}));
+    const full=hrs(S.total), size=fit(full,940,470), v=Math.round(eo(prog(lt,.15,2.9))*Math.round(S.total/60)).toLocaleString('en-GB');
+    const amp=prog(lt,3,4)*9, dx=Math.sin(lt*91)*amp, dy=Math.cos(lt*77)*amp;
+    txt(v,60+dx,640+dy,size,{c:PAPER});
+    rise('HOURS',66,800,150,prog(lt,.5,.9),{c:PAPER});
+    rise(`on ${S.daysWith} days, ${first.getDate()} ${MONTHS[first.getMonth()]} to ${last.getDate()} ${MONTHS[last.getMonth()]}`,70,880,34,prog(lt,2.2,2.6),jost(500,{c:PAPER}));
+  }},
+ {name:'Where it went',t0:16,t1:20,hold:19.6,what:'Five stripes drop in, as wide as each share. They bend into the UsageOS mark.',sound:'Full groove with the lead line.',
+  draw(lt){ bg(PAPER);
+    rise('WHERE IT WENT',70,170,112,prog(lt,.1,.5),{c:INK});
+    const p=eio(prog(lt,1.0,2.0)), parts=strip(p,lt<1?lt+1e-6:0);
+    if(p<1){ g.save(); g.globalAlpha=(1-prog(lt,.9,1.1))*prog(lt,.45,.6);
+      parts.forEach(q=>{ if(q.w>110) txt(Math.round(q.share*100)+'%',q.x,282,64,{c:INK,a:'center'}); }); g.restore(); }
+    slam(hrs(S.total)+'h',540,634,92,lt-2.0,{c:INK,a:'center'});
+    CATORDER.forEach((c,i)=>{ const x=70+i*196, since=lt-(2.0+i*.25); if(since<0)return;
+      g.fillStyle=INK; g.fillRect(x,914,26,26); g.fillStyle=ON_PAPER[c[0]]; g.fillRect(x+2,916,22,22);
+      txt(CATN[c[0]],x,968,24,jost(600,{c:INK}));
+      slam(Math.round(c[1]/S.total*100)+'%',x,1050,78,since,{c:INK,k:.18}); });
+  }},
+ {name:'Projects',t0:20,t1:24,hold:23.9,what:'The main project of each month, one name per drum hit.',sound:'Ten tom hits over the groove.',
+  draw(lt){ bg(INK);
+    let i=0; SLAMS.forEach((s,k)=>{if(lt>=s)i=k;}); const since=lt-SLAMS[i], mi=Math.floor(i*MONTHLIST.length/SLAMS.length), r=MONTHLIST[mi];
+    const col=ON_INK[['deep','research','comms','personal','breaks'][i%5]], h=380*pop(since,.1,.05);
+    g.fillStyle=col; g.fillRect(0,560-h/2,W,h);
+    txt('WHAT I WORKED ON',60,104,28,jost(600,{c:MUTED,ls:6}));
+    slam(r.m,60,330,150,since,{k:.1});
+    slam(r.p,540,560+fit(r.p,960,300)*.36,fit(r.p,960,300),since,{c:INK,a:'center',k:.2});
+    slam(r.h,1020,900,150,since,{a:'right',k:.1});
+    MONTHLIST.forEach((_,k)=>{ g.fillStyle=k<=mi?FG:TRACK; g.fillRect(60+k*42,990,30,30); });
+  }},
+ {name:'Four facts',t0:24,t1:32,hold:31.9,what:'One fact a bar: the app with the most time, the site, how often you switched, and what you open first.',sound:'The groove carries on, with a hit on each fact.',
+  draw(lt){
+    const k=Math.min(3,Math.floor(lt/2)), since=lt-k*2, f=FACTS[k];
+    bg(ON_INK[['deep','comms','research','personal'][k]]);
+    txt(`${k+1} / 4`,1020,104,28,jost(600,{c:INK,a:'right',ls:6}));
+    rise(f.eyebrow,64,220,34,prog(since,.05,.4),jost(600,{c:INK,ls:6}));
+    const size=fit(f.big,950,330);
+    slam(f.count!=null?Math.round(eo(prog(since,0,1.1))*f.count).toLocaleString('en-GB')+f.suffix:f.big,60,560+size*.36,size,since,{c:INK,k:.16});
+    rise(f.line,64,880,44,prog(since,.4,.8),jost(500,{c:INK}));
+    if(f.then) rise(f.then,64,944,34,prog(since,.6,1.0),jost(500,{c:INK,o:.7}));
+  }},
+ {name:'Latest night',t0:32,t1:36,hold:35.1,what:'The beat drops out. The camera closes in on one ring and a marker lands on the time.',sound:'A drone, the clock again, bells. One low hit as the marker lands.',
+  draw(lt){ bg(INK);
+    const R=420, r0=R*HOLE, w=(R-r0)/YEAR.length, r=r0+(LATEI+.5)*w, a=ang(LATE.at);
+    const f=eio(prog(lt,.2,1.2))-eio(prog(lt,3.3,3.9)), hit=lt-1.25, sh=hit>=0?Math.exp(-hit/.1)*9:0;
+    cam(lerp(1,1.8,f),lerp(540,540+r*.62*Math.cos(a),f)+Math.sin(lt*120)*sh,lerp(540,540+r*.62*Math.sin(a)+90,f)+Math.cos(lt*97)*sh,()=>{
+      rings(540,540,R,YEAR.length,{dim:lerp(1,.32,eio(prog(lt,.3,1.2))),hi:hit>=0?LATEI:-1,hiW:Math.max(w*3,10)});
+      ticks(540,540,R,1-f);
+      if(hit>=0) marker(540,540,a,r0,r+10,hit);
+    });
+    if(hit>=0){ g.fillStyle=INK; g.fillRect(0,832,W,248);
+      txt('LATEST NIGHT',64,880,28,jost(600,{c:MUTED,ls:6}));
+      slam(clock(LATE.at).toUpperCase(),60,1046,150,hit,{c:ON_INK.comms,k:.25});
+      rise(dlong(LATE.day.date),1020,990,34,prog(lt,1.6,2.0),jost(500,{a:'right'}));
+      rise(`${CATN[LATE.seg.cat]}, on ${LATE.seg.site||LATE.seg.app}`,1020,1036,30,prog(lt,1.9,2.3),jost(500,{a:'right',c:MUTED})); }
+  }},
+ {name:'End card',t0:36,t1:40,hold:39.6,what:'The year, the mark, the name, and where to get it.',sound:'One more bar, then a last chord left to ring.',
+  draw(lt){ bg(PAPER);
+    const k=back(prog(lt,0,.4)); g.fillStyle=INK; g.fillRect(350-280*k,350-280*k,560*k,560*k);
+    if(k>.95) rings(350,350,250,YEAR.length*eio(prog(lt,.3,1.5)));
+    const mk=[['deep',55.16,17.41,80.81,61.83],['research',75.65,70.77,24.35,70.77],['comms',19.19,61.83,44.84,17.41]], sc=3.4, ox=670, oy=180;
+    mk.forEach((m,i)=>{ const p=eo(prog(lt,.5+i*.25,.9+i*.25)); if(p<=0)return;
+      const a0=Math.atan2(m[2]-50,m[1]-50); let a1=Math.atan2(m[4]-50,m[3]-50); if(a1<a0)a1+=2*Math.PI;
+      g.strokeStyle=INK; g.lineWidth=10*sc+4; g.beginPath(); g.arc(ox+50*sc,oy+50*sc,33*sc,a0-.004,lerp(a0,a1,p)+.004); g.stroke();
+      g.strokeStyle=ON_PAPER[m[0]]; g.lineWidth=10*sc; g.beginPath(); g.arc(ox+50*sc,oy+50*sc,33*sc,a0,lerp(a0,a1,p)); g.stroke(); });
+    slam('USAGEOS',62,840,196,lt-1.0,{c:INK,ls:6,k:.12});
+    rise('Your year, a ring a day.',70,912,44,prog(lt,2.0,2.4),jost(500,{c:INK}));
+    rise('Completely local. It all stays on your Mac.',70,964,34,prog(lt,2.3,2.7),jost(500,{c:PMUTED}));
+    rise('usageos.app',1020,1030,54,prog(lt,2.6,3.0),{c:INK,a:'right'});
+  }},
+];
+const sceneAt=t=>SCENES.find(s=>t>=s.t0&&t<s.t1)||SCENES[SCENES.length-1];
+function render(t){
+  t=clamp(t,0,DUR-1e-6); const sc=sceneAt(t);
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; g.lineCap='butt'; g.setLineDash([]);
+  sc.draw(t-sc.t0,t);
+}
+window.__render=render; window.__DUR=DUR;
+
+/* ── transport ── */
+const snd=document.getElementById('snd'), scrub=document.getElementById('scrub'), timeEl=document.getElementById('time'),
+      playBtn=document.getElementById('play'), nextBtn=document.getElementById('next');
+let T=7.6, playing=false, lastNow=null, sound=true, paced=false;
+const audible=()=>sound&&!paced;
+function paint(){ render(T); scrub.value=T; timeEl.textContent=`${T.toFixed(1).padStart(4,'0')}s / ${DUR}s`;
+  const i=SCENES.indexOf(sceneAt(T)); [...document.getElementById('chips').children].forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i))); }
+function setPlaying(p){ playing=p; playBtn.textContent=p?'Pause':'Play';
+  if(p&&audible()){ snd.currentTime=Math.min(T,DUR-.05); snd.play().catch(()=>{}); } else snd.pause(); }
+function tick(now){
+  if(playing){
+    const before=T;
+    if(audible()&&!snd.paused) T=snd.currentTime; else if(lastNow!=null) T+=Math.min(.1,(now-lastNow)/1000);
+    if(paced){ const sc=sceneAt(before); if(T>=sc.hold){T=sc.hold;setPlaying(false);} }
+    else if(T>=DUR-.02||snd.ended){ T=0; if(audible()){snd.currentTime=0;snd.play().catch(()=>{});} }
+  }
+  lastNow=now; paint(); requestAnimationFrame(tick);
+}
+const jump=t=>{T=t;setPlaying(true);};
+playBtn.addEventListener('click',()=>{ if(!playing&&paced&&T>=sceneAt(T).hold-.01) return nextBtn.click(); setPlaying(!playing); });
+nextBtn.addEventListener('click',()=>{ const i=SCENES.indexOf(sceneAt(T)); jump(SCENES[(i+1)%SCENES.length].t0); });
+scrub.addEventListener('input',()=>{T=+scrub.value;setPlaying(false);paint();});
+addEventListener('keydown',e=>{ if(e.target.tagName==='BUTTON'||e.target.tagName==='INPUT')return;
+  if(e.code==='Space'){e.preventDefault();playBtn.click();} if(e.code==='ArrowRight'){e.preventDefault();nextBtn.click();} });
+document.getElementById('tSound').addEventListener('change',e=>{sound=e.target.checked;setPlaying(playing);});
+document.getElementById('tPaced').addEventListener('change',e=>{paced=e.target.checked;nextBtn.hidden=!paced;if(paced)jump(0);else setPlaying(playing);});
+SCENES.forEach(s=>{
+  const b=document.createElement('button'); b.textContent=s.name; b.setAttribute('aria-pressed','false'); b.addEventListener('click',()=>jump(s.t0)); document.getElementById('chips').append(b);
+  const tr=document.createElement('tr'); tr.innerHTML=`<td>${s.t0}s</td><td>${s.name}</td><td>${s.what}</td><td>${s.sound}</td>`;
+  tr.firstChild.addEventListener('click',()=>{jump(s.t0);scrollTo({top:0});}); document.querySelector('#shots tbody').append(tr);
+});
+document.querySelectorAll('[data-theme-btn]').forEach(b=>b.addEventListener('click',()=>{
+  document.documentElement.setAttribute('data-theme',b.dataset.themeBtn);
+  document.querySelectorAll('[data-theme-btn]').forEach(o=>o.setAttribute('aria-pressed',String(o===b)));}));
+
+const fontsReady=Promise.all(['400 100px Anton','500 30px Jost','600 30px Jost'].map(f=>document.fonts.load(f))).catch(()=>{});
+window.__ready=fontsReady.then(()=>true);
+fontsReady.then(()=>{ paint(); requestAnimationFrame(tick); });
+</script>
+</body>
+</html>

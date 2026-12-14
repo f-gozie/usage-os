@@ -3,7 +3,10 @@
 
 mod project;
 
-pub use project::{infer_project, ProjectAssignment, ProjectSignals};
+pub use project::{
+    classify_folder, infer_project, resolve_folder, FolderProject, ProjectAssignment,
+    ProjectSignals,
+};
 
 /// Parse the host/"site" from a URL (e.g. `https://github.com/x` → `github.com`),
 /// stripping the port. Returns `None` for `file://` and unparseable URLs.

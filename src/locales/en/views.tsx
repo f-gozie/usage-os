@@ -43,6 +43,7 @@ export const views = {
     switches: (count: number) => `· ${count} switches`,
     appStretches: (count: number) =>
       count === 1 ? `${count} app stretch` : `${count} app stretches`,
+    fromTool: { "claude-code": "from Claude Code", codex: "from Codex" } as Record<string, string>,
   },
   week: {
     thisWeek: "This week",

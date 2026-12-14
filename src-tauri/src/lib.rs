@@ -8,6 +8,8 @@
 pub mod db;
 // The observation boundary (hard rule 5): all native/objc2 code behind the `CaptureSource` trait.
 pub mod capture;
+// Gives project-less AI-app and terminal time a project from the tools' session logs (D79).
+mod agentlog;
 // Turns raw capture signals into stored facts (site, project — D30).
 mod enrich;
 // The forward-only SQL migration runner; paired with the crate-root `migrations/` dir.
@@ -67,6 +69,17 @@ pub enum AppError {
     LockPoisoned,
     #[error("autostart error: {0}")]
     Autostart(String),
+    #[error("couldn't use the AI tools' logs: {0}")]
+    AgentLog(String),
+}
+
+impl From<agentlog::FillError> for AppError {
+    fn from(e: agentlog::FillError) -> Self {
+        match e {
+            agentlog::FillError::Db(e) => AppError::Db(e.to_string()),
+            agentlog::FillError::LockPoisoned => AppError::LockPoisoned,
+        }
+    }
 }
 
 impl From<rusqlite::Error> for AppError {
@@ -580,6 +593,146 @@ fn get_uncategorized_apps(db: State<DbState>) -> Result<Vec<db::UncategorizedApp
     db::get_uncategorized_apps(&conn).map_err(AppError::from)
 }
 
+// --- Projects from AI tools (D79) ---
+
+/// One AI coding tool, as Settings shows it.
+#[derive(Debug, Clone, Serialize, specta::Type)]
+pub struct AgentTool {
+    pub tool: agentlog::Tool,
+    /// Its log folder exists on this Mac.
+    pub found: bool,
+    /// False when the folder is there but can't be read.
+    pub readable: bool,
+    pub sessions: u32,
+    /// When its oldest session began (Unix seconds). `None` while the tool is off.
+    pub since: Option<i64>,
+    pub enabled: bool,
+}
+
+#[derive(Debug, Clone, Serialize, specta::Type)]
+pub struct AgentProjects {
+    pub tools: Vec<AgentTool>,
+    /// Days that have had time filled in from a log, and how much time in all.
+    pub filled_days: i64,
+    pub filled_secs: i64,
+}
+
+fn home_dir(app: &tauri::AppHandle) -> Result<std::path::PathBuf, AppError> {
+    app.path()
+        .home_dir()
+        .map_err(|e| AppError::AgentLog(e.to_string()))
+}
+
+fn agent_tool_enabled(conn: &Connection, tool: agentlog::Tool) -> Result<bool, rusqlite::Error> {
+    Ok(db::get_setting(conn, tool.setting())?.as_deref() == Some("1"))
+}
+
+fn agent_projects(db: &DbState, home: &std::path::Path) -> Result<AgentProjects, AppError> {
+    let mut enabled = Vec::with_capacity(agentlog::Tool::ALL.len());
+    {
+        let conn = db.lock().map_err(|_| AppError::LockPoisoned)?;
+        for tool in agentlog::Tool::ALL {
+            enabled.push(agent_tool_enabled(&conn, tool)?);
+        }
+    }
+    // The disk work happens with the lock released.
+    let mut tools = Vec::with_capacity(enabled.len());
+    for (tool, enabled) in agentlog::Tool::ALL.into_iter().zip(enabled) {
+        let logs = agentlog::FsLogs::new(tool, home);
+        let found = logs.found();
+        let count = found.then(|| logs.session_count().ok()).flatten();
+        // Until the person turns a tool on, its logs are counted but never opened.
+        let since = (enabled && count.is_some()).then(|| logs.since()).flatten();
+        tools.push(AgentTool {
+            tool,
+            found,
+            readable: count.is_some(),
+            sessions: count.unwrap_or(0),
+            since,
+            enabled,
+        });
+    }
+    let conn = db.lock().map_err(|_| AppError::LockPoisoned)?;
+    let filled = db::filled_totals(&conn)?;
+    Ok(AgentProjects {
+        tools,
+        filled_days: filled.days,
+        filled_secs: filled.secs,
+    })
+}
+
+/// Fill in projects from every tool the person has turned on, for time that ended after
+/// `ended_after`. `None` when no tool is on, so nothing was looked at.
+fn run_agent_fill(
+    db: &DbState,
+    home: &std::path::Path,
+    ended_after: i64,
+) -> Result<Option<agentlog::Filled>, AppError> {
+    let mut logs = Vec::new();
+    {
+        let conn = db.lock().map_err(|_| AppError::LockPoisoned)?;
+        for tool in agentlog::Tool::ALL {
+            if agent_tool_enabled(&conn, tool)? {
+                logs.push(agentlog::FsLogs::new(tool, home));
+            }
+        }
+    }
+    if logs.is_empty() {
+        return Ok(None);
+    }
+    let sources: Vec<&dyn agentlog::LogSource> =
+        logs.iter().map(|l| l as &dyn agentlog::LogSource).collect();
+    Ok(Some(agentlog::fill(
+        db,
+        &sources,
+        ended_after,
+        db::now_unix(),
+    )?))
+}
+
+/// Which AI tools are on this Mac, which are turned on, and how much has been filled in.
+#[tauri::command]
+#[specta::specta]
+async fn get_agent_projects(
+    app: tauri::AppHandle,
+    db: State<'_, DbState>,
+) -> Result<AgentProjects, AppError> {
+    let home = home_dir(&app)?;
+    let db = db.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || agent_projects(&db, &home))
+        .await
+        .map_err(|e| AppError::AgentLog(e.to_string()))?
+}
+
+#[tauri::command]
+#[specta::specta]
+fn set_agent_tool_enabled(
+    db: State<DbState>,
+    tool: agentlog::Tool,
+    enabled: bool,
+) -> Result<(), AppError> {
+    let conn = db.lock().map_err(|_| AppError::LockPoisoned)?;
+    db::set_setting(&conn, tool.setting(), if enabled { "1" } else { "0" }).map_err(AppError::from)
+}
+
+/// "Fill in past days": match every recorded day against the logs, not just recent ones.
+/// Reading years of logs takes a while, so it runs off the async executor.
+#[tauri::command]
+#[specta::specta]
+async fn fill_in_agent_projects(
+    app: tauri::AppHandle,
+    db: State<'_, DbState>,
+) -> Result<AgentProjects, AppError> {
+    let home = home_dir(&app)?;
+    let db = db.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        run_agent_fill(&db, &home, 0)?;
+        agent_projects(&db, &home)
+    })
+    .await
+    .map_err(|e| AppError::AgentLog(e.to_string()))?
+}
+
 /// Snapshot the two macOS capture permissions (Accessibility + Automation) for onboarding +
 /// Settings. Non-macOS builds report accessibility=true / automation=NotApplicable.
 #[tauri::command]
@@ -1000,6 +1153,9 @@ fn make_builder() -> Builder<tauri::Wry> {
         delete_all_data,
         list_installed_apps,
         get_uncategorized_apps,
+        get_agent_projects,
+        set_agent_tool_enabled,
+        fill_in_agent_projects,
         get_permissions,
         request_accessibility,
         request_automation,
@@ -1171,6 +1327,26 @@ pub fn run() {
             // thread, since SQLite + git-shell enrichment block and must stay off the executor.
             let (tx, rx) = std::sync::mpsc::channel();
             capture::default_source().start(tx);
+            // Projects from AI tools (D79): keep recent days filled in while a tool is on.
+            // Does nothing, and reads nothing, until the person turns one on in Settings.
+            if let Ok(home) = app.path().home_dir() {
+                let db = db_conn.clone();
+                std::thread::spawn(move || {
+                    // Each pass starts an hour before the last one began: a row is only settled
+                    // once the matching window has passed, so the overlap re-checks the newest.
+                    // With nothing left to match, a pass is one small query and no log reading.
+                    let mut done = db::now_unix() - 2 * 86_400;
+                    loop {
+                        std::thread::sleep(Duration::from_secs(10 * 60));
+                        let started = db::now_unix();
+                        match run_agent_fill(&db, &home, done) {
+                            Ok(Some(_)) => done = started - 3_600,
+                            Ok(None) => {}
+                            Err(e) => eprintln!("[AgentLog] {e}"),
+                        }
+                    }
+                });
+            }
             std::thread::spawn(move || capture::consume(db_conn, rx, session_id));
 
             // Menubar tray + glance popover. Non-fatal: a tray failure shouldn't block launch —

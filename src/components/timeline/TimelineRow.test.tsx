@@ -19,10 +19,10 @@ const RUN: TimelineRun = {
   projects: [{ name: "usageos", secs: 4600 }],
   apps: ["Cursor", "iTerm"],
   segments: [
-    { start: 1_000_000_000, end: 1_000_001_800, app: "Cursor", ...deep, project: "usageos", title: "rollup.rs", secs: 1800 },
-    { start: 1_000_001_800, end: 1_000_003_400, app: "iTerm", ...deep, project: "usageos", title: "~/usage_os", secs: 1600 },
-    { start: 1_000_003_400, end: 1_000_003_940, app: "Slack", category_slug: "comms", category_name: "Comms", category_color: null, project: null, title: null, secs: 540 },
-    { start: 1_000_003_940, end: 1_000_006_120, app: "Cursor", ...deep, project: "usageos", title: "TimelineRow.tsx", secs: 1200 },
+    { start: 1_000_000_000, end: 1_000_001_800, app: "Cursor", ...deep, project: "usageos", project_source: null, title: "rollup.rs", secs: 1800 },
+    { start: 1_000_001_800, end: 1_000_003_400, app: "iTerm", ...deep, project: "usageos", project_source: null, title: "~/usage_os", secs: 1600 },
+    { start: 1_000_003_400, end: 1_000_003_940, app: "Slack", category_slug: "comms", category_name: "Comms", category_color: null, project: null, project_source: null, title: null, secs: 540 },
+    { start: 1_000_003_940, end: 1_000_006_120, app: "Cursor", ...deep, project: "usageos", project_source: null, title: "TimelineRow.tsx", secs: 1200 },
   ],
 };
 
@@ -43,5 +43,20 @@ describe("TimelineRow", () => {
     expect(getByText("rollup.rs")).toBeInTheDocument();
     // the absorbed Comms detour carries its own category marker
     expect(getByTitle("Comms")).toBeInTheDocument();
+  });
+
+  it("names the project and its source when it came from an AI tool's log", () => {
+    const run: TimelineRun = {
+      ...RUN,
+      apps: ["Claude"],
+      segments: [
+        { start: 1_000_000_000, end: 1_000_001_800, app: "Claude", ...deep, project: "nudge", project_source: "claude-code", title: "Claude", secs: 1800 },
+      ],
+    };
+    const { getByText, queryByText } = render(<TimelineRow run={run} defaultOpen />);
+    expect(getByText("nudge")).toBeInTheDocument();
+    expect(getByText("from Claude Code")).toBeInTheDocument();
+    // the window title only said the app's name, so it isn't repeated
+    expect(queryByText("Claude", { selector: "span.text-muted" })).toBeNull();
   });
 });

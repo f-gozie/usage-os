@@ -4,6 +4,7 @@
 import { commands } from '../bindings';
 import type {
   ActivityLog,
+  AgentProjects,
   AppError,
   AutomationRequest,
   Category,
@@ -17,6 +18,7 @@ import type {
   Setting,
   SettingsPane,
   TimelineView,
+  Tool,
   UncategorizedApp,
   WatcherStatus,
   WeekView,
@@ -25,6 +27,8 @@ import type {
 
 export type {
   ActivityLog,
+  AgentProjects,
+  AgentTool,
   AppError,
   AutomationRequest,
   Category,
@@ -258,4 +262,19 @@ export async function getLaunchAtLogin(): Promise<boolean> {
 /** Register / unregister the start-at-login LaunchAgent. */
 export async function setLaunchAtLogin(on: boolean): Promise<void> {
   unwrap(await commands.setLaunchAtLogin(on));
+}
+
+// --- Projects from AI tools (D79) ---
+
+export async function getAgentProjects(): Promise<AgentProjects> {
+  return unwrap(await commands.getAgentProjects());
+}
+
+export async function setAgentToolEnabled(tool: Tool, enabled: boolean): Promise<void> {
+  unwrap(await commands.setAgentToolEnabled(tool, enabled));
+}
+
+/** Match every recorded day against the logs. Takes a while on a long history. */
+export async function fillInAgentProjects(): Promise<AgentProjects> {
+  return unwrap(await commands.fillInAgentProjects());
 }

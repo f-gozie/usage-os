@@ -11,6 +11,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use tauri::Manager;
 
+mod agent;
 mod categories;
 mod coverage;
 mod events;
@@ -19,6 +20,7 @@ mod projects;
 mod recap;
 mod settings;
 
+pub use agent::*;
 pub use categories::*;
 pub use coverage::*;
 pub use events::*;
@@ -66,6 +68,9 @@ pub struct ActivityLog {
     pub project_abstain_reason: Option<String>,
     /// A "private" app (D8): time counts, but title/url are not recorded.
     pub is_private: bool,
+    /// Set when the project was filled in afterwards from an AI tool's session log (D79):
+    /// "claude-code" | "codex". `None` when capture inferred it, or there is none.
+    pub project_source: Option<String>,
 }
 
 /// An app with tracked time that matches no rule — its `category_id` is NULL, so it
@@ -200,7 +205,8 @@ pub fn init_database(db_path: &PathBuf) -> Result<DbConnection> {
 /// The columns that map to an [`ActivityLog`], in struct field order.
 pub(crate) const ACTIVITY_LOG_COLUMNS: &str =
     "id, process_name, window_title, start_time, end_time, \
-     is_idle, category_id, url, site, project_id, project_abstain_reason, is_private";
+     is_idle, category_id, url, site, project_id, project_abstain_reason, is_private, \
+     project_source";
 
 /// Build an [`ActivityLog`] from a row selected with [`ACTIVITY_LOG_COLUMNS`].
 pub(crate) fn row_to_activity_log(row: &rusqlite::Row) -> Result<ActivityLog> {
@@ -217,6 +223,7 @@ pub(crate) fn row_to_activity_log(row: &rusqlite::Row) -> Result<ActivityLog> {
         project_id: row.get(9)?,
         project_abstain_reason: row.get(10)?,
         is_private: row.get::<_, i64>(11)? != 0,
+        project_source: row.get(12)?,
     })
 }
 

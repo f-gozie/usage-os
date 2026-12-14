@@ -33,7 +33,7 @@ pub enum ProjectAssignment {
 }
 
 /// A resolved-but-not-yet-persisted project, plus how to reconcile it.
-struct Candidate {
+pub struct Candidate {
     canonical_key: String,
     display_name: String,
     remote_url: Option<String>,
@@ -80,6 +80,39 @@ pub fn infer_project(conn: &Connection, sig: &ProjectSignals) -> Result<ProjectA
     } else {
         "no-signal"
     }))
+}
+
+/// The project behind a folder an AI tool's session ran in (D79).
+pub enum FolderProject {
+    /// The folder is still there: a git repository, resolved the way a terminal's cwd is.
+    Repo(Candidate),
+    /// The folder is gone (a removed worktree, a moved repo). Only its name is left, which can
+    /// find a project UsageOS already knows but never makes a new one.
+    Name(String),
+}
+
+/// Classify a session's folder without touching the database (it may shell out to git).
+/// `None` means the folder is outside any project: a home folder, a scratch directory.
+pub fn classify_folder(folder: &str) -> Option<FolderProject> {
+    // A Claude Code worktree lives inside the repository it was cut from.
+    let folder = folder
+        .find("/.claude/worktrees/")
+        .map_or(folder, |i| &folder[..i]);
+    if !std::path::Path::new(folder).is_dir() {
+        let name = basename(folder);
+        return (!name.is_empty()).then(|| FolderProject::Name(name.to_string()));
+    }
+    match classify_cwd(folder) {
+        Classified::Project(c) => Some(FolderProject::Repo(c)),
+        Classified::Ambiguous | Classified::NoSignal => None,
+    }
+}
+
+pub fn resolve_folder(conn: &Connection, folder: &FolderProject) -> Result<Option<i64>> {
+    match folder {
+        FolderProject::Repo(c) => resolve(conn, c).map(Some),
+        FolderProject::Name(name) => db::find_project_by_alias(conn, "name", name),
+    }
 }
 
 /// Persist a candidate to a `project_id`. Weak candidates first reconcile to an existing

@@ -148,6 +148,9 @@ pub struct TimelineSegment {
     pub category_color: Option<String>,
     /// Resolved project name, or `None` when none was inferred.
     pub project: Option<String>,
+    /// The AI tool whose session log gave this stretch its project (D79): "claude-code" |
+    /// "codex". `None` when capture inferred the project itself, or there is none.
+    pub project_source: Option<String>,
     /// The focused-window title for this stretch — `None` when empty or blanked for a private
     /// window (D8). Shown in the Timeline expand so a non-project stretch still says what it was.
     pub title: Option<String>,
@@ -558,6 +561,7 @@ impl RawRunBuilder {
             category_name: self.name.clone(),
             category_color: self.color.clone(),
             project,
+            project_source: event.project_source.clone(),
             title: Some(event.window_title.clone()).filter(|t| !t.is_empty()),
             secs: duration(event),
         });
@@ -1630,6 +1634,7 @@ mod tests {
             project_id,
             project_abstain_reason: None,
             is_private: false,
+            project_source: None,
         }
     }
 

@@ -353,3 +353,29 @@ files instead of a fork.
       Mac before publishing: installed over 0.1.6 and opened in Chinese. Migration 10 ran
       (448 → 58 projects, backup `usage.db.pre-0.1.7.bak`). The main window, tray menu and
       glance read right. Not seen in Chinese: the permission notification.
+
+## Projects from AI tools (D79) — branch `feat/agent-projects`
+
+Time in Claude, ChatGPT or a terminal had no project: 965 of the owner's 1,011 hours. The tools'
+own session logs say when a message was sent and in which folder.
+[Impl-plan](impl-plans/2026-12-14-agent-projects.md) · board `design/agent-projects.html`.
+
+- [x] Read Claude Code and Codex logs for message times and folders only, behind a trait
+- [x] The matching rule: within 10 minutes either side; several projects split the stretch
+- [x] `project_source` on the row (migration 11); a shared stretch becomes one row per project
+- [x] Settings group, off by default per tool, with "Fill in past days"
+- [x] A pass every 10 minutes while a tool is on
+- [x] "from Claude Code" on the Timeline's stretch rows
+- [x] English and Simplified Chinese strings
+- [x] Checked on a copy of the owner's database: 320 hours gained a project
+- [x] Seen in a running build against a copy of the database (a separate home folder): the
+      Settings group, both switches, the date appearing once a tool is on, and "Fill in past
+      days" giving 319h 35m a project across 131 days with Claude Code alone
+- [ ] See the Timeline's "from Claude Code" note in a running build (covered by a component
+      test only)
+- [x] `/usageos-review` ([review](reviews/2026-12-14-agent-projects.md): 0 critical, 5 warnings fixed; Codex unavailable)
+- [ ] Correct a stretch's project by hand
+- [ ] The recap names the project when one carries most of the Work
+- [ ] Localhost and dashboards; Cursor
+- Dropped: the onboarding step (owner's call, Settings only)
+
