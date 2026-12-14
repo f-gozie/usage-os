@@ -151,6 +151,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;back
   </section>
 </div>
 
+<!-- "?mine" draws the boards from your own year, exported to design/_local/ (git-ignored). -->
+<script>if(new URLSearchParams(location.search).has('mine'))document.write('<script src="_local/my-year.js"><\/script>');</script>
 <script src="wrapped-year.js"></script>
 <script>
 /* Everything is drawn as a pure function of time: render(t) gives the same frame every time,
@@ -215,7 +217,7 @@ function marker(cx,cy,a,r0,r1,since){            // a hand from the hole to the 
 }
 
 /* Facts, all from the shared year. */
-const first=YEAR[0].date, last=YEAR[YEAR.length-1].date, ONE=YEAR[0];
+const first=YEAR[0].date, last=YEAR[YEAR.length-1].date, ONE=YEAR.slice(0,14).find(d=>d.total>360)||YEAR[0];
 const CATORDER=CATS.map(c=>[c.k,S.byCat[c.k]||0]).filter(c=>c[1]>0).sort((a,b)=>b[1]-a[1]);
 const SPANS=(()=>{let s=CATORDER.map(c=>Math.max(c[1]/S.total,.012));const k=s.reduce((a,b)=>a+b,0);return s.map(x=>x/k);})();
 const MONTHLIST=Object.keys(S.byMonth).map(Number).sort((a,b)=>a-b).map(m=>{const t=topN(S.byMonth[m],1)[0];return {m:MONTHS[m].slice(0,3).toUpperCase(),p:t[0].toUpperCase(),h:hrs(t[1])+'h'};});
@@ -310,14 +312,14 @@ const SCENES=[
   }},
  {name:'Projects',t0:20,t1:24,hold:23.9,what:'The main project of each month, one name per drum hit.',sound:'Ten tom hits over the groove.',
   draw(lt){ bg(INK);
-    let i=0; SLAMS.forEach((s,k)=>{if(lt>=s)i=k;}); const since=lt-SLAMS[i], r=MONTHLIST[Math.min(i,MONTHLIST.length-1)];
+    let i=0; SLAMS.forEach((s,k)=>{if(lt>=s)i=k;}); const since=lt-SLAMS[i], mi=Math.floor(i*MONTHLIST.length/SLAMS.length), r=MONTHLIST[mi];
     const col=ON_INK[['deep','research','comms','personal','breaks'][i%5]], h=380*pop(since,.1,.05);
     g.fillStyle=col; g.fillRect(0,560-h/2,W,h);
     txt('WHAT I WORKED ON',60,104,28,jost(600,{c:MUTED,ls:6}));
     slam(r.m,60,330,150,since,{k:.1});
     slam(r.p,540,560+fit(r.p,960,300)*.36,fit(r.p,960,300),since,{c:INK,a:'center',k:.2});
     slam(r.h,1020,900,150,since,{a:'right',k:.1});
-    MONTHLIST.forEach((_,k)=>{ g.fillStyle=k<=i?FG:TRACK; g.fillRect(60+k*42,990,30,30); });
+    MONTHLIST.forEach((_,k)=>{ g.fillStyle=k<=mi?FG:TRACK; g.fillRect(60+k*42,990,30,30); });
   }},
  {name:'Latest night',t0:24,t1:28,hold:27.1,what:'The beat drops out. The camera closes in on one ring and a marker lands on the time.',sound:'A drone, the clock again, bells. One low hit as the marker lands.',
   draw(lt){ bg(INK);

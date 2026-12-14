@@ -7,7 +7,7 @@ const DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday
 const CATS=[{k:'deep',n:'Work'},{k:'research',n:'Browsing'},{k:'comms',n:'Messaging'},{k:'breaks',n:'Entertainment'},{k:'personal',n:'Personal'}];
 const CATN=Object.fromEntries(CATS.map(c=>[c.k,c.n]));
 const ICON={Zed:'zed',Claude:'claude',Ghostty:'ghostty',Cursor:'cursor',Figma:'figma',TablePlus:'tableplus',Notion:'notion',Xcode:'xcode',
-  Safari:'safari',Slack:'slack',WhatsApp:'whatsapp',Mail:'mail',Telegram:'telegram',Zoom:'zoom','Prime Video':'primevideo',Spotify:'spotify',Messages:'messages',Music:'music'};
+  Safari:'safari','Google Chrome':'chrome','Brave Browser':'brave',iTerm2:'iterm','Visual Studio Code':'vscode',Code:'vscode',Discord:'discord',Telegram:'telegram',Teams:'teams',Slack:'slack',WhatsApp:'whatsapp',Mail:'mail',Telegram:'telegram',Zoom:'zoom','Prime Video':'primevideo',Spotify:'spotify',Messages:'messages',Music:'music'};
 const MS=864e5;
 
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -99,13 +99,20 @@ function stats(days){
       const len=x.e-x.s; d.total+=len; add(d.byCat,x.cat,len); add(S.byCat,x.cat,len); add(S.byApp,x.app,len);
       if(x.site)add(S.bySite,x.site,len);
       if(x.cat==='deep'){ if(x.proj){const m=S.byMonth[d.date.getMonth()]??={};add(m,x.proj,len);add(S.byProj,x.proj,len);} else S.noProj+=len; }
-      if(x.e<=270&&(!latest||x.e>latest.at)) latest={at:x.e,day:d,seg:x};
       if(run&&x.s-run.e<=5){run.e=x.e;add(run.by,x.cat+'|'+(x.site||x.app),len);}
       else{run={s:x.s,e:x.e,by:{[x.cat+'|'+(x.site||x.app)]:len}};}
       if(!longest||run.e-run.s>longest.len) longest={len:run.e-run.s,s:run.s,day:d,by:{...run.by}};
     }
-    const first=d.segs.find(x=>x.s>=270);
-    if(first){S.starts.push(first.s); if(!earliest||first.s<earliest.at)earliest={at:first.s,day:d};}
+    // The night's tail: activity after midnight that a gap of 3h or more separates from the day,
+    // the same rule the daily recap uses (D74). The day starts at whatever follows it.
+    let tail=-1, end=d.segs[0].e;
+    if(d.segs[0].s<360){
+      for(let k=1;k<d.segs.length;k++){ if(d.segs[k].s-end>=180&&end<=600){tail=k-1;break;} end=Math.max(end,d.segs[k].e); }
+      if(tail<0&&end<=360) tail=d.segs.length-1;
+    }
+    if(tail>=0&&(!latest||end>latest.at)) latest={at:end,day:d,seg:d.segs[tail]};
+    const first=d.segs[tail+1];
+    if(first&&first.s>=240){S.starts.push(first.s); if(!earliest||first.s<earliest.at)earliest={at:first.s,day:d};}
     S.total+=d.total;
   }
   const st=[...S.starts].sort((a,b)=>a-b); S.usual=Math.round(st[Math.floor(st.length/2)]/15)*15;
@@ -114,18 +121,23 @@ function stats(days){
   return S;
 }
 
-const TODAY=new Date(2026,11,14);
-const YEAR=makeYear({seed:20261214,start:new Date(2026,2,9),end:TODAY,plant:true,unrecorded:[[602,605],[921,921],[1107,1108]],away:[[808,819]]});
+/* A real year, when one was loaded (see the "?mine" loader in the boards), in the same shape. */
+const MINE=typeof window!=='undefined'&&window.__MY_YEAR__||null;
+const realYear=m=>m.days.map(d=>{const [y,mo,da]=d.d.split('-').map(Number);
+  return {date:new Date(y,mo-1,da),gap:d.g,segs:d.s.map(x=>({s:x[0],e:x[1],cat:m.cats[x[2]],app:m.apps[x[3]],site:x[4]<0?undefined:m.sites[x[4]],proj:x[5]<0?undefined:m.projs[x[5]]}))};});
+const BROWSERS=new Set(['Safari','Google Chrome','Brave Browser','Arc','Firefox','Microsoft Edge']);
+const YEAR=MINE?realYear(MINE):makeYear({seed:20261214,start:new Date(2026,2,9),end:new Date(2026,11,14),plant:true,unrecorded:[[602,605],[921,921],[1107,1108]],away:[[808,819]]});
+const TODAY=YEAR[YEAR.length-1].date;
 const S=stats(YEAR);
-const NEW=makeYear({seed:7,start:new Date(2026,11,2),end:TODAY});
-const TEN=makeYear({seed:11,start:new Date(2026,9,5),end:TODAY,unrecorded:[[1118,1120]]});
+const NEW=makeYear({seed:7,start:new Date(2026,11,2),end:new Date(2026,11,14)});
+const TEN=makeYear({seed:11,start:new Date(2026,9,5),end:new Date(2026,11,14),unrecorded:[[1118,1120]]});
 const FULL=makeYear({seed:3,start:new Date(2026,0,1),end:new Date(2026,11,31),unrecorded:[[310,316]],away:[[801,814],[1224,1231]]});
 [NEW,TEN,FULL].forEach(stats);
 
 /* ───────────────────────── words and numbers ───────────────────────── */
 const hrs=m=>Math.round(m/60).toLocaleString('en-GB');
 const hm=m=>{const h=Math.floor(m/60),r=Math.round(m%60);return h?(r?`${h}h ${r}m`:`${h}h`):`${r}m`;};
-const clock=m=>{const h=Math.floor(m/60)%24,r=m%60;return `${(h%12)||12}${r?':'+String(r).padStart(2,'0'):''}${h<12?'am':'pm'}`;};
+const clock=m=>{m=Math.round(m);const h=Math.floor(m/60)%24,r=m%60;return `${(h%12)||12}${r?':'+String(r).padStart(2,'0'):''}${h<12?'am':'pm'}`;};
 const dlong=d=>`${DOW[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
 const dshort=d=>`${DOW[d.getDay()].slice(0,3)} ${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)}`;
 const pct=(a,b)=>Math.round(a/b*100)+'%';

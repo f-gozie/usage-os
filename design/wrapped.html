@@ -440,7 +440,7 @@ nav.tabs a[aria-current]{color:var(--fg);}
     assistant that runs on your Mac, such as Claude Code or Codex, can open that file and answer
     questions from it. UsageOS itself still talks to nothing. All it would ship is a short guide
     the assistant reads: where the file is, what each table means, and to open it read-only.</p>
-    <div class="term" id="term" aria-label="An example conversation in a terminal"></div>
+    <div class="term" id="term" aria-label="An example conversation in a terminal"><div class="ai">The example conversation is drawn from the made-up year. Open this board without “?mine” to see it.</div></div>
     <div class="notes">
       <div class="note"><b>1 · Questions the app won’t answer</b>“How long did I spend on that project in October?” “When did I last touch the invoices?” The app shows you the day and leaves the asking to you. An assistant can just be asked.</div>
       <div class="note"><b>2 · What you were actually doing</b>The window titles hold it, and rules can’t summarise them. A model can read a month of titles and say “mostly the sign-in rewrite, then two days lost to one bug”. This is the part no built-in screen can do.</div>
@@ -512,6 +512,8 @@ nav.tabs a[aria-current]{color:var(--fg);}
     <span id="tcopied" style="display:block;margin-top:6px;color:var(--c-personal);font-weight:600;"></span></div>
 </div>
 
+<!-- "?mine" draws the boards from your own year, exported to design/_local/ (git-ignored). -->
+<script>if(new URLSearchParams(location.search).has('mine'))document.write('<script src="_local/my-year.js"><\/script>');</script>
 <script src="wrapped-year.js"></script>
 <script>
 let HIDE=false, GROUND='ink';
@@ -710,13 +712,13 @@ const SCREENS=[
  }},
  {t:'Places',r(){
     stage.className='stage';
-    const apps=topN(S.byApp,7).filter(a=>a[0]!=='Safari').slice(0,6), sites=topN(S.bySite,6);
-    const ai=(S.byApp.Claude||0)+(S.byApp.Cursor||0)+(S.bySite['chatgpt.com']||0);
+    const apps=topN(S.byApp,12).filter(a=>!BROWSERS.has(a[0])).slice(0,6), sites=topN(S.bySite,6);
+    const ai=(S.byApp.Claude||0)+(S.byApp.Cursor||0)+(S.byApp.ChatGPT||0)+(S.bySite['chatgpt.com']||0);
     stage.innerHTML=`<div>
         <div class="eb">Places</div>
         <div class="wh">Where you spent it</div>
         <div class="colhead">Apps</div>
-        ${apps.map(([n,v])=>`<div class="prow"><img src="assets/app-icons/${ICON[n]}.png" alt=""><span class="nm">${n}</span><span class="fig" data-count="${Math.round(v/60)}" data-suf="h">${hrs(v)}h</span></div>`).join('')}
+        ${apps.map(([n,v])=>`<div class="prow">${ICON[n]?`<img src="assets/app-icons/${ICON[n]}.png" alt="">`:`<span class="ix">${n[0]}</span>`}<span class="nm">${n}</span><span class="fig" data-count="${Math.round(v/60)}" data-suf="h">${hrs(v)}h</span></div>`).join('')}
       </div>
       <div>
         <div class="colhead">Sites</div>
@@ -825,7 +827,7 @@ drawCards();
 document.getElementById('tHide').addEventListener('change',e=>{HIDE=e.target.checked;projCard(document.getElementById('scProj'));if(SCREENS[at].t==='Projects')go(at,true);});
 
 /* ───────────────────────── section 5: an example conversation ───────────────────────── */
-(function(){
+if(!MINE)(function(){
   const aug=YEAR.filter(d=>d.date.getMonth()===7), P=S.byMonth[7]||{}, [pn,pm]=topN(P,1)[0];
   const days=aug.filter(d=>d.segs.some(x=>x.proj===pn)).length, sites={}, apps={};
   aug.forEach(d=>d.segs.forEach(x=>{if(x.cat==='breaks'&&x.site)add(sites,x.site,x.e-x.s);if(x.proj===pn)add(apps,x.app,x.e-x.s);}));
