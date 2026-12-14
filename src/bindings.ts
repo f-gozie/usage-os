@@ -101,6 +101,19 @@ async getYear(dayStarts: number[], yearEnd: number) : Promise<Result<YearView, A
 }
 },
 /**
+ * The Wrapped (D80): a year as one ring per day, and the facts about it. `days` are the
+ * caller's calendar days, ascending; `year_end` closes the last one. One bounded scan that
+ * reads no window title and no page address; every figure is computed in Rust (hard rule 6).
+ */
+async getWrapped(days: CalendarDay[], yearEnd: number) : Promise<Result<WrappedView, AppError>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_wrapped", { days, yearEnd }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Build the Timeline view — the day's category-runs, each with its inner app-switch
  * segments (D34) — for a `[start_time, end_time]` Unix-second range. Same read-model
  * inputs as `get_day`; numbers in Rust (hard rule 6).
@@ -521,6 +534,22 @@ export type AutomationRequest =
  */
 "no_browser_running"
 /**
+ * One day of the range, as the caller's calendar sees it (the caller owns local time).
+ */
+export type CalendarDay = { 
+/**
+ * Local midnight, Unix seconds.
+ */
+start: number; 
+/**
+ * 1–12.
+ */
+month: number; 
+/**
+ * 0 = Sunday.
+ */
+weekday: number }
+/**
  * A category (the redesign's noun for the legacy `categories` table — the SQL table
  * and column names stay `categories`/`category_id` per D31; only the IPC surface is
  * renamed). `slug` carries the canonical identity (`deep`|`research`|`comms`|`breaks`)
@@ -559,6 +588,14 @@ color: string | null }
  */
 export type CoverageGap = { start: number; end: number }
 /**
+ * A moment on one day: `at_secs` is seconds after that day's midnight.
+ */
+export type DayMoment = { day_start: number; at_secs: number; 
+/**
+ * What was in front then: the category's name and the app or site.
+ */
+category: string | null; place: string | null }
+/**
  * One day's compact summary for the Week view: a mini-dial's arcs plus the two totals
  * the week summary needs. `deep_secs` is carried so "deepest day" is a Rust number (rule 6).
  */
@@ -581,6 +618,7 @@ coverage_known: boolean;
  * Essentially none of the day was watched (the threshold lives in Rust only — rule 6).
  */
 unrecorded: boolean }
+export type DayTotal = { day_start: number; secs: number }
 /**
  * Everything the Day view needs, computed from one day of events.
  */
@@ -603,6 +641,7 @@ unrecorded: boolean }
  * event (`mode = "exclude"`) or record time without title/url (`mode = "private"`).
  */
 export type Exclusion = { id: number; match_type: string; pattern: string; mode: string; created_at: number }
+export type FirstThing = { name: string; days: number }
 /**
  * One user-facing application and (best-effort) its icon as a data-URI PNG.
  */
@@ -621,6 +660,10 @@ icon: string | null;
  * pre-suggest a category in the Uncategorized list — never to auto-assign.
  */
 suggested_slug: string | null }
+/**
+ * The project with the most Work in one month, and the one after it.
+ */
+export type MonthProject = { month: number; project: Place; then: Place | null }
 /**
  * Everything the Month grid needs: one slice per day plus the two facts that are statements,
  * not scores. Deliberately no "busiest day" and no category share — a superlative and a
@@ -650,6 +693,10 @@ export type PermissionState = "granted" | "denied" | "not_determined" |
  */
 export type Permissions = { accessibility: boolean; automation: PermissionState }
 /**
+ * A named app, site or project and the time in it.
+ */
+export type Place = { name: string; secs: number }
+/**
  * A project's share of time *inside* a category-run (shown as a text line, never a bar).
  */
 export type ProjectSlice = { name: string; secs: number }
@@ -658,6 +705,10 @@ export type ProjectSlice = { name: string; secs: number }
  * Models prose (Phase 3) will reuse the same facts behind the `ai` trait.
  */
 export type Recap = { text: string; generated_by: string }
+/**
+ * A stretch of one ring: minutes after midnight, and an index into [`WrappedView::categories`].
+ */
+export type RingRun = { start_min: number; end_min: number; category: number }
 export type Rule = { id: number; category_id: number; 
 /**
  * "site" | "title" | "process" — also the precedence order the matcher uses (D70).
@@ -671,6 +722,7 @@ export type Setting = { key: string; value: string }
  * Which System Settings → Privacy pane a request should open.
  */
 export type SettingsPane = "accessibility" | "automation"
+export type Stretch = { day_start: number; start_secs: number; secs: number; category: string; place: string }
 /**
  * A category-run plus its inner app-switch segments — one expandable Timeline row (D34).
  */
@@ -750,6 +802,56 @@ export type WeekView = { days: DaySlice[]; total_active_secs: number; avg_active
  * Index into `days` of the day with the most Deep-work time, or `None` if there was none.
  */
 deepest_day: number | null }
+export type WrappedDay = { day_start: number; active_secs: number; 
+/**
+ * UsageOS wasn't running (D72), as opposed to a day the Mac wasn't used.
+ */
+unrecorded: boolean; runs: RingRun[] }
+/**
+ * Everything the Wrapped shows. `days` runs from the first day with anything tracked to the
+ * last day that has begun; every figure below is over those days only.
+ */
+export type WrappedView = { days: WrappedDay[]; active_secs: number; days_with_activity: number; 
+/**
+ * Days with nothing tracked, and how many of those UsageOS wasn't running for.
+ */
+empty_days: number; unrecorded_days: number; 
+/**
+ * Longest first. A ring's `category` indexes this list.
+ */
+categories: CategorySlice[]; 
+/**
+ * Browsers are left out: the sites say where that time went.
+ */
+apps: Place[]; app_count: number; sites: Place[]; site_count: number; months: MonthProject[]; project_count: number; 
+/**
+ * Work that had no project.
+ */
+no_project_secs: number; 
+/**
+ * Changes of app or site.
+ */
+switches: number; 
+/**
+ * What was opened first, on the most mornings.
+ */
+first_thing: FirstThing | null; 
+/**
+ * Time with an AI app or site in front.
+ */
+ai_secs: number; biggest_day: DayTotal | null; 
+/**
+ * 0–23: the hour of the day with the most time in it.
+ */
+peak_hour: number | null; 
+/**
+ * Sunday first.
+ */
+weekday_secs: number[]; 
+/**
+ * Seconds after midnight, to the quarter hour: the middle of all the day starts.
+ */
+usual_start_secs: number | null; earliest_start: DayMoment | null; latest_night: DayMoment | null; longest_stretch: Stretch | null }
 /**
  * One day at Year scale: a total, the category split that draws its stacked bar, and whether
  * anything was watching. No runs — a 24 h dial is illegible at a year cell's ~29px, so the
