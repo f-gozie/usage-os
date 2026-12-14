@@ -9,7 +9,7 @@
 
 pub mod matcher;
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs::{self, File};
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
@@ -89,14 +89,6 @@ pub struct Ping {
     pub folder: String,
 }
 
-/// What Settings shows for a tool without reading its logs in full.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Sessions {
-    pub count: u32,
-    /// When the oldest session started.
-    pub since: Option<i64>,
-}
-
 #[derive(Debug, thiserror::Error)]
 #[error("can't read the session logs")]
 pub struct Unreadable;
@@ -104,9 +96,6 @@ pub struct Unreadable;
 /// One tool's logs. A trait so the rest of the feature is testable without real logs.
 pub trait LogSource {
     fn tool(&self) -> Tool;
-    /// The tool has a log folder on this Mac.
-    fn found(&self) -> bool;
-    fn sessions(&self) -> Result<Sessions, Unreadable>;
     /// Every message sent at or after `since`.
     fn pings(&self, since: i64) -> Result<Vec<Ping>, Unreadable>;
 }
@@ -130,24 +119,28 @@ impl FsLogs {
         collect_jsonl(&self.dir, self.tool.log_depth(), &mut out)?;
         Ok(out)
     }
+
+    /// The tool has a log folder on this Mac.
+    pub fn found(&self) -> bool {
+        self.dir.is_dir()
+    }
+
+    /// How many sessions there are. Lists the folder; opens no log.
+    pub fn session_count(&self) -> Result<u32, Unreadable> {
+        Ok(u32::try_from(self.files()?.len()).unwrap_or(u32::MAX))
+    }
+
+    /// When the oldest session began. This opens every log, so it is only for a tool the
+    /// person has turned on.
+    pub fn since(&self) -> Option<i64> {
+        let files = self.files().ok()?;
+        files.iter().filter_map(|f| first_timestamp(f)).min()
+    }
 }
 
 impl LogSource for FsLogs {
     fn tool(&self) -> Tool {
         self.tool
-    }
-
-    fn found(&self) -> bool {
-        self.dir.is_dir()
-    }
-
-    fn sessions(&self) -> Result<Sessions, Unreadable> {
-        let files = self.files()?;
-        let since = files.iter().filter_map(|f| first_timestamp(f)).min();
-        Ok(Sessions {
-            count: u32::try_from(files.len()).unwrap_or(u32::MAX),
-            since,
-        })
     }
 
     fn pings(&self, since: i64) -> Result<Vec<Ping>, Unreadable> {
@@ -210,6 +203,14 @@ struct ClaudeLine {
     /// Present on a tool's output coming back, which is also logged as a "user" line.
     #[serde(rename = "toolUseResult")]
     tool_result: Option<IgnoredAny>,
+    /// Who the line came from. A background task finishing is logged as a "user" line too,
+    /// with a kind other than "human". Older logs have no origin at all.
+    origin: Option<Origin>,
+}
+
+#[derive(Deserialize)]
+struct Origin {
+    kind: Option<String>,
 }
 
 /// A Codex log line. The folder arrives on `session_meta` / `turn_context` lines; the start of
@@ -248,8 +249,7 @@ fn contains(haystack: &[u8], needle: &[u8]) -> bool {
 fn read_claude(path: &Path, since: i64, out: &mut Vec<Ping>) -> std::io::Result<()> {
     for_each_line(path, |line| {
         // Most of a log is the tool talking; parse only lines that can be the person.
-        let head = &line[..line.len().min(400)];
-        if !contains(head, b"\"type\":\"user\"") && !contains(line, b"\"type\":\"user\"") {
+        if !contains(line, b"\"type\":\"user\"") {
             return;
         }
         let Ok(l) = serde_json::from_slice::<ClaudeLine>(line) else {
@@ -259,7 +259,8 @@ fn read_claude(path: &Path, since: i64, out: &mut Vec<Ping>) -> std::io::Result<
             && l.tool_result.is_none()
             && !l.sidechain.unwrap_or(false)
             && !l.meta.unwrap_or(false)
-            && !l.compact.unwrap_or(false);
+            && !l.compact.unwrap_or(false)
+            && l.origin.and_then(|o| o.kind).is_none_or(|k| k == "human");
         if !typed_by_person {
             return;
         }
@@ -385,7 +386,7 @@ pub fn fill(
         return Ok(Filled::default());
     };
 
-    // Reading the logs and asking git about each folder are slow, so both happen unlocked.
+    // Reading the logs and asking git about a folder are slow, so both happen unlocked.
     let mut raw: Vec<(Tool, Ping)> = Vec::new();
     for source in sources {
         match source.pings(earliest - WINDOW_SECS) {
@@ -393,36 +394,41 @@ pub fn fill(
             Err(e) => eprintln!("[AgentLog] {}: {e}", source.tool().key()),
         }
     }
-    let mut folders: HashMap<String, Option<enrich::FolderProject>> = HashMap::new();
-    for (_, ping) in &raw {
-        folders
-            .entry(ping.folder.clone())
-            .or_insert_with(|| enrich::classify_folder(&ping.folder));
+    raw.sort_by_key(|(_, p)| p.at);
+    // Only a folder with a message near some stretch can be given time. The others are never
+    // looked up, so a fill adds no project that gets nothing.
+    let mut near: HashSet<&str> = HashSet::new();
+    for s in &stretches {
+        let lo = raw.partition_point(|(_, p)| p.at < s.start - WINDOW_SECS);
+        let hi = raw.partition_point(|(_, p)| p.at <= s.end + WINDOW_SECS);
+        let close = raw.get(lo..hi).unwrap_or_default();
+        near.extend(close.iter().map(|(_, p)| p.folder.as_str()));
     }
+    let folders: Vec<(&str, Option<enrich::FolderProject>)> = near
+        .into_iter()
+        .map(|folder| (folder, enrich::classify_folder(folder)))
+        .collect();
 
     let conn = db.lock().map_err(|_| FillError::LockPoisoned)?;
-    let mut ids: HashMap<&str, Option<i64>> = HashMap::new();
+    let tx = conn.unchecked_transaction()?;
+    let mut ids: HashMap<&str, i64> = HashMap::new();
     for (folder, candidate) in &folders {
-        let id = match candidate {
-            Some(c) => enrich::resolve_folder(&conn, c)?,
-            None => None,
-        };
-        ids.insert(folder.as_str(), id);
+        let Some(candidate) = candidate else { continue };
+        if let Some(id) = enrich::resolve_folder(&tx, candidate)? {
+            ids.insert(folder, id);
+        }
     }
-    let mut pings: Vec<ProjectPing> = raw
+    let pings: Vec<ProjectPing> = raw
         .iter()
         .filter_map(|(tool, p)| {
-            let project_id = ids.get(p.folder.as_str()).copied().flatten()?;
             Some(ProjectPing {
                 at: p.at,
-                project_id,
+                project_id: *ids.get(p.folder.as_str())?,
                 tool: *tool,
             })
         })
         .collect();
-    pings.sort_by_key(|p| p.at);
 
-    let tx = conn.unchecked_transaction()?;
     let mut filled = Filled::default();
     for s in stretches {
         let pieces = matcher::attribute(s.start, s.end, &pings);
@@ -438,7 +444,7 @@ pub fn fill(
                 source: p.tool.key(),
             })
             .collect();
-        db::apply_project_pieces(&tx, s.id, &rows)?;
+        db::apply_project_pieces(&tx, &s, &rows)?;
         filled.stretches += 1;
         filled.secs += s.end - s.start;
     }
@@ -492,6 +498,8 @@ mod tests {
                 &format!(
                     r#"{{"type":"user","timestamp":"2026-10-09T10:01:00.000Z","cwd":"/Users/x/app","toolUseResult":{{"stdout":"{secret}"}},"message":{{"content":[]}}}}"#
                 ),
+                // A background task reporting back: not the person.
+                r#"{"type":"user","timestamp":"2026-10-09T10:01:30.000Z","cwd":"/Users/x/app","origin":{"kind":"task-notification"},"message":{"content":"x"}}"#,
                 // A sub-agent, an injected note, a summary: not the person.
                 r#"{"type":"user","timestamp":"2026-10-09T10:02:00.000Z","cwd":"/Users/x/app","isSidechain":true,"message":{"content":"x"}}"#,
                 r#"{"type":"user","timestamp":"2026-10-09T10:03:00.000Z","cwd":"/Users/x/app","isMeta":true,"message":{"content":"x"}}"#,
@@ -501,7 +509,14 @@ mod tests {
                     r#"{{"type":"assistant","timestamp":"2026-10-09T10:05:00.000Z","cwd":"/Users/x/app","message":{{"content":"{secret}"}}}}"#
                 ),
                 "not json",
-                r#"{"type":"user","timestamp":"2026-10-09T11:00:00.000Z","cwd":"/Users/x/other","message":{"content":[{"type":"text","text":"hi"}]}}"#,
+                // The same field names one level down belong to the message, not the line.
+                &format!(
+                    r#"{{"type":"assistant","message":{{"type":"user","timestamp":"2026-10-09T10:06:00.000Z","cwd":"{secret}"}}}}"#
+                ),
+                &format!(
+                    r#"{{"type":"user","toolUseResult":{{"cwd":"{secret}"}},"timestamp":"2026-10-09T10:07:00.000Z","cwd":"/Users/x/app","message":{{"cwd":"{secret}"}}}}"#
+                ),
+                r#"{"type":"user","timestamp":"2026-10-09T11:00:00.000Z","cwd":"/Users/x/other","origin":{"kind":"human"},"message":{"content":[{"type":"text","text":"hi"}]}}"#,
             ],
         );
         let logs = FsLogs::new(Tool::ClaudeCode, &home);
@@ -522,8 +537,8 @@ mod tests {
         );
         // Nothing a ping carries can hold what was typed or what came back.
         assert!(!format!("{pings:?}").contains(secret));
-        let s = logs.sessions().expect("readable");
-        assert_eq!((s.count, s.since), (1, parse_utc("2026-10-09T10:00:00Z")));
+        assert_eq!(logs.session_count().expect("readable"), 1);
+        assert_eq!(logs.since(), parse_utc("2026-10-09T10:00:00Z"));
         // `since` drops older messages.
         assert_eq!(
             logs.pings(parse_utc("2026-10-09T10:30:00Z").expect("ts"))
@@ -562,6 +577,7 @@ mod tests {
                 },
             ]
         );
+        assert!(!format!("{pings:?}").contains("SECRET"));
         let _ = fs::remove_dir_all(&home);
     }
 
@@ -569,15 +585,6 @@ mod tests {
     impl LogSource for FakeLogs {
         fn tool(&self) -> Tool {
             Tool::ClaudeCode
-        }
-        fn found(&self) -> bool {
-            true
-        }
-        fn sessions(&self) -> Result<Sessions, Unreadable> {
-            Ok(Sessions {
-                count: 1,
-                since: None,
-            })
         }
         fn pings(&self, since: i64) -> Result<Vec<Ping>, Unreadable> {
             Ok(self.0.iter().filter(|p| p.at >= since).cloned().collect())

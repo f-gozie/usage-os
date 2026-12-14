@@ -44,7 +44,13 @@ export function AgentProjectsSettings() {
       ...state,
       tools: state.tools.map((x) => (x.tool === tool.tool ? { ...x, enabled } : x)),
     });
-    void setAgentToolEnabled(tool.tool, enabled).catch(() => undefined);
+    // Read it back either way: a failed switch shows as off again, and a tool that is now on
+    // gains the date its logs go back to.
+    void setAgentToolEnabled(tool.tool, enabled)
+      .catch(() => undefined)
+      .then(getAgentProjects)
+      .then(setState)
+      .catch(() => undefined);
   };
 
   const fillIn = () => {
@@ -72,7 +78,7 @@ export function AgentProjectsSettings() {
   return (
     <SettingGroup title={t.title} meta={found.length === 0 ? undefined : on ? t.on : t.off}>
       <div className="px-4 py-3.5 text-xs leading-normal text-muted">
-        <p className="max-w-[78ch]">{t.intro}</p>
+        <p className="max-w-[52ch]">{t.intro}</p>
       </div>
       {found.length === 0 ? (
         <SettingRow label={t.noneLabel} description={t.noneDescription} />

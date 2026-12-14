@@ -496,7 +496,7 @@ found: boolean;
  */
 readable: boolean; sessions: number; 
 /**
- * When its oldest session began (Unix seconds).
+ * When its oldest session began (Unix seconds). `None` while the tool is off.
  */
 since: number | null; enabled: boolean }
 /**

@@ -18,7 +18,7 @@ To use it, give your assistant this file and ask your question.
 
 - Path: `~/Library/Application Support/com.usageos.app/usage.db` (SQLite).
 - Open it **read-only**: `sqlite3 -readonly "<path>" "<query>"`. Never write to it, never copy it
-  somewhere else, never open the `.bak` files beside it. The app may be running; reading is safe.
+  somewhere else, never open any other file beside it. The app may be running; reading is safe.
 
 ### What a row is
 
@@ -31,7 +31,7 @@ To use it, give your assistant this file and ask your question.
 | `window_title` | The window's title. Often empty: see below. |
 | `site` | For a browser window, the site's host (`github.com`). Often null even in a browser, and `newtab` and `localhost` show up as sites. Null otherwise. |
 | `url` | The full page address. Treat as private. |
-| `category_id` | Joins `categories.id`; `categories.name` is the kind of activity (Work, Browsing, Messaging, Entertainment, Personal, plus any the person added). Null means uncategorised. |
+| `category_id` | Joins `categories.id`; `categories.name` is the kind of activity (Work, Browsing, Messaging, Entertainment and Personal on a new install; older databases may still say Deep work, Research, Comms and Breaks; plus any the person added). Null means uncategorised. |
 | `project_id` | Joins `projects.id`; `projects.display_name` is the project. Null means no project, and that is most rows. See “Projects cover very little” below. |
 | `project_source` | Set when the project was filled in from an AI tool's session log (`claude-code`, `codex`) rather than seen at the time. Null otherwise. |
 | `is_idle` | Count only rows where `is_idle = 0`. |
@@ -39,15 +39,17 @@ To use it, give your assistant this file and ask your question.
 
 Facts that change answers:
 
-- **One long sitting is many rows.** A row is at most about an hour, and every switch of window
-  starts a new one. Sum durations; never count rows.
+- **One long sitting is many rows.** Every switch of window starts a new row, and a row can run
+  for hours. Sum durations; never count rows.
 - **A row can cross midnight.** For exact per-day totals, clip each row to the day. For monthly or
   yearly totals the difference is negligible.
 - **An empty `window_title` is not a mistake.** It means a Private app, a private browser window,
   or a title the Mac would not give. Whole months can be mostly empty. Do not guess what was in
   it; before summarising a period from titles, check how many of its hours have one and say so.
-- **Projects cover very little.** A project is only known when a code editor or terminal named
-  it. Time in AI assistants (Claude, ChatGPT), browsers and everything else usually has none, so
+- **Projects can cover very little.** A project is known when a code editor, a terminal or a
+  GitHub page named it, or when it was filled in from an AI tool's session log (`project_source`
+  says which). If that feature is off, time in AI assistants (Claude, ChatGPT) has none, and
+  browsers and everything else usually have none either, so
   "hours per project" can be a small fraction of the real work. Always give the hours with no
   project alongside. The same project can also appear under two spellings (`usage-os`,
   `usage_os`): add them together when they are plainly the same, and say you did.

@@ -42,7 +42,7 @@ pub fn attribute(start: i64, end: i64, pings: &[ProjectPing]) -> Vec<Piece> {
     let lo = pings.partition_point(|p| p.at < start - WINDOW_SECS);
     let hi = pings.partition_point(|p| p.at <= end + WINDOW_SECS);
     let mut shares: Vec<Share> = Vec::new();
-    for p in &pings[lo..hi] {
+    for p in pings.get(lo..hi).unwrap_or_default() {
         let i = match shares.iter().position(|s| s.project_id == p.project_id) {
             Some(i) => i,
             None => {
@@ -59,14 +59,19 @@ pub fn attribute(start: i64, end: i64, pings: &[ProjectPing]) -> Vec<Piece> {
         shares[i].sum_at += p.at;
         shares[i].codex += i64::from(p.tool == Tool::Codex);
     }
-    let Some(busiest) = shares.iter().map(|s| s.count).max() else {
+    // The busiest project, the earlier one on a tie.
+    let Some(busiest) = shares
+        .iter()
+        .min_by_key(|s| (-s.count, s.sum_at / s.count))
+        .map(|s| s.project_id)
+    else {
         return Vec::new();
     };
 
     let dur = end - start;
     let total: i64 = shares.iter().map(|s| s.count).sum();
     // Keep the shares big enough to be a row of their own; the busiest always stays.
-    shares.retain(|s| s.count == busiest || dur * s.count / total >= MIN_PIECE_SECS);
+    shares.retain(|s| s.project_id == busiest || dur * s.count / total >= MIN_PIECE_SECS);
     shares.sort_by_key(|s| (s.sum_at / s.count, s.project_id));
 
     let kept: i64 = shares.iter().map(|s| s.count).sum();
@@ -179,11 +184,15 @@ mod tests {
     }
 
     #[test]
-    fn a_short_stretch_with_two_equal_projects_still_gets_one() {
+    fn a_stretch_too_short_to_share_goes_to_one_project() {
+        // Two projects, one message each, over 40 seconds: the earlier one takes it all.
         let pings = [ping(10_000, 1), ping(10_020, 2)];
         let pieces = attribute(10_000, 10_040, &pings);
-        assert_eq!(pieces.iter().map(|p| p.end - p.start).sum::<i64>(), 40);
-        assert!(!pieces.is_empty());
+        assert_eq!(pieces.len(), 1);
+        assert_eq!(
+            (pieces[0].project_id, pieces[0].start, pieces[0].end),
+            (1, 10_000, 10_040)
+        );
     }
 
     #[test]

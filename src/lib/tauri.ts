@@ -255,6 +255,15 @@ export async function restartApp(): Promise<void> {
 }
 
 /** Whether UsageOS starts at login (reads the LaunchAgent — the system is the source of truth). */
+export async function getLaunchAtLogin(): Promise<boolean> {
+  return unwrap(await commands.getLaunchAtLogin());
+}
+
+/** Register / unregister the start-at-login LaunchAgent. */
+export async function setLaunchAtLogin(on: boolean): Promise<void> {
+  unwrap(await commands.setLaunchAtLogin(on));
+}
+
 // --- Projects from AI tools (D79) ---
 
 export async function getAgentProjects(): Promise<AgentProjects> {
@@ -268,13 +277,4 @@ export async function setAgentToolEnabled(tool: Tool, enabled: boolean): Promise
 /** Match every recorded day against the logs. Takes a while on a long history. */
 export async function fillInAgentProjects(): Promise<AgentProjects> {
   return unwrap(await commands.fillInAgentProjects());
-}
-
-export async function getLaunchAtLogin(): Promise<boolean> {
-  return unwrap(await commands.getLaunchAtLogin());
-}
-
-/** Register / unregister the start-at-login LaunchAgent. */
-export async function setLaunchAtLogin(on: boolean): Promise<void> {
-  unwrap(await commands.setLaunchAtLogin(on));
 }

@@ -212,15 +212,16 @@ export const settings = {
     on: "On",
     off: "Off",
     intro:
-      "Claude and terminals don’t say which project you’re in, so that time shows up with no project. Some AI coding tools keep a log on your Mac of when each session ran and which folder it was in. UsageOS can use that to put the time under the right project. It reads only the time and the folder, never what you wrote or what came back, and it all stays on your Mac.",
+      "Claude and terminals don’t say which project you’re in, so that time shows up with no project. Some AI coding tools keep a log on your Mac of when each session ran and which folder it was in. UsageOS can use that to put the time under the right project. It reads only the time and the folder, never what you typed or what the tool replied, and it all stays on your Mac.",
     toolName: { "claude-code": "Claude Code", codex: "Codex" },
     use: (name: string) => `Use ${name}`,
     found: (sessions: number, since: string) =>
-      `Found on this Mac · ${sessions} sessions since ${since}`,
-    foundNoDate: (sessions: number) => `Found on this Mac · ${sessions} sessions`,
+      `Found on this Mac · ${sessions} ${sessions === 1 ? "session" : "sessions"} since ${since}`,
+    foundNoDate: (sessions: number) =>
+      `Found on this Mac · ${sessions} ${sessions === 1 ? "session" : "sessions"}`,
     unreadable: (name: string) =>
       `Can’t read ${name}’s logs. They may have moved or been cleared. What’s already filled in stays.`,
-    noneLabel: "No supported tools on this Mac",
+    noneLabel: "No AI coding tools found on this Mac",
     noneDescription: "Works with Claude Code and Codex. If you install one later, it shows up here.",
     fill: "Fill in past days",
     fillDescription: (since: string) =>
@@ -229,8 +230,8 @@ export const settings = {
     fillTurnOnFirst: "Turn a tool on first.",
     filling: "Filling in… This can take a minute.",
     filled: (days: number, duration: string) =>
-      `${days} days filled in, and ${duration} now have a project. Older logs get cleared by the tools themselves; what’s filled in stays.`,
-    fillFailed: "Couldn’t fill in just now. Try again.",
+      `So far, ${days} ${days === 1 ? "day has" : "days have"} had time filled in, and ${duration} now has a project. The tools delete their own old logs after a while; what’s filled in here stays.`,
+    fillFailed: "Couldn’t fill in just now.",
     fillButton: "Fill in",
     tryAgain: "Try again",
   },

@@ -8,8 +8,9 @@
 pub mod db;
 // The observation boundary (hard rule 5): all native/objc2 code behind the `CaptureSource` trait.
 pub mod capture;
-// Turns raw capture signals into stored facts (site, project — D30).
+// Gives project-less AI-app and terminal time a project from the tools' session logs (D79).
 mod agentlog;
+// Turns raw capture signals into stored facts (site, project — D30).
 mod enrich;
 // The forward-only SQL migration runner; paired with the crate-root `migrations/` dir.
 mod migrations;
@@ -603,7 +604,7 @@ pub struct AgentTool {
     /// False when the folder is there but can't be read.
     pub readable: bool,
     pub sessions: u32,
-    /// When its oldest session began (Unix seconds).
+    /// When its oldest session began (Unix seconds). `None` while the tool is off.
     pub since: Option<i64>,
     pub enabled: bool,
 }
@@ -627,28 +628,31 @@ fn agent_tool_enabled(conn: &Connection, tool: agentlog::Tool) -> Result<bool, r
 }
 
 fn agent_projects(db: &DbState, home: &std::path::Path) -> Result<AgentProjects, AppError> {
-    use agentlog::LogSource;
-    // Counting sessions reads the disk, so it happens before the lock is taken.
-    let logs: Vec<(agentlog::Tool, bool, Option<agentlog::Sessions>)> = agentlog::Tool::ALL
-        .into_iter()
-        .map(|tool| {
-            let logs = agentlog::FsLogs::new(tool, home);
-            let found = logs.found();
-            (tool, found, found.then(|| logs.sessions().ok()).flatten())
-        })
-        .collect();
-    let conn = db.lock().map_err(|_| AppError::LockPoisoned)?;
-    let mut tools = Vec::with_capacity(logs.len());
-    for (tool, found, sessions) in logs {
+    let mut enabled = Vec::with_capacity(agentlog::Tool::ALL.len());
+    {
+        let conn = db.lock().map_err(|_| AppError::LockPoisoned)?;
+        for tool in agentlog::Tool::ALL {
+            enabled.push(agent_tool_enabled(&conn, tool)?);
+        }
+    }
+    // The disk work happens with the lock released.
+    let mut tools = Vec::with_capacity(enabled.len());
+    for (tool, enabled) in agentlog::Tool::ALL.into_iter().zip(enabled) {
+        let logs = agentlog::FsLogs::new(tool, home);
+        let found = logs.found();
+        let count = found.then(|| logs.session_count().ok()).flatten();
+        // Until the person turns a tool on, its logs are counted but never opened.
+        let since = (enabled && count.is_some()).then(|| logs.since()).flatten();
         tools.push(AgentTool {
             tool,
             found,
-            readable: sessions.is_some(),
-            sessions: sessions.map_or(0, |s| s.count),
-            since: sessions.and_then(|s| s.since),
-            enabled: agent_tool_enabled(&conn, tool)?,
+            readable: count.is_some(),
+            sessions: count.unwrap_or(0),
+            since,
+            enabled,
         });
     }
+    let conn = db.lock().map_err(|_| AppError::LockPoisoned)?;
     let filled = db::filled_totals(&conn)?;
     Ok(AgentProjects {
         tools,
@@ -689,11 +693,15 @@ fn run_agent_fill(
 /// Which AI tools are on this Mac, which are turned on, and how much has been filled in.
 #[tauri::command]
 #[specta::specta]
-fn get_agent_projects(
+async fn get_agent_projects(
     app: tauri::AppHandle,
-    db: State<DbState>,
+    db: State<'_, DbState>,
 ) -> Result<AgentProjects, AppError> {
-    agent_projects(&db, &home_dir(&app)?)
+    let home = home_dir(&app)?;
+    let db = db.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || agent_projects(&db, &home))
+        .await
+        .map_err(|e| AppError::AgentLog(e.to_string()))?
 }
 
 #[tauri::command]
@@ -1324,8 +1332,9 @@ pub fn run() {
             if let Ok(home) = app.path().home_dir() {
                 let db = db_conn.clone();
                 std::thread::spawn(move || {
-                    // Each pass picks up where the last one stopped, so a quiet stretch costs
-                    // one small query and no log reading.
+                    // Each pass starts an hour before the last one began: a row is only settled
+                    // once the matching window has passed, so the overlap re-checks the newest.
+                    // With nothing left to match, a pass is one small query and no log reading.
                     let mut done = db::now_unix() - 2 * 86_400;
                     loop {
                         std::thread::sleep(Duration::from_secs(10 * 60));
