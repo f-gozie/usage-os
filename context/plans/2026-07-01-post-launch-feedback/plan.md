@@ -368,7 +368,11 @@ own session logs say when a message was sent and in which folder.
 - [x] "from Claude Code" on the Timeline's stretch rows
 - [x] English and Simplified Chinese strings
 - [x] Checked on a copy of the owner's database: 320 hours gained a project
-- [ ] See it in the running app (needs a database the installed 0.1.7 isn't using)
+- [x] Seen in a running build against a copy of the database (a separate home folder): the
+      Settings group, both switches, the date appearing once a tool is on, and "Fill in past
+      days" giving 319h 35m a project across 131 days with Claude Code alone
+- [ ] See the Timeline's "from Claude Code" note in a running build (covered by a component
+      test only)
 - [x] `/usageos-review` ([review](reviews/2026-12-14-agent-projects.md): 0 critical, 5 warnings fixed; Codex unavailable)
 - [ ] Correct a stretch's project by hand
 - [ ] The recap names the project when one carries most of the Work

@@ -49,7 +49,8 @@ None. No message content can reach the database, the IPC or stderr: the reader's
 `cargo fmt` only.
 
 ## Manual TODO
-- [ ] See the Settings group and the Timeline note in a running build.
+- [x] The Settings group and "Fill in past days" in a running build, against a copy of the database.
+- [ ] The Timeline note in a running build (component test only so far).
 - [ ] Correcting a filled stretch by hand (the feature's one real gap).
 
 ## Definition of Done
