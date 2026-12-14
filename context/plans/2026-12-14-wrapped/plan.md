@@ -36,12 +36,22 @@ Dates matter: the row in the Calendar shows from 1 December to 31 January.
   so its figure is a little higher.
 - The night's tail here ends by 10am (the board's rule); the daily recap's ends by 5am.
 
-### 2. The screens (React)
-- [ ] Port the film's `render(t)` to a canvas component; one scene at a time with Next
-- [ ] The row above the year grid, shown 1 December to 31 January, hidden under seven tracked days
-- [ ] Skip a screen that has nothing to say (no projects, site names off)
-- [ ] Reduced motion: each scene as a still
-- [ ] Strings in `src/locales/` for both languages
+### 2. The screens (React) — done on `feat/wrapped`
+- [x] `src/lib/wrapped/film.ts`: the film's scenes ported to a typed engine that draws from the
+      Rust view; `WrappedStage` plays one scene at a time with Back and Next
+- [x] The film's colours in the app too (owner's call, D80 addendum 2)
+- [x] The row above the year grid, in December for this year and January for the last, hidden
+      under seven tracked days; it opens as `2026 → Wrapped`
+- [x] A scene with nothing to say is left out (no projects, no sites, no night, no first thing)
+- [x] Reduced motion: each scene's resting frame straight away
+- [x] Each scene's content is the canvas's accessible name
+- [x] Strings in `src/locales/` for both languages
+- [x] Seen in a running build against a copy of the owner's database: the row, opening it, and
+      stepping through scenes. The pixels were checked by drawing the real view through the
+      engine in a browser.
+- [ ] The data screens from the board that the film doesn't have: apps and sites as lists,
+      "A few more things", the four days, and the opening guess
+- [ ] A sound decision for the app (silent today)
 
 ### 3. Keeping it
 - [ ] Save a card as a picture (canvas to PNG, written through a save dialog)

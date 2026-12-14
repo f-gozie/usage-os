@@ -45,6 +45,8 @@ Every screen is driven by CSS variables on `[data-theme]`. Exact values (the con
 
 **Category → colour (the dial / legend / ledger / timeline):** Work → `--c-deep` · Browsing → `--c-research` · Messaging → `--c-comms` · Entertainment → `--c-breaks` · Personal → `--c-personal`. Idle = faint `--track`. (Token names keep the original slugs — D46/D47 — so they don't drift when display names change.)
 
+**The one exception: the Wrapped (D80).** It draws on a canvas in its own fixed colours, the same in every theme: the five category colours lifted (`#4C7DFF` `#FF4A3D` `#FFD01F` `#EDE8DA` `#3EE08B` on ink `#0B0B0B`; `#1F4FE6` `#F0281C` `#F7B500` `#0B0B0B` `#17A75C` on paper `#F5F1E6`). They live in `src/lib/wrapped/film.ts` and nowhere else.
+
 ### R77 — resolved (Option A, locked)
 
 The locked Comms yellow `#F2BC0C` fails WCAG 1.4.11 non-text contrast on paper (1.47:1). Resolution **A** (chosen over "darken to mustard" and "outline only"):
