@@ -41,7 +41,7 @@ const DEEP_SLUG: &str = "deep";
 /// Shown for active time with no resolved project (D30/D34 — never a guessed project).
 const NO_PROJECT: &str = "No project";
 
-fn other_name() -> String {
+pub(crate) fn other_name() -> String {
     crate::locale::current().text().uncategorized.to_string()
 }
 
@@ -1287,9 +1287,13 @@ const BROWSER_APPS: &[&str] = &[
     "DuckDuckGo",
 ];
 
+pub(crate) fn is_browser(app: &str) -> bool {
+    BROWSER_APPS.contains(&app)
+}
+
 /// App names can carry invisible direction marks (WhatsApp's starts with U+200E); a recap
 /// sentence must not.
-fn clean_label(name: &str) -> String {
+pub(crate) fn clean_label(name: &str) -> String {
     name.chars()
         .filter(|c| {
             !matches!(c, '\u{200B}'..='\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}' | '\u{FEFF}')

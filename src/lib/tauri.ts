@@ -5,6 +5,7 @@ import { commands } from '../bindings';
 import type {
   ActivityLog,
   AgentProjects,
+  CalendarDay,
   AppError,
   AutomationRequest,
   Category,
@@ -22,6 +23,7 @@ import type {
   UncategorizedApp,
   WatcherStatus,
   WeekView,
+  WrappedView,
   YearView,
 } from '../bindings';
 
@@ -29,6 +31,8 @@ export type {
   ActivityLog,
   AgentProjects,
   AgentTool,
+  CalendarDay,
+  WrappedView,
   AppError,
   AutomationRequest,
   Category,
@@ -97,6 +101,11 @@ export async function getYear(dayStarts: number[], yearEnd: number): Promise<Yea
 }
 
 /** The computed Timeline view: the day's category-runs + their app-switch segments. */
+/** The Wrapped (D80): a year as rings and the facts about it. `days` are local calendar days. */
+export async function getWrapped(days: CalendarDay[], yearEnd: number): Promise<WrappedView> {
+  return unwrap(await commands.getWrapped(days, yearEnd));
+}
+
 export async function getTimeline(startTime: number, endTime: number): Promise<TimelineView> {
   return unwrap(await commands.getTimeline(startTime, endTime));
 }

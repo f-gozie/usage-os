@@ -16,6 +16,8 @@ mod enrich;
 mod migrations;
 // The pure read-time layer that turns a day's events into the view the dial renders (hard rule 6).
 mod rollup;
+// The Wrapped's numbers: a year as rings and the facts about it (D80).
+mod wrapped;
 // Installed-app catalog + offline icon extraction, isolated like the other native surfaces.
 mod apps;
 // macOS capture permissions (Accessibility + Automation) surfaced to onboarding + Settings.
@@ -333,19 +335,7 @@ fn get_year(
     let (categories, _projects) = load_lookup_maps(&conn)?;
     let totals = db::get_day_category_totals(&conn, &day_starts, year_end)?;
 
-    let first_coverage = db::first_coverage_start(&conn)?;
-    let now = db::now_unix();
-    let year_start = day_starts.first().copied().unwrap_or(year_end);
-    let spans = db::get_coverage(&conn, year_start, year_end, now)?;
-
-    let mut unwatched = Vec::with_capacity(day_starts.len());
-    let mut known = Vec::with_capacity(day_starts.len());
-    for (i, &start) in day_starts.iter().enumerate() {
-        let end = day_starts.get(i + 1).copied().unwrap_or(year_end);
-        let gaps = db::coverage_gaps(&spans, start, end, now, first_coverage);
-        unwatched.push(db::unwatched_secs(&gaps));
-        known.push(first_coverage.is_some_and(|f| f < end));
-    }
+    let (unwatched, known) = unwatched_by_day(&conn, &day_starts, year_end)?;
 
     Ok(rollup::build_year_view(
         &day_starts,
@@ -353,6 +343,57 @@ fn get_year(
         &categories,
         &unwatched,
         &known,
+    ))
+}
+
+/// For each day: the seconds UsageOS wasn't running, and whether the coverage log reaches it.
+fn unwatched_by_day(
+    conn: &Connection,
+    day_starts: &[i64],
+    range_end: i64,
+) -> Result<(Vec<i64>, Vec<bool>), AppError> {
+    let first_coverage = db::first_coverage_start(conn)?;
+    let now = db::now_unix();
+    let range_start = day_starts.first().copied().unwrap_or(range_end);
+    let spans = db::get_coverage(conn, range_start, range_end, now)?;
+
+    let mut unwatched = Vec::with_capacity(day_starts.len());
+    let mut known = Vec::with_capacity(day_starts.len());
+    for (i, &start) in day_starts.iter().enumerate() {
+        let end = day_starts.get(i + 1).copied().unwrap_or(range_end);
+        let gaps = db::coverage_gaps(&spans, start, end, now, first_coverage);
+        unwatched.push(db::unwatched_secs(&gaps));
+        known.push(first_coverage.is_some_and(|f| f < end));
+    }
+    Ok((unwatched, known))
+}
+
+/// The Wrapped (D80): a year as one ring per day, and the facts about it. `days` are the
+/// caller's calendar days, ascending; `year_end` closes the last one. One bounded scan that
+/// reads no window title and no page address; every figure is computed in Rust (hard rule 6).
+#[tauri::command]
+#[specta::specta]
+fn get_wrapped(
+    db: State<DbState>,
+    days: Vec<wrapped::CalendarDay>,
+    year_end: i64,
+) -> Result<wrapped::WrappedView, AppError> {
+    let Some(first) = days.first() else {
+        return Ok(wrapped::WrappedView::default());
+    };
+    let conn = db.lock().map_err(|_| AppError::LockPoisoned)?;
+    let (categories, projects) = load_lookup_maps(&conn)?;
+    let rows = db::get_wrapped_rows(&conn, first.start, year_end)?;
+    let day_starts: Vec<i64> = days.iter().map(|d| d.start).collect();
+    let (unwatched, _known) = unwatched_by_day(&conn, &day_starts, year_end)?;
+    Ok(wrapped::build_wrapped(
+        &days,
+        year_end,
+        &rows,
+        &categories,
+        &projects,
+        &unwatched,
+        db::now_unix(),
     ))
 }
 
@@ -1132,6 +1173,7 @@ fn make_builder() -> Builder<tauri::Wry> {
         get_week,
         get_month,
         get_year,
+        get_wrapped,
         get_timeline,
         get_categories,
         create_category,

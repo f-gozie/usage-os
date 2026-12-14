@@ -144,6 +144,41 @@ pub fn get_activity_logs(
     Ok(logs)
 }
 
+/// What the Wrapped needs from a row: when, which app and site, which category and project.
+/// No window title and no page address.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WrappedRow {
+    pub start: i64,
+    pub end: i64,
+    pub process_name: String,
+    pub category_id: Option<i64>,
+    pub site: Option<String>,
+    pub project_id: Option<i64>,
+}
+
+/// Every active row overlapping `[start, end)`, clipped to it, oldest first. One bounded scan,
+/// as for the Year view.
+pub fn get_wrapped_rows(conn: &Connection, start: i64, end: i64) -> Result<Vec<WrappedRow>> {
+    let scan_lo = start.saturating_sub(MAX_SPAN_LOOKBACK_SECS);
+    let mut stmt = conn.prepare(
+        "SELECT start_time, end_time, process_name, category_id, site, project_id
+         FROM activity_logs
+         WHERE start_time >= ?1 AND start_time < ?3 AND end_time > ?2 AND is_idle = 0
+         ORDER BY start_time ASC",
+    )?;
+    let rows = stmt.query_map([scan_lo, start, end], |row| {
+        Ok(WrappedRow {
+            start: row.get::<_, i64>(0)?.max(start),
+            end: row.get::<_, i64>(1)?.min(end),
+            process_name: row.get(2)?,
+            category_id: row.get(3)?,
+            site: row.get(4)?,
+            project_id: row.get(5)?,
+        })
+    })?;
+    rows.collect()
+}
+
 /// One day's total for one category, as the Year view needs it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DayCategoryTotal {

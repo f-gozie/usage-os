@@ -21,21 +21,37 @@ Dates matter: the row in the Calendar shows from 1 December to 31 January.
 
 ## To build
 
-### 1. The numbers (Rust)
-- [ ] `get_wrapped(year)` read-model in `rollup.rs`: per-day segments for the rings, totals by
+### 1. The numbers (Rust) — done on `feat/wrapped`
+- [x] `get_wrapped(days, year_end)` in `src-tauri/src/wrapped.rs`: per-day rings, totals by
       category, top apps and sites, the main project per month, usual start, earliest start,
       latest night, longest stretch, days with nothing tracked and days not running; switches
       between apps and sites, the first thing opened, time with an AI app or site in front,
-      the biggest day, the busiest hour, totals by weekday. One
-      bounded scan, like `get_year`. Every figure computed in Rust (hard rule 6).
-- [ ] Tests for each figure, including the night rule and a year with gaps
+      the biggest day, the busiest hour, totals by weekday. One bounded scan
+      (`db::get_wrapped_rows`, no titles, no addresses). Every figure computed in Rust.
+- [x] Eight tests, one per group of figures, including the night rule and a row across midnight
+- [x] Checked against the owner's year on a copy of the database: the figures match the board,
+      and the whole view builds in under 0.2 seconds from 70,000 rows
+- The caller passes each day with its month and weekday, since Rust has no calendar.
+- "Switches" counts changes of app or site. The board's count also included changes of project,
+  so its figure is a little higher.
+- The night's tail here ends by 10am (the board's rule); the daily recap's ends by 5am.
 
-### 2. The screens (React)
-- [ ] Port the film's `render(t)` to a canvas component; one scene at a time with Next
-- [ ] The row above the year grid, shown 1 December to 31 January, hidden under seven tracked days
-- [ ] Skip a screen that has nothing to say (no projects, site names off)
-- [ ] Reduced motion: each scene as a still
-- [ ] Strings in `src/locales/` for both languages
+### 2. The screens (React) — done on `feat/wrapped`
+- [x] `src/lib/wrapped/film.ts`: the film's scenes ported to a typed engine that draws from the
+      Rust view; `WrappedStage` plays one scene at a time with Back and Next
+- [x] The film's colours in the app too (owner's call, D80 addendum 2)
+- [x] The row above the year grid, in December for this year and January for the last, hidden
+      under seven tracked days; it opens as `2026 → Wrapped`
+- [x] A scene with nothing to say is left out (no projects, no sites, no night, no first thing)
+- [x] Reduced motion: each scene's resting frame straight away
+- [x] Each scene's content is the canvas's accessible name
+- [x] Strings in `src/locales/` for both languages
+- [x] Seen in a running build against a copy of the owner's database: the row, opening it, and
+      stepping through scenes. The pixels were checked by drawing the real view through the
+      engine in a browser.
+- [ ] The data screens from the board that the film doesn't have: apps and sites as lists,
+      "A few more things", the four days, and the opening guess
+- [ ] A sound decision for the app (silent today)
 
 ### 3. Keeping it
 - [ ] Save a card as a picture (canvas to PNG, written through a save dialog)
