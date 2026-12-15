@@ -833,9 +833,13 @@ so_far: boolean;
  */
 project: Place | null; then: Place | null; 
 /**
- * The app with the most time, browsers left out, and the site.
+ * The app with the most time, browsers left out.
  */
-app: Place | null; site: Place | null }
+app: Place | null; 
+/**
+ * Time in a browser, and the site with the most of it.
+ */
+browser_secs: number; site: Place | null }
 /**
  * Everything the Wrapped shows. `days` runs from the first day with anything tracked to the
  * last day that has begun; every figure below is over those days only.

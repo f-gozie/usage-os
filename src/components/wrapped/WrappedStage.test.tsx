@@ -52,7 +52,7 @@ function withCanvas() {
   );
 }
 
-const MONTH = { then: null, app: { name: "Zed", secs: 3600 }, site: null, so_far: false };
+const MONTH = { then: null, app: { name: "Zed", secs: 3600 }, browser_secs: 0, site: null, so_far: false };
 const WITH_MONTHS: WrappedView = {
   ...VIEW,
   months: [

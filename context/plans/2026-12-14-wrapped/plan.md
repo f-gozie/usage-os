@@ -61,6 +61,7 @@ picture (PR #59) is not in it.
       numbers were run against a copy of the owner's database (the months add up to the year);
       the drawing was checked in a browser with made-up data. Shipped in the signed 0.1.8 build
       the owner installed; no one else has seen it running.
+- [x] The month's site corner shows browser time with the top site under it (D80 addendum 5)
 - [ ] The data screens from the board that the film doesn't have: apps and sites as lists,
       "A few more things", the four days, and the opening guess
 - [ ] A sound decision for the app (silent today)

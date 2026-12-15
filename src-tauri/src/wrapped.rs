@@ -91,8 +91,10 @@ pub struct WrappedMonth {
     /// The project with the most Work, and the one after it.
     pub project: Option<Place>,
     pub then: Option<Place>,
-    /// The app with the most time, browsers left out, and the site.
+    /// The app with the most time, browsers left out.
     pub app: Option<Place>,
+    /// Time in a browser, and the site with the most of it.
+    pub browser_secs: i64,
     pub site: Option<Place>,
 }
 
@@ -577,6 +579,12 @@ pub fn build_wrapped(
                 .collect();
             ranked.sort_by(|a, b| b.secs.cmp(&a.secs).then_with(|| a.name.cmp(&b.name)));
             let mut ranked = ranked.into_iter();
+            let browser_secs = tally
+                .apps
+                .iter()
+                .filter(|(name, _)| is_browser(&clean_label(name)))
+                .map(|(_, secs)| secs)
+                .sum();
             tally.apps.retain(|name, _| !is_browser(&clean_label(name)));
             WrappedMonth {
                 month,
@@ -586,6 +594,7 @@ pub fn build_wrapped(
                 project: ranked.next(),
                 then: ranked.next(),
                 app: top(tally.apps, 1).pop(),
+                browser_secs,
                 site: top(tally.sites, 1).pop(),
             }
         })
@@ -894,6 +903,8 @@ mod tests {
         let july = &v.months[1];
         assert_eq!((july.month, july.days_with_activity), (7, 1));
         assert!(july.project.is_none() && july.app.is_none());
+        // The browser's own time is kept apart from the apps: an hour in June, 100 minutes in July.
+        assert_eq!((june.browser_secs, july.browser_secs), (3600, 6000));
         assert_eq!(
             july.site.as_ref().map(|s| s.name.as_str()),
             Some("youtube.com")

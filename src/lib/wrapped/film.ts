@@ -60,7 +60,9 @@ export interface FilmText {
   workedOnMost: string;
   noProject: string;
   appUsedMost: string;
-  siteOnMost: string;
+  inBrowser: string;
+  /** "most on github.com, 22h". */
+  mostOn: (site: string, hours: string) => string;
   mostTimeIn: string;
   topSite: string;
   hoursIn: (hours: string) => string;
@@ -531,18 +533,19 @@ export function createFilm(view: WrappedView, text: FilmText, fmt: FilmFormat): 
       txt(text.noProject, 60, top + height / 2 + 12, 36, jost(500));
     }
 
-    const pair: [string, typeof m.app, boolean][] = [
-      [text.appUsedMost, m.app, true],
-      [text.siteOnMost, m.site, false],
-    ];
-    pair.forEach(([label, place, upper], k) => {
-      if (!place) return;
-      const x = 60 + k * 500;
-      const value = upper ? place.name.toUpperCase() : place.name;
+    // Left: the app. Right: the browser as a whole, and the site that took the most of it.
+    const corner = (x: number, label: string, big: string, line: string) => {
       txt(label, x, 674, 20, jost(600, { color: MUTED, spacing: 3.6 }));
-      txt(value, x, 732, fit(value, 440, 50));
-      txt(hoursShort(place.secs), x, 768, 26, jost(500, { color: MUTED }));
-    });
+      txt(big, x, 732, fit(big, 440, 50));
+      g.font = "500 26px Jost";
+      const size = Math.min(26, (26 * 440) / (g.measureText(line).width || 1));
+      txt(line, x, 768, size, jost(500, { color: MUTED }));
+    };
+    if (m.app) corner(60, text.appUsedMost, m.app.name.toUpperCase(), hoursShort(m.app.secs));
+    if (m.browser_secs > 0) {
+      const line = m.site ? text.mostOn(m.site.name, hoursShort(m.site.secs)) : "";
+      corner(560, text.inBrowser, hoursShort(m.browser_secs), line);
+    }
 
     months.forEach((other, k) => {
       const tall = Math.max(6, (STRIP.tallest * other.active_secs) / busiest);
@@ -557,7 +560,8 @@ export function createFilm(view: WrappedView, text: FilmText, fmt: FilmFormat): 
       `${fmt.month(m.month)}: ${text.hoursIn(hoursOf(m.active_secs))}, ${text.monthDays(m.days_with_activity, m.so_far)}`,
       m.project ? `${text.workedOnMost}: ${m.project.name}` : text.noProject,
       m.app && `${text.appUsedMost}: ${m.app.name}`,
-      m.site && `${text.siteOnMost}: ${m.site.name}`,
+      m.browser_secs > 0 &&
+        `${text.inBrowser}: ${text.hoursIn(hoursOf(m.browser_secs))}${m.site ? `, ${text.mostOn(m.site.name, hoursShort(m.site.secs))}` : ""}`,
     ]
       .filter(Boolean)
       .join(". ");
