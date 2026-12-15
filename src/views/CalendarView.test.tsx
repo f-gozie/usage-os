@@ -55,6 +55,9 @@ function setup(overrides: Partial<React.ComponentProps<typeof CalendarView>> = {
       date={new Date(2026, 8, 16)}
       onDateChange={() => {}}
       onOpenDay={() => {}}
+      wrappedYear={null}
+      onOpenWrapped={() => {}}
+      onCloseWrapped={() => {}}
       {...overrides}
     />,
   );

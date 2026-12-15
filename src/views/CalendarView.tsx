@@ -6,9 +6,9 @@ import { buildYearModel, DAY_DATE_FMT, dayLabel, dayState } from "@/components/c
 import { DateStepper } from "@/components/common/DateStepper";
 import { ErrorState } from "@/components/common/ErrorState";
 import { MiniDial } from "@/components/dial/MiniDial";
-import { Pill } from "@/components/settings/primitives";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { StatTile } from "@/components/ui/StatTile";
+import { WrappedEntry } from "@/components/wrapped/WrappedEntry";
 import { WrappedStage } from "@/components/wrapped/WrappedStage";
 import { useMonthData, useYearData } from "@/hooks/useCalendarData";
 import { useMinuteNow } from "@/hooks/useMinuteNow";
@@ -25,7 +25,6 @@ import {
 } from "@/lib/dates";
 import { CANONICAL_CATEGORIES, categoryColorVar, categoryDisplayName } from "@/lib/categories";
 import { formatDurationShort } from "@/lib/format";
-import { WRAPPED_MIN_DAYS, wrappedYearOn } from "@/lib/wrapped/film";
 import { getCategories, getSettings, updateSetting, type DaySlice } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
 import { dateLocale, strings } from "@/locales";
@@ -47,6 +46,10 @@ export interface CalendarViewProps {
   onDateChange: (date: Date) => void;
   /** Click a day → open it in the Day view. */
   onOpenDay: (date: Date) => void;
+  /** The year whose Wrapped is open (D80), or null. It is a step off the year, not a rung. */
+  wrappedYear: number | null;
+  onOpenWrapped: (year: number) => void;
+  onCloseWrapped: () => void;
 }
 
 /**
@@ -58,11 +61,16 @@ export interface CalendarViewProps {
  * illegibly, and uses a stacked bar whose *height* carries the hours. Colour still encodes
  * exactly one thing at both rungs.
  */
-export function CalendarView({ date, onDateChange, onOpenDay }: CalendarViewProps) {
+export function CalendarView({
+  date,
+  onDateChange,
+  onOpenDay,
+  wrappedYear,
+  onOpenWrapped,
+  onCloseWrapped,
+}: CalendarViewProps) {
   const [rung, setRung] = useState<Rung>("month");
   const [layout, setLayout] = useState<YearLayout>("wall");
-  // The Wrapped is a step off the year (D80), not a rung of its own in the picker.
-  const [wrappedOpen, setWrappedOpen] = useState(false);
 
   // Remembered across launches. A read failure just leaves the default — a missing preference
   // is not worth an error state.
@@ -142,18 +150,22 @@ export function CalendarView({ date, onDateChange, onOpenDay }: CalendarViewProp
 
   const state = rung === "year" ? year : month;
 
-  // Offered in December for this year and in January for the last, once there is enough of it.
-  const wrappedOffered =
-    rung === "year" &&
-    wrappedYearOn(today) === date.getFullYear() &&
-    (year.data?.days.filter((d) => d.active_secs > 0).length ?? 0) >= WRAPPED_MIN_DAYS;
-  const wrapped = useWrappedData(date.getFullYear(), wrappedOpen);
+  const wrapped = useWrappedData(wrappedYear ?? date.getFullYear(), wrappedYear != null);
 
-  if (wrappedOpen) {
+  if (wrappedYear != null) {
     return (
       <div>
         <div className="mb-4">
-          <Breadcrumb rung="year" date={date} onYear={() => setWrappedOpen(false)} leaf={t.wrapped.crumb} />
+          <Breadcrumb
+            rung="year"
+            date={new Date(wrappedYear, 0, 1)}
+            onYear={() => {
+              onDateChange(new Date(wrappedYear, date.getMonth(), 1));
+              setRung("year");
+              onCloseWrapped();
+            }}
+            leaf={t.wrapped.crumb}
+          />
         </div>
         {wrapped.error ? (
           <ErrorState message={wrapped.error} onRetry={wrapped.refresh} />
@@ -162,7 +174,7 @@ export function CalendarView({ date, onDateChange, onOpenDay }: CalendarViewProp
         ) : wrapped.data.days.length === 0 ? (
           <p className="py-10 text-center text-sm text-muted">{t.wrapped.empty}</p>
         ) : (
-          <WrappedStage view={wrapped.data} onDone={() => setWrappedOpen(false)} />
+          <WrappedStage view={wrapped.data} onDone={onCloseWrapped} />
         )}
       </div>
     );
@@ -190,17 +202,7 @@ export function CalendarView({ date, onDateChange, onOpenDay }: CalendarViewProp
         }
       />
 
-      {wrappedOffered && (
-        <div className="mb-3.5 flex items-center gap-3.5 border-2 border-edge bg-surface px-3 py-2.5">
-          <div className="flex-1">
-            <div className="font-display text-base uppercase tracking-[0.03em]">
-              {t.wrapped.entryTitle(date.getFullYear())}
-            </div>
-            <div className="text-sm text-muted">{t.wrapped.entryDescription}</div>
-          </div>
-          <Pill onClick={() => setWrappedOpen(true)}>{t.wrapped.open}</Pill>
-        </div>
-      )}
+      <WrappedEntry onOpen={onOpenWrapped} />
 
       {/* Until the new range arrives the previous one stays on screen, dimmed and inert, so a
           heading never sits over another month's cells. */}

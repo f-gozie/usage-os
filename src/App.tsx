@@ -24,6 +24,7 @@ function App() {
   // The view a day was opened from, so the Day view can offer the way back. Cleared whenever the
   // tabs are used directly.
   const [dayFrom, setDayFrom] = useState<"week" | "calendar" | null>(null);
+  const [wrappedYear, setWrappedYear] = useState<number | null>(null);
   // First-run gate: show onboarding until it's been completed once. `loading` avoids a flash of
   // the empty Day view before the flag resolves; on a read error we fail open to the app.
   const [onboarding, setOnboarding] = useState<"loading" | "needed" | "done">("loading");
@@ -60,7 +61,15 @@ function App() {
 
   const changeView = (next: View) => {
     setDayFrom(null);
+    setWrappedYear(null);
     setView(next);
+  };
+
+  // The Wrapped (D80) lives in the Calendar, wherever it was opened from.
+  const openWrapped = (year: number) => {
+    setDayFrom(null);
+    setView("calendar");
+    setWrappedYear(year);
   };
 
   const openDayFrom = (from: "week" | "calendar") => (d: Date) => {
@@ -103,7 +112,9 @@ function App() {
         <Onboarding onComplete={completeOnboarding} />
       ) : (
         <AppShell view={view} onViewChange={changeView} headerDate={headerDate}>
-          {view === "day" && <DayView date={date} onDateChange={setDate} back={dayBack} />}
+          {view === "day" && (
+            <DayView date={date} onDateChange={setDate} back={dayBack} onOpenWrapped={openWrapped} />
+          )}
           {view === "week" && (
             <WeekView
               date={date}
@@ -116,6 +127,9 @@ function App() {
               date={date}
               onDateChange={setDate}
               onOpenDay={openDayFrom("calendar")}
+              wrappedYear={wrappedYear}
+              onOpenWrapped={openWrapped}
+              onCloseWrapped={() => setWrappedYear(null)}
             />
           )}
           {view === "timeline" && <TimelineView date={date} onDateChange={setDate} />}

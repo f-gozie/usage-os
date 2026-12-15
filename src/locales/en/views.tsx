@@ -84,6 +84,7 @@ export const views = {
     entryTitle: (year: number) => `${year}, a ring a day`,
     entryDescription: "Your year so far, as one picture.",
     open: "Open",
+    hide: "Hide",
     back: "Back",
     next: "Next",
     done: "Done",

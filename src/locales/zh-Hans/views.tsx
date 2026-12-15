@@ -81,6 +81,7 @@ export const views: Strings["views"] = {
     entryTitle: (year) => `${year}，一天一环`,
     entryDescription: "你今年到目前为止的样子，画成一张图。",
     open: "打开",
+    hide: "隐藏",
     back: "上一页",
     next: "下一页",
     done: "完成",
