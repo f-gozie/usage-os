@@ -51,6 +51,11 @@ Dates matter: the row in the Calendar shows from 1 December to 31 January.
 - [x] Seen in a running build against a copy of the owner's database: the row, opening it, and
       stepping through scenes. The pixels were checked by drawing the real view through the
       engine in a browser.
+- [x] Month by month (D80 addendum 4, board `design/wrapped-months.html`): the months scene
+      shows each month's hours, days, top project and runner-up, top app and top site; the bars
+      along its foot are buttons, one per month. `get_wrapped` returns these per month. The
+      numbers were run against a copy of the owner's database (the months add up to the year);
+      the drawing was checked in a browser with made-up data. Not yet seen in a running build.
 - [ ] The data screens from the board that the film doesn't have: apps and sites as lists,
       "A few more things", the four days, and the opening guess
 - [ ] A sound decision for the app (silent today)

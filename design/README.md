@@ -34,6 +34,10 @@ window, at the cost of the month scrolling. Below that, the casing silently stop
 the onboarding step. Corrections, the recap sentence and localhost/dashboards are on the board and
 not built yet; the impl-plan lists every difference.
 
+**`wrapped-months.html`** — the Wrapped's months as something you can click through (D80
+addendum 4). Option A is built: a bar per month along the foot of the picture, and each month's
+hours, project, app and site. Option B, every month as one table, was set aside.
+
 **`recap.html`** — the daily recap as the shape of the day (D74). Six synthetic days with live
 thresholds; the facts and recaps on the board come from `recap-shape.js`, which mirrors the Rust.
 It also keeps the evidence for the decision: real on-device model output for the same facts, with
