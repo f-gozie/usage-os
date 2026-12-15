@@ -3,7 +3,7 @@
 ## v0.1.8 — projects for your AI time, and your year as rings (2026)
 
 - **Projects for time in AI tools** — time in Claude, ChatGPT or a terminal used to show with no project, because the window only says "Claude". If you use Claude Code or Codex, UsageOS can now use the logs they already keep on your Mac to put that time under the right project. It reads two things from them, when you sent a message and which folder you were in, and never what you wrote or what came back. It is off until you turn it on in Settings → Projects from AI tools. "Fill in past days" there does the same for days you've already recorded, and the Timeline marks those stretches "from Claude Code".
-- **Your year as rings** — in December and January, the Calendar's year view offers your year as one picture: a ring for every day. Open it to step through the hours, where they went, what you worked on, the app and site you used most, and your latest night. It is drawn on your Mac from your own data.
+- **Your year as rings** — in December and January, the Day view and the Calendar offer your year as one picture: a ring for every day. Open it to step through the hours, where they went, what you worked on, the app and site you used most, and your latest night. It is drawn on your Mac from your own data.
 
 ## v0.1.7 — Simplified Chinese, and fewer made-up projects (2026)
 

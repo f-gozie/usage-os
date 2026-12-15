@@ -40,8 +40,10 @@ Dates matter: the row in the Calendar shows from 1 December to 31 January.
 - [x] `src/lib/wrapped/film.ts`: the film's scenes ported to a typed engine that draws from the
       Rust view; `WrappedStage` plays one scene at a time with Back and Next
 - [x] The film's colours in the app too (owner's call, D80 addendum 2)
-- [x] The row above the year grid, in December for this year and January for the last, hidden
-      under seven tracked days; it opens as `2026 → Wrapped`
+- [x] One row offers it in December (this year) and January (last year) once seven days are
+      tracked: on today's Day view, where it can be hidden for the year, and at the top of the
+      Calendar on both views. It opens as `2026 → Wrapped`. (First shipped on the Year view only,
+      where the owner could not find it.)
 - [x] A scene with nothing to say is left out (no projects, no sites, no night, no first thing)
 - [x] Reduced motion: each scene's resting frame straight away
 - [x] Each scene's content is the canvas's accessible name
