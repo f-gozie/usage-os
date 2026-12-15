@@ -8,8 +8,9 @@ your own year from `design/_local/` (git-ignored).
 Dates matter: the row in the Calendar shows from 1 December to 31 January.
 
 **Shipped in [v0.1.8](https://github.com/f-gozie/usage-os/releases/tag/v0.1.8)** (2026-12-15): the
-numbers, the screens, the entry on the Day view and the Calendar, and month by month. Saving a
-picture (PR #59) is not in it.
+numbers, the screens, the entry on the Day view and the Calendar, and month by month.
+**[v0.1.9](https://github.com/f-gozie/usage-os/releases/tag/v0.1.9)** (2026-12-15) added saving a
+picture, hiding project names, Private apps never named, and browser time on the month screen.
 
 ## Designed (2026-12-14)
 
@@ -66,7 +67,7 @@ picture (PR #59) is not in it.
       "A few more things", the four days, and the opening guess
 - [ ] A sound decision for the app (silent today)
 
-### 3. Keeping it — pictures done on `feat/wrapped-save`
+### 3. Keeping it — pictures shipped in v0.1.9
 - [x] "Save picture" on every scene: the resting frame goes to Downloads as a PNG and is shown
       in Finder. Rust checks it is a PNG, picks the name and never replaces a file.
 - [x] "Hide project names" renames projects "Project A", "Project B"… on screen and in the
