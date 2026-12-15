@@ -227,7 +227,7 @@ export const settings = {
     fillDescription: (since: string) =>
       `The logs go back to ${since}. Use them for days UsageOS has already recorded, too.`,
     fillDescriptionNoDate: "Use the logs for days UsageOS has already recorded, too.",
-    fillTurnOnFirst: "Turn a tool on first.",
+    fillTurnOnFirst: "Switch on Claude Code or Codex above first. Then this fills in the days you’ve already recorded.",
     filling: "Filling in… This can take a minute.",
     filled: (days: number, duration: string) =>
       `So far, ${days} ${days === 1 ? "day has" : "days have"} had time filled in, and ${duration} now has a project. The tools delete their own old logs after a while; what’s filled in here stays.`,

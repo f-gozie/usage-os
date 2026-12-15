@@ -37,7 +37,7 @@ describe("AgentProjectsSettings", () => {
     expect(toggle).toHaveAttribute("aria-checked", "false");
     expect(screen.queryByRole("switch", { name: "Use Codex" })).not.toBeInTheDocument();
     expect(screen.getByText("Found on this Mac · 214 sessions")).toBeInTheDocument();
-    expect(screen.getByText("Turn a tool on first.")).toBeInTheDocument();
+    expect(screen.getByText(/Switch on Claude Code or Codex above first/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Fill in" })).toBeDisabled();
 
     // Turning it on is read back from the app, which now reports how far the logs go.

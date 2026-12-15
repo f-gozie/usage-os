@@ -52,6 +52,15 @@ function withCanvas() {
   );
 }
 
+const MONTH = { then: null, app: { name: "Zed", secs: 3600 }, site: null, so_far: false };
+const WITH_MONTHS: WrappedView = {
+  ...VIEW,
+  months: [
+    { ...MONTH, month: 9, active_secs: 30 * 3600, days_with_activity: 9, project: { name: "kiln", secs: 7200 } },
+    { ...MONTH, month: 10, active_secs: 50 * 3600, days_with_activity: 20, project: null },
+  ],
+};
+
 describe("WrappedStage", () => {
   it("saves the scene on screen as a picture and shows it in Finder", async () => {
     withCanvas();
@@ -69,8 +78,7 @@ describe("WrappedStage", () => {
   it("offers to hide project names when there are some, and says so when saving fails", async () => {
     saveWrappedPicture.mockRejectedValueOnce(new Error("disk full"));
     withCanvas();
-    const months = [{ month: 3, project: { name: "client-x", secs: 3600 }, then: null }];
-    render(<WrappedStage view={{ ...VIEW, months }} onDone={vi.fn()} />);
+    render(<WrappedStage view={WITH_MONTHS} onDone={vi.fn()} />);
     const hide = screen.getByRole("switch", { name: "Hide project names" });
     fireEvent.click(hide);
     expect(hide).toHaveAttribute("aria-checked", "true");
@@ -100,5 +108,36 @@ describe("WrappedStage", () => {
     expect(screen.getByRole("img")).toHaveAccessibleName(/Completely local/);
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
     expect(onDone).toHaveBeenCalledOnce();
+  });
+
+  it("lets you pick a month in the months scene, and only there", async () => {
+    render(<WrappedStage view={WITH_MONTHS} onDone={() => {}} />);
+    expect(screen.queryByRole("button", { name: /^September/ })).not.toBeInTheDocument();
+
+    // one-day, year, kinds, hours, where, then the months
+    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByRole("img")).toHaveAccessibleName(/^MONTH BY MONTH\. October: 50 hours, 20 days/);
+    const september = screen.getByRole("button", { name: /^September: 30 hours, 9 days/ });
+    const october = screen.getByRole("button", { name: /^October/ });
+    expect(october).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(september);
+    expect(september).toHaveAttribute("aria-pressed", "true");
+    expect(october).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("img")).toHaveAccessibleName(/^September: 30 hours.*WORKED ON MOST: kiln/);
+
+    // Saving here saves the month that is picked.
+    withCanvas();
+    saveWrappedPicture.mockResolvedValueOnce("/Users/me/Downloads/x.png");
+    fireEvent.click(screen.getByRole("button", { name: "Save picture" }));
+    expect(await screen.findByText("Saved to your Downloads folder.")).toBeInTheDocument();
+    expect(saveWrappedPicture).toHaveBeenLastCalledWith(expect.any(Array), expect.any(Number), "month-9");
+    vi.restoreAllMocks();
+
+    // Leaving the scene and coming back starts from the latest month again.
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.queryByRole("button", { name: /^September/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByRole("button", { name: /^October/ })).toHaveAttribute("aria-pressed", "true");
   });
 });

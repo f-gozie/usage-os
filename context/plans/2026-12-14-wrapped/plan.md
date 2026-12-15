@@ -7,6 +7,10 @@ your own year from `design/_local/` (git-ignored).
 
 Dates matter: the row in the Calendar shows from 1 December to 31 January.
 
+**Shipped in [v0.1.8](https://github.com/f-gozie/usage-os/releases/tag/v0.1.8)** (2026-12-15): the
+numbers, the screens, the entry on the Day view and the Calendar, and month by month. Saving a
+picture (PR #59) is not in it.
+
 ## Designed (2026-12-14)
 
 - [x] The rings: one ring of the day-dial per day, on ink in every theme
@@ -40,8 +44,10 @@ Dates matter: the row in the Calendar shows from 1 December to 31 January.
 - [x] `src/lib/wrapped/film.ts`: the film's scenes ported to a typed engine that draws from the
       Rust view; `WrappedStage` plays one scene at a time with Back and Next
 - [x] The film's colours in the app too (owner's call, D80 addendum 2)
-- [x] The row above the year grid, in December for this year and January for the last, hidden
-      under seven tracked days; it opens as `2026 → Wrapped`
+- [x] One row offers it in December (this year) and January (last year) once seven days are
+      tracked: on today's Day view, where it can be hidden for the year, and at the top of the
+      Calendar on both views. It opens as `2026 → Wrapped`. (First shipped on the Year view only,
+      where the owner could not find it.)
 - [x] A scene with nothing to say is left out (no projects, no sites, no night, no first thing)
 - [x] Reduced motion: each scene's resting frame straight away
 - [x] Each scene's content is the canvas's accessible name
@@ -49,6 +55,12 @@ Dates matter: the row in the Calendar shows from 1 December to 31 January.
 - [x] Seen in a running build against a copy of the owner's database: the row, opening it, and
       stepping through scenes. The pixels were checked by drawing the real view through the
       engine in a browser.
+- [x] Month by month (D80 addendum 4, board `design/wrapped-months.html`): the months scene
+      shows each month's hours, days, top project and runner-up, top app and top site; the bars
+      along its foot are buttons, one per month. `get_wrapped` returns these per month. The
+      numbers were run against a copy of the owner's database (the months add up to the year);
+      the drawing was checked in a browser with made-up data. Shipped in the signed 0.1.8 build
+      the owner installed; no one else has seen it running.
 - [ ] The data screens from the board that the film doesn't have: apps and sites as lists,
       "A few more things", the four days, and the opening guess
 - [ ] A sound decision for the app (silent today)
@@ -70,6 +82,8 @@ Dates matter: the row in the Calendar shows from 1 December to 31 January.
 
 ## Open
 
+- The film's soundtrack. The owner does not like the generated track; the plan is a real piece of
+  music they choose, with the cuts re-timed to it.
 - Sound in the app. The film has a track; the in-app version is silent on the board.
 - Whether a past year's Wrapped stays reachable after January.
 - A tall 9:16 cut and a 15-second cut of the film.

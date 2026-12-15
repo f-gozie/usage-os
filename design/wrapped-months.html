@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UsageOS — Wrapped, month by month</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Token preamble copied from calendar.html (a board that carries --c-personal). */
+:root,[data-theme="paper"]{
+  --bg:#EEEBE1; --surface:#F6F3EA; --fg:#161616; --muted:#6A6A66;
+  --edge:#161616; --rule:rgba(22,22,22,.16); --track:#D7D3C7;
+  --c-deep:#1B45BE; --c-research:#E0241B; --c-comms:#EAB308; --c-breaks:#161616; --c-personal:#2E8B57;
+  --now:#161616; --casing:#161616; --on-ink:#EEEBE1; --bar-bg:#161616; --bar-fg:#EEEBE1;
+}
+[data-theme="warm"]{
+  --bg:#1A1916; --surface:#24221A; --fg:#EDE9DD; --muted:#938E81;
+  --edge:#4A453B; --rule:rgba(237,233,221,.14); --track:#39342B;
+  --c-deep:#3358E0; --c-research:#F0463C; --c-comms:#F2BC0C; --c-breaks:#CFC9B8; --c-personal:#46B97E;
+  --now:#EDE9DD; --casing:transparent; --on-ink:#1A1916; --bar-bg:#100F0C; --bar-fg:#EDE9DD;
+}
+[data-theme="black"]{
+  --bg:#0E0E0E; --surface:#171719; --fg:#F4F4F2; --muted:#8C8C8A;
+  --edge:#2F2F2F; --rule:rgba(244,244,242,.12); --track:#252525;
+  --c-deep:#3A6BF0; --c-research:#FF4B40; --c-comms:#F5C518; --c-breaks:#C6C6C4; --c-personal:#4FCB8A;
+  --now:#F4F4F2; --casing:transparent; --on-ink:#0E0E0E; --bar-bg:#000000; --bar-fg:#F4F4F2;
+}
+/* PROPOSED token scope. The rings sit on the ink bar ground in every theme. In paper that
+   ground is ink, so the rings take the black theme's category values there. This lives in the
+   token layer, not inside a component. */
+.ink{background:var(--bar-bg);color:var(--bar-fg);}
+[data-theme="paper"] .ink{
+  --fg:#F4F4F2; --muted:#8C8C8A; --track:#252525; --rule:rgba(244,244,242,.14);
+  --c-deep:#3A6BF0; --c-research:#FF4B40; --c-comms:#F5C518; --c-breaks:#C6C6C4; --c-personal:#4FCB8A;
+  --casing:transparent;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html{background:var(--bg);transition:background .25s;}
+body{font-family:'Jost',sans-serif;color:var(--fg);background:var(--bg);padding:30px 20px 120px;}
+
+.board{max-width:1080px;margin:0 auto;}
+.board-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:8px;}
+h1.board-title{font-family:'Anton',sans-serif;font-size:40px;letter-spacing:.02em;text-transform:uppercase;line-height:1;}
+.board-sub{color:var(--muted);font-size:15px;max-width:680px;margin-top:10px;line-height:1.5;}
+.board-sub b{color:var(--fg);font-weight:600;}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);font-weight:600;}
+.frame-note{font-size:13.5px;color:var(--muted);line-height:1.55;margin:0 0 14px;max-width:800px;}
+.frame-note b{color:var(--fg);font-weight:600;}
+section.slab{margin-top:52px;}
+section.slab > h2{font-family:'Anton',sans-serif;font-size:21px;text-transform:uppercase;letter-spacing:.03em;border-bottom:3px solid var(--edge);padding-bottom:9px;margin-bottom:8px;}
+.verdict{border:2px solid var(--edge);background:var(--surface);padding:15px 17px;font-size:14px;line-height:1.6;margin:16px 0 0;}
+.verdict .tag{font-family:'Anton',sans-serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;background:var(--bar-bg);color:var(--bar-fg);padding:3px 8px;margin-right:9px;}
+.verdict ol,.verdict ul{margin:8px 0 0 20px;}
+.verdict li{margin-bottom:5px;}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;background:var(--track);padding:1px 4px;}
+
+.switch{display:flex;border:2px solid var(--edge);}
+.switch button{font-family:'Jost',sans-serif;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  padding:7px 13px;background:transparent;color:var(--fg);border:0;border-right:2px solid var(--edge);cursor:pointer;}
+.switch button:last-child{border-right:0;}
+.switch button[aria-pressed="true"]{background:var(--bar-bg);color:var(--bar-fg);}
+.boardtools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px;}
+.boardtools .lbl{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
+
+/* app window */
+.app{max-width:1000px;border:3px solid var(--edge);background:var(--bg);border-radius:5px;overflow:hidden;}
+.titlebar{background:var(--bar-bg);color:var(--bar-fg);display:flex;align-items:center;gap:10px;padding:9px 13px;}
+.dots{display:flex;gap:6px;}
+.dots i{width:10px;height:10px;border-radius:50%;display:block;}
+.wordmark{flex:1;text-align:center;font-family:'Anton',sans-serif;font-size:13px;letter-spacing:.16em;text-transform:uppercase;}
+.tracking{display:flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.82;}
+.tracking em{width:7px;height:7px;border-radius:50%;background:var(--c-personal);font-style:normal;animation:pulse 2.4s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.28;}}
+.appbody{padding:22px 26px 28px;}
+nav.tabs{display:flex;gap:24px;border-bottom:3px solid var(--edge);padding-bottom:11px;margin-bottom:20px;}
+nav.tabs a{font-family:'Jost',sans-serif;font-size:12.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-decoration:none;cursor:pointer;}
+nav.tabs a[aria-current]{color:var(--fg);}
+.stepper{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:14px;flex-wrap:wrap;}
+.stepper h2{font-family:'Anton',sans-serif;font-size:22px;letter-spacing:.02em;text-transform:uppercase;}
+.steps{display:flex;align-items:center;gap:8px;}
+.btn{height:34px;display:inline-flex;align-items:center;justify-content:center;padding:0 9px;min-width:36px;
+  border:2px solid var(--edge);background:var(--bg);color:var(--fg);font-family:'Jost',sans-serif;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;}
+.btn.wide{font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:0 14px;}
+.btn.primary{background:var(--bar-bg);color:var(--bar-fg);}
+.btn[disabled]{opacity:.3;cursor:default;}
+.btn:focus-visible,.wprog button:focus-visible,.guess:focus-visible{outline:2px solid var(--c-deep);outline-offset:2px;}
+.crumbs{display:flex;align-items:center;gap:9px;font-size:11.5px;font-weight:600;
+  letter-spacing:.13em;text-transform:uppercase;margin-bottom:16px;color:var(--muted);}
+.crumbs a{color:var(--muted);text-decoration:none;cursor:pointer;border-bottom:2px solid var(--rule);padding-bottom:2px;}
+.crumbs span[aria-current]{color:var(--fg);border-bottom:2px solid var(--edge);padding-bottom:2px;}
+.crumbs i{font-style:normal;opacity:.5;}
+.chip{display:inline-flex;align-items:center;gap:7px;border:2px solid var(--edge);padding:5px 10px;font-size:11.5px;
+  font-weight:600;letter-spacing:.1em;text-transform:uppercase;background:var(--bg);color:var(--fg);}
+.chip b{width:10px;height:10px;display:block;border:1px solid var(--casing);}
+.chips{display:flex;flex-wrap:wrap;gap:8px;}
+.chips.ink,.chips.page{padding:10px;}
+.chips.page{background:var(--surface);outline:2px solid var(--edge);outline-offset:-2px;}
+.ink .chip,.chips.ink .chip{background:transparent;border-color:var(--muted);color:var(--fg);}
+
+
+/* ── the Wrapped stage. The picture keeps the film's own colours in every theme. ── */
+.wprog{display:flex;gap:5px;margin-bottom:16px;}
+.wprog span{height:8px;flex:1;background:var(--track);}
+.wprog span.on{background:var(--fg);}
+.stage{--ink:#0B0B0B;--paper:#F5F1E6;--dim:#8C8C8A;--trk:#252525;
+  --deep:#4C7DFF;--research:#FF4A3D;--comms:#FFD01F;--breaks:#EDE8DA;--personal:#3EE08B;
+  width:100%;max-width:620px;aspect-ratio:1;margin:0 auto;border:3px solid var(--edge);background:var(--ink);
+  container-type:inline-size;position:relative;overflow:hidden;}
+.card{position:absolute;inset:0;font-size:calc(100cqw / 108);color:var(--paper);}
+.card > *{position:absolute;}
+.c-eyebrow{left:6em;top:7.2em;font-size:1em;}
+.c-eyebrow b,.c-year b{font-size:2.6em;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);}
+.c-year{right:6em;top:7.2em;}
+.c-month{left:6em;top:13em;font-size:1em;line-height:1;}
+.c-month b{font-family:'Anton',sans-serif;font-weight:400;font-size:calc(var(--month-size) * 1em / 10);text-transform:uppercase;letter-spacing:.01em;line-height:1;display:block;}
+.c-hours{right:6em;top:14.4em;text-align:right;line-height:1;}
+.c-hours b{font-family:'Anton',sans-serif;font-weight:400;font-size:7.4em;display:block;line-height:1;}
+.c-hours i{font-style:normal;font-size:2.6em;font-weight:500;color:var(--dim);display:block;margin-top:.45em;}
+.c-band{left:0;right:0;top:35em;height:calc(var(--band) * 1em / 10);color:var(--ink);padding:0 6em;display:flex;flex-direction:column;justify-content:center;}
+.c-band small{font-size:2.3em;font-weight:600;letter-spacing:.2em;text-transform:uppercase;}
+.c-band b{font-family:'Anton',sans-serif;font-weight:400;text-transform:uppercase;line-height:1.02;display:block;white-space:nowrap;margin:.08em 0 .06em;}
+.c-band i{font-style:normal;font-size:2.9em;font-weight:500;}
+.c-band.none{background:transparent !important;color:var(--dim);outline:calc(1em/5) dashed var(--trk);outline-offset:-1.2em;}
+.c-band.none b{font-family:'Jost',sans-serif;font-weight:500;text-transform:none;font-size:3.6em !important;color:var(--paper);white-space:normal;}
+.c-pair{left:6em;right:6em;top:calc(35em + var(--band) * 1em / 10 + 3.4em);display:grid;grid-template-columns:1fr 1fr;gap:4em;}
+.c-pair div{min-width:0;}
+.c-pair small{display:block;font-size:2em;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);}
+.c-pair b{display:block;font-family:'Anton',sans-serif;font-weight:400;font-size:5em;line-height:1.15;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.c-pair i{font-style:normal;font-size:2.6em;font-weight:500;color:var(--dim);}
+/* the months: one bar each, as tall as the month was long. Real buttons, drawn over the picture. */
+.strip{left:6em;right:6em;bottom:4.6em;height:calc(var(--strip) * 1em / 10 + 4.4em);display:flex;gap:1.2em;align-items:flex-end;}
+.strip button{flex:1;min-width:0;height:100%;background:transparent;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;font-size:1em;color:var(--dim);font-family:'Jost',sans-serif;}
+.strip button u{display:block;background:var(--trk);text-decoration:none;min-height:.6em;}
+.strip button s{display:block;text-decoration:none;font-size:2em;font-weight:600;letter-spacing:.1em;text-transform:uppercase;text-align:center;margin-top:.6em;line-height:1;}
+.strip button:hover u{background:#4a4a48;}
+.strip button[aria-pressed="true"] u{background:var(--paper);}
+.strip button[aria-pressed="true"] s{color:var(--paper);}
+.strip button:focus-visible{outline:calc(1em/4) solid var(--deep);outline-offset:.4em;}
+.wnav{display:flex;align-items:center;justify-content:space-between;border-top:3px solid var(--edge);padding-top:14px;margin-top:20px;}
+.wnav span{font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
+
+/* option B: every month at once */
+.mtable{max-width:620px;margin:0 auto;border:2px solid var(--edge);background:var(--surface);}
+.mtable .r{display:grid;grid-template-columns:52px 150px 1fr 1fr 1fr;gap:12px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--rule);font-size:13.5px;}
+.mtable .r:last-child{border-bottom:0;}
+.mtable .r.h{font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--edge);}
+.mtable .m{font-family:'Anton',sans-serif;font-size:14px;letter-spacing:.05em;text-transform:uppercase;}
+.mtable .bar{display:flex;align-items:center;gap:8px;}
+.mtable .bar u{display:block;height:10px;background:var(--fg);text-decoration:none;}
+.mtable .bar span{font-size:12.5px;color:var(--muted);white-space:nowrap;}
+.mtable .r div{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mtable .r em{font-style:normal;color:var(--muted);}
+
+.tune{border:2px solid var(--edge);background:var(--surface);padding:14px 16px;margin-top:16px;max-width:620px;}
+.tune label{display:grid;grid-template-columns:170px 1fr 54px;gap:12px;align-items:center;font-size:13px;margin-bottom:6px;}
+.tune output{font-variant-numeric:tabular-nums;font-weight:600;text-align:right;}
+.tune input{width:100%;accent-color:var(--fg);}
+.two{display:grid;grid-template-columns:1fr;gap:16px;}
+@media (prefers-reduced-motion: reduce){ .tracking em{animation:none;} }
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="board-head">
+    <div>
+      <div class="eyebrow">UsageOS · Wrapped</div>
+      <h1 class="board-title">Month by month</h1>
+    </div>
+    <div class="switch" id="themes">
+      <button data-t="paper" aria-pressed="true">Paper</button><button data-t="warm" aria-pressed="false">Warm</button><button data-t="black" aria-pressed="false">Black</button>
+    </div>
+  </div>
+  <p class="board-sub">Today the Wrapped flicks through your months once, showing the project you worked on most in each, and stops on the last one. <b>You can’t go back to a month, and it only shows the project.</b> This board makes that screen something you can click through. All data here is made up.</p>
+
+  <section class="slab">
+    <h2>A · Pick a month (recommended)</h2>
+    <p class="frame-note">The row of small squares at the bottom of today’s screen becomes <b>one bar per month, as tall as the month was long</b>, so you can compare months before clicking anything. Click a bar and the picture changes to that month: hours, the project you worked on most, and the app and site you used most. The screen still opens with the quick flick through the months, then rests on the latest one. Back and Next still move between Wrapped screens.</p>
+    <div class="boardtools">
+      <span class="lbl">Example</span>
+      <div class="switch" id="cases">
+        <button data-c="full" aria-pressed="true">A full year</button><button data-c="half" aria-pressed="false">Started in June</button><button data-c="long" aria-pressed="false">Long names</button><button data-c="none" aria-pressed="false">A month with no project</button><button data-c="hidden" aria-pressed="false">Names hidden</button>
+      </div>
+      <button class="btn wide" id="replay">Play the opening</button>
+    </div>
+    <div class="app">
+      <div class="titlebar"><div class="dots"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i></div><div class="wordmark">UsageOS</div><div class="tracking"><em></em>Tracking</div></div>
+      <div class="appbody">
+        <nav class="tabs"><a>Day</a><a>Week</a><a aria-current="page">Calendar</a><a>Timeline</a><a>Settings</a></nav>
+        <div class="crumbs"><a>2026</a><i>→</i><span aria-current="page">Wrapped</span></div>
+        <div class="wprog" id="prog"></div>
+        <div class="stage"><div class="card" id="card"></div></div>
+        <div class="wnav"><button class="btn wide">Back</button><span>6 of 12</span><button class="btn wide">Next</button></div>
+      </div>
+    </div>
+    <div class="tune">
+      <div class="eyebrow" style="margin-bottom:10px">Tune by eye</div>
+      <label>Month name size <input type="range" id="t-month" min="90" max="190" value="150"><output id="o-month">150</output></label>
+      <label>Colour band height <input type="range" id="t-band" min="200" max="340" value="270"><output id="o-band">270</output></label>
+      <label>Tallest month bar <input type="range" id="t-strip" min="40" max="150" value="96"><output id="o-strip">96</output></label>
+    </div>
+    <div class="verdict"><span class="tag">States</span>
+      <ul>
+        <li><b>Started in June:</b> only months with something recorded get a bar, so seven wide bars, not twelve with five empty.</li>
+        <li><b>A month with no project:</b> the band says so plainly and the app and site still show.</li>
+        <li><b>This month:</b> the hours line says “so far”.</li>
+        <li><b>Names hidden:</b> what “Hide project names” would show. Apps marked Private are never named, as now.</li>
+        <li><b>Motion turned down:</b> no flick through the months; it opens on the latest month.</li>
+        <li><b>Keyboard:</b> Tab reaches the months, Enter picks one. Left and right arrows keep moving between Wrapped screens.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slab">
+    <h2>B · Every month in one list</h2>
+    <p class="frame-note">No picture on this screen, just the months as rows. Everything is visible at once and there is nothing to click. It compares better than A, but it is a table inside something that is otherwise all pictures, and it is the one screen you could not post.</p>
+    <div class="app">
+      <div class="titlebar"><div class="dots"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i></div><div class="wordmark">UsageOS</div><div class="tracking"><em></em>Tracking</div></div>
+      <div class="appbody">
+        <nav class="tabs"><a>Day</a><a>Week</a><a aria-current="page">Calendar</a><a>Timeline</a><a>Settings</a></nav>
+        <div class="crumbs"><a>2026</a><i>→</i><span aria-current="page">Wrapped</span></div>
+        <div class="wprog" id="prog2"></div>
+        <div class="mtable" id="table"></div>
+        <div class="wnav"><button class="btn wide">Back</button><span>6 of 12</span><button class="btn wide">Next</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slab">
+    <h2>What I need from you</h2>
+    <div class="verdict"><span class="tag">Decide</span>
+      <ol>
+        <li><b>A or B.</b> I’d build A.</li>
+        <li><b>What a month shows.</b> Proposed: hours and days, the project you worked on most (and the runner-up), the app you used most, the site you were on most. Say if anything should go or be added.</li>
+        <li><b>The wording:</b> “Month by month”, “Worked on most”, “App you used most”, “Site you were on most”, “No project this month”.</li>
+      </ol>
+      <p style="margin-top:8px">Left open on purpose: saving a month as a picture, and whether the film for posting gets the same screen.</p>
+    </div>
+  </section>
+</div>
+<script>
+const COLOURS=["deep","research","comms","personal","breaks"];
+const NAMES=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const LONG=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const FULL=[
+ [0,96,22,"atlas",41,"field-notes",18,"Xcode",38,"developer.apple.com",9],
+ [1,118,24,"atlas",63,"invoices",12,"Xcode",52,"github.com",14],
+ [2,141,27,"field-notes",58,"atlas",40,"Cursor",66,"github.com",19],
+ [3,104,23,"field-notes",49,"studio-site",21,"Cursor",51,"figma.com",17],
+ [4,87,20,"studio-site",44,"field-notes",15,"Figma",33,"figma.com",21],
+ [5,132,26,"studio-site",61,"atlas",28,"Cursor",58,"vercel.com",11],
+ [6,171,29,"atlas",88,"studio-site",31,"Claude",71,"github.com",24],
+ [7,64,14,"atlas",29,null,0,"Claude",25,"youtube.com",8],
+ [8,149,26,"ledger",77,"atlas",26,"Claude",62,"docs.stripe.com",16],
+ [9,182,28,"ledger",96,"atlas",41,"Claude",79,"github.com",22],
+ [10,158,27,"ledger",70,"field-notes",33,"Cursor",64,"linear.app",13],
+ [11,71,13,"field-notes",31,"ledger",19,"Claude",28,"github.com",9],
+].map(([m,h,d,p,ph,t,th,a,ah,s,sh])=>({m,h,d,p,ph,t,th,a,ah,s,sh}));
+const CASES={
+  full:()=>FULL,
+  half:()=>FULL.slice(5),
+  long:()=>FULL.map(x=>x.m===9?{...x,p:"client-onboarding-redesign-2026",t:"quarterly-planning-notes",a:"Microsoft Remote Desktop",s:"console.cloud.google.com"}:x),
+  none:()=>FULL.map(x=>x.m===9?{...x,p:null,ph:0,t:null}:x),
+  hidden:()=>FULL.map((x,i)=>({...x,p:"Project "+(["A","B","C","D"][["atlas","field-notes","studio-site","ledger"].indexOf(x.p)]),t:x.t?"Project "+(["A","B","C","D"][["atlas","field-notes","studio-site","ledger"].indexOf(x.t)]):null})),
+};
+let rows=FULL, sel=FULL.length-1, timer=null;
+const card=document.getElementById("card");
+const fit=(s,max,cap)=>Math.min(cap,max/(s.length*0.47));
+function draw(){
+  const r=rows[sel], top=Math.max(...rows.map(x=>x.h)), last=sel===rows.length-1;
+  const colour=COLOURS[sel%5];
+  const band=r.p
+    ? `<div class="c-band" style="background:var(--${colour})"><small>Worked on most</small><b style="font-size:${fit(r.p,96,15)}em">${r.p}</b><i>${r.ph}h${r.t?` · then ${r.t} ${r.th}h`:""}</i></div>`
+    : `<div class="c-band none"><b>No project this month</b></div>`;
+  card.innerHTML=`<div class="c-eyebrow"><b>Month by month</b></div><div class="c-year"><b>2026</b></div>
+   <div class="c-month"><b>${LONG[r.m]}</b></div>
+   <div class="c-hours"><b>${r.h}h</b><i>${r.d} days${last?" so far":""}</i></div>
+   ${band}
+   <div class="c-pair"><div><small>App you used most</small><b>${r.a}</b><i>${r.ah}h</i></div><div><small>Site you were on most</small><b style="text-transform:none">${r.s}</b><i>${r.sh}h</i></div></div>
+   <div class="strip">${rows.map((x,i)=>`<button aria-pressed="${i===sel}" aria-label="${LONG[x.m]}, ${x.h} hours" data-i="${i}"><u style="height:calc(var(--strip) * 1em / 10 * ${(x.h/top).toFixed(3)})"></u><s>${NAMES[x.m]}</s></button>`).join("")}</div>`;
+}
+card.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;clearInterval(timer);sel=+b.dataset.i;draw();});
+function play(){
+  clearInterval(timer);
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){sel=rows.length-1;draw();return;}
+  sel=0;draw();
+  timer=setInterval(()=>{if(sel>=rows.length-1){clearInterval(timer);return;}sel++;draw();},375);
+}
+function table(){
+  const top=Math.max(...FULL.map(x=>x.h));
+  document.getElementById("table").innerHTML=`<div class="r h"><div>Month</div><div>Hours</div><div>Worked on most</div><div>App</div><div>Site</div></div>`+
+   FULL.map(x=>`<div class="r"><div class="m">${NAMES[x.m]}</div><div class="bar"><u style="width:${Math.round(x.h/top*84)}px"></u><span>${x.h}h</span></div><div>${x.p} <em>${x.ph}h</em></div><div>${x.a} <em>${x.ah}h</em></div><div>${x.s} <em>${x.sh}h</em></div></div>`).join("");
+}
+for(const id of ["prog","prog2"]) document.getElementById(id).innerHTML=Array.from({length:12},(_,i)=>`<span class="${i<6?"on":""}"></span>`).join("");
+const pick=(wrap,attr,fn)=>document.getElementById(wrap).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  for(const x of b.parentNode.children)x.setAttribute("aria-pressed",x===b);fn(b.dataset[attr]);});
+pick("themes","t",t=>document.documentElement.dataset.theme=t);
+pick("cases","c",c=>{clearInterval(timer);rows=CASES[c]();sel=c==="long"||c==="none"?rows.findIndex(x=>x.m===9):rows.length-1;draw();});
+document.getElementById("replay").addEventListener("click",play);
+const stage=document.querySelector(".stage");
+for(const [id,v] of [["month","--month-size"],["band","--band"],["strip","--strip"]]){
+  const input=document.getElementById("t-"+id), out=document.getElementById("o-"+id);
+  const set=()=>{stage.style.setProperty(v,input.value);out.textContent=input.value;};
+  input.addEventListener("input",set);set();
+}
+draw();table();
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 //! The Wrapped's numbers (D80): a year as one ring per day, and the facts about it. Pure, so it
 //! is testable without a database; every figure the screens show is computed here (hard rule 6).
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use serde::{Deserialize, Serialize};
 
@@ -80,12 +80,20 @@ pub struct Place {
     pub secs: i64,
 }
 
-/// The project with the most Work in one month, and the one after it.
+/// One month with something tracked: how much, and what led it.
 #[derive(Debug, Clone, Serialize, specta::Type)]
-pub struct MonthProject {
+pub struct WrappedMonth {
     pub month: u8,
-    pub project: Place,
+    pub active_secs: i64,
+    pub days_with_activity: u32,
+    /// The month isn't over yet.
+    pub so_far: bool,
+    /// The project with the most Work, and the one after it.
+    pub project: Option<Place>,
     pub then: Option<Place>,
+    /// The app with the most time, browsers left out, and the site.
+    pub app: Option<Place>,
+    pub site: Option<Place>,
 }
 
 #[derive(Debug, Clone, Serialize, specta::Type)]
@@ -137,7 +145,7 @@ pub struct WrappedView {
     pub app_count: u32,
     pub sites: Vec<Place>,
     pub site_count: u32,
-    pub months: Vec<MonthProject>,
+    pub months: Vec<WrappedMonth>,
     pub project_count: u32,
     /// Work that had no project.
     pub no_project_secs: i64,
@@ -157,6 +165,16 @@ pub struct WrappedView {
     pub earliest_start: Option<DayMoment>,
     pub latest_night: Option<DayMoment>,
     pub longest_stretch: Option<Stretch>,
+}
+
+/// One month's running totals.
+#[derive(Default)]
+struct MonthTally<'a> {
+    secs: i64,
+    days: u32,
+    projects: HashMap<i64, i64>,
+    apps: HashMap<&'a str, i64>,
+    sites: HashMap<&'a str, i64>,
 }
 
 /// A row clipped to one day, in seconds after that day's midnight.
@@ -320,7 +338,7 @@ pub fn build_wrapped(
     let mut cat_secs: Vec<i64> = Vec::new();
     let mut apps: HashMap<&str, i64> = HashMap::new();
     let mut sites: HashMap<&str, i64> = HashMap::new();
-    let mut by_month: HashMap<u8, HashMap<i64, i64>> = HashMap::new();
+    let mut by_month: BTreeMap<u8, MonthTally> = BTreeMap::new();
     let mut project_ids: HashMap<i64, ()> = HashMap::new();
     let mut first_things: HashMap<&str, u32> = HashMap::new();
     let mut by_hour = [0i64; 24];
@@ -342,11 +360,15 @@ pub fn build_wrapped(
             }
             total += len;
             cat_secs[cat] += len;
+            let month = by_month.entry(day.month).or_default();
+            month.secs += len;
             if !row.is_private {
                 *apps.entry(&row.process_name).or_default() += len;
+                *month.apps.entry(&row.process_name).or_default() += len;
             }
             if let Some(site) = site_of(row) {
                 *sites.entry(site).or_default() += len;
+                *month.sites.entry(site).or_default() += len;
             }
             let app = clean_label(&row.process_name);
             let ai_site = row
@@ -359,11 +381,7 @@ pub fn build_wrapped(
             if cats[cat].slug == DEEP_SLUG {
                 match row.project_id {
                     Some(id) => {
-                        *by_month
-                            .entry(day.month)
-                            .or_default()
-                            .entry(id)
-                            .or_default() += len;
+                        *month.projects.entry(id).or_default() += len;
                         project_ids.insert(id, ());
                     }
                     None => view.no_project_secs += len,
@@ -490,6 +508,7 @@ pub fn build_wrapped(
             view.unrecorded_days += u32::from(unrecorded);
         } else {
             view.days_with_activity += 1;
+            by_month.entry(day.month).or_default().days += 1;
             if let Some(w) = view.weekday_secs.get_mut(usize::from(day.weekday % 7)) {
                 *w += total;
             }
@@ -542,10 +561,12 @@ pub fn build_wrapped(
     view.sites = top(sites, TOP_PLACES);
     view.project_count = project_ids.len() as u32;
 
-    let mut months: Vec<MonthProject> = by_month
+    let unfinished = calendar.get(last + 1).map(|d| d.month);
+    view.months = by_month
         .into_iter()
-        .filter_map(|(month, by_project)| {
-            let mut ranked: Vec<Place> = by_project
+        .map(|(month, mut tally)| {
+            let mut ranked: Vec<Place> = tally
+                .projects
                 .into_iter()
                 .filter_map(|(id, secs)| {
                     Some(Place {
@@ -556,15 +577,19 @@ pub fn build_wrapped(
                 .collect();
             ranked.sort_by(|a, b| b.secs.cmp(&a.secs).then_with(|| a.name.cmp(&b.name)));
             let mut ranked = ranked.into_iter();
-            Some(MonthProject {
+            tally.apps.retain(|name, _| !is_browser(&clean_label(name)));
+            WrappedMonth {
                 month,
-                project: ranked.next()?,
+                active_secs: tally.secs,
+                days_with_activity: tally.days,
+                so_far: unfinished == Some(month),
+                project: ranked.next(),
                 then: ranked.next(),
-            })
+                app: top(tally.apps, 1).pop(),
+                site: top(tally.sites, 1).pop(),
+            }
         })
         .collect();
-    months.sort_by_key(|m| m.month);
-    view.months = months;
 
     view.first_thing = first_things
         .into_iter()
@@ -637,6 +662,10 @@ mod tests {
     }
 
     fn build(rows: Vec<WrappedRow>, days: usize) -> WrappedView {
+        build_at(rows, days, D0 + days as i64 * DAY)
+    }
+
+    fn build_at(rows: Vec<WrappedRow>, days: usize, now: i64) -> WrappedView {
         let mut rows = rows;
         rows.sort_by_key(|r| r.start);
         let cal = calendar(days);
@@ -649,7 +678,7 @@ mod tests {
             &metas(),
             &projects,
             &unwatched,
-            D0 + days as i64 * DAY,
+            now,
         )
     }
 
@@ -814,22 +843,63 @@ mod tests {
             ],
             3,
         );
-        let months: Vec<(u8, &str, Option<&str>)> = v
+        let months: Vec<(u8, Option<&str>, Option<&str>)> = v
             .months
             .iter()
             .map(|m| {
                 (
                     m.month,
-                    m.project.name.as_str(),
+                    m.project.as_ref().map(|p| p.name.as_str()),
                     m.then.as_ref().map(|t| t.name.as_str()),
                 )
             })
             .collect();
         assert_eq!(
             months,
-            vec![(6, "kiln", Some("fieldnotes")), (7, "fieldnotes", None)]
+            vec![
+                (6, Some("kiln"), Some("fieldnotes")),
+                (7, Some("fieldnotes"), None)
+            ]
         );
         assert_eq!((v.project_count, v.no_project_secs), (2, 30 * 60));
+    }
+
+    #[test]
+    fn each_month_has_its_own_hours_days_app_and_site() {
+        let mut gh = row(0, 600, 660, "Google Chrome", 2);
+        gh.site = Some("github.com".into());
+        let mut yt = row(2, 600, 700, "Safari", 4);
+        yt.site = Some("www.youtube.com".into());
+        // Five days on the calendar, and "now" is partway through the fourth.
+        let v = build_at(
+            vec![
+                row(0, 540, 600, "Zed", 1),
+                gh,
+                row(1, 540, 570, "Claude", 1),
+                yt, // a month with a site and no app but the browser, and no project
+            ],
+            5,
+            D0 + 3 * DAY + 3600,
+        );
+        let june = &v.months[0];
+        assert_eq!(
+            (june.month, june.active_secs, june.days_with_activity),
+            (6, 150 * 60, 2)
+        );
+        assert_eq!(june.app.as_ref().map(|a| a.name.as_str()), Some("Zed"));
+        assert_eq!(
+            june.site.as_ref().map(|s| (s.name.as_str(), s.secs)),
+            Some(("github.com", 3600))
+        );
+        let july = &v.months[1];
+        assert_eq!((july.month, july.days_with_activity), (7, 1));
+        assert!(july.project.is_none() && july.app.is_none());
+        assert_eq!(
+            july.site.as_ref().map(|s| s.name.as_str()),
+            Some("youtube.com")
+        );
+        // July still has a day to come; June is over.
+        assert_eq!((june.so_far, july.so_far), (false, true));
     }
 
     #[test]
@@ -873,6 +943,10 @@ mod tests {
         assert_eq!(v.app_count, 1);
         assert!(v.first_thing.is_none());
         assert!(!format!("{v:?}").contains("Bank"));
+        // Its month counts the time too, and names the other app.
+        let month = &v.months[0];
+        assert_eq!(month.active_secs, 5 * 3600);
+        assert_eq!(month.app.as_ref().map(|a| a.name.as_str()), Some("Zed"));
         let s = v.longest_stretch.expect("a stretch");
         assert_eq!((s.secs, s.place), (4 * 3600, None));
     }

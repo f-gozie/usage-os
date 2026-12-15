@@ -11,6 +11,7 @@ const FORMAT: FilmFormat = {
   longDate: () => "Sunday 18 October",
   shortDate: () => "18 OCT",
   dayMonth: () => "18 October",
+  month: (m) => ["", "", "March", "April"][m - 1] ?? "",
 };
 const D0 = 1_800_000_000;
 const DAY = 86_400;
@@ -34,7 +35,19 @@ const view = (over: Partial<WrappedView> = {}): WrappedView => ({
   app_count: 9,
   sites: [{ name: "github.com", secs: 12 * 3600 }],
   site_count: 30,
-  months: [{ month: 3, project: { name: "ledger-api", secs: 40 * 3600 }, then: null }],
+  months: [
+    {
+      month: 3,
+      active_secs: 90 * 3600,
+      days_with_activity: 12,
+      so_far: false,
+      project: { name: "ledger-api", secs: 40 * 3600 },
+      then: { name: "fieldnotes", secs: 9 * 3600 },
+      app: { name: "Zed", secs: 50 * 3600 },
+      site: { name: "github.com", secs: 12 * 3600 },
+    },
+    { month: 4, active_secs: 43 * 3600, days_with_activity: 7, so_far: true, project: null, then: null, app: null, site: null },
+  ],
   project_count: 1,
   no_project_secs: 3600,
   switches: 6000,
@@ -66,7 +79,7 @@ describe("the Wrapped's scenes", () => {
   it("lays every scene end to end and draws any moment of it", () => {
     const film = createFilm(view(), TEXT, FORMAT);
     expect(film.scenes.map((s) => s.id)).toEqual([
-      "one-day", "year", "kinds", "hours", "where", "projects",
+      "one-day", "year", "kinds", "hours", "where", "months",
       "fact-1", "fact-2", "fact-3", "fact-4", "night", "end",
     ]);
     film.scenes.forEach((scene, i) => {
@@ -89,6 +102,31 @@ describe("the Wrapped's scenes", () => {
     expect(labels.night).toBe("LATEST NIGHT: 3:40 AM, Sunday 18 October. Entertainment, on youtube.com");
   });
 
+  it("has a bar for each month, and can hold on any of them", () => {
+    const film = createFilm(view(), TEXT, FORMAT);
+    expect(film.months.map((m) => m.label)).toEqual([
+      "March: 90 hours, 12 days. WORKED ON MOST: ledger-api. APP YOU USED MOST: Zed. SITE YOU WERE ON MOST: github.com",
+      "April: 43 hours, 7 days so far. No project this month",
+    ]);
+    // The bars sit side by side inside the picture, in order.
+    expect(film.months[0].x).toBeGreaterThan(0);
+    expect(film.months[1].x).toBeGreaterThan(film.months[0].x + film.months[0].width);
+    expect(film.months[1].x + film.months[1].width).toBeLessThan(1);
+    // The scene itself rests on the latest month.
+    const scene = film.scenes.find((s) => s.id === "months");
+    expect(scene?.label).toBe(`MONTH BY MONTH. ${film.months[1].label}`);
+
+    const drawn: string[] = [];
+    const g = fakeContext();
+    (g as unknown as { fillText: (s: string) => void }).fillText = (s) => drawn.push(s);
+    film.render(g, scene!.hold, 0);
+    expect(drawn).toEqual(expect.arrayContaining(["MARCH", "90h", "12 days", "LEDGER-API", "40h · then fieldnotes 9h", "ZED", "github.com"]));
+    drawn.length = 0;
+    film.render(g, scene!.hold);
+    expect(drawn).toEqual(expect.arrayContaining(["APRIL", "7 days so far", "No project this month"]));
+    expect(drawn).not.toContain("LEDGER-API");
+  });
+
   it("leaves out a scene that has nothing to say", () => {
     const film = createFilm(
       view({ months: [], sites: [], latest_night: null, first_thing: null }),
@@ -103,22 +141,26 @@ describe("the Wrapped's scenes", () => {
 
 describe("hiding project names", () => {
   it("renames every project by size and changes nothing else", () => {
+    const month = { active_secs: 3600, days_with_activity: 1, so_far: false, project: null, then: null, app: null, site: null };
     const original = view({
       months: [
-        { month: 3, project: { name: "ledger-api", secs: 40 }, then: { name: "client-x", secs: 5 } },
-        { month: 4, project: { name: "client-x", secs: 90 }, then: null },
+        { ...month, month: 3, project: { name: "ledger-api", secs: 40 }, then: { name: "client-x", secs: 5 } },
+        { ...month, month: 4, project: { name: "client-x", secs: 90 } },
+        { ...month, month: 5 },
       ],
     });
     const hidden = hideProjectNames(original, (letter) => `Project ${letter}`);
-    expect(hidden.months.map((m) => [m.project.name, m.then?.name ?? null])).toEqual([
+    expect(hidden.months.map((m) => [m.project?.name ?? null, m.then?.name ?? null])).toEqual([
       ["Project B", "Project A"],
       ["Project A", null],
+      [null, null],
     ]);
-    expect(hidden.months[0].project.secs).toBe(40);
+    expect(hidden.months[0].project?.secs).toBe(40);
     expect(hidden.apps).toBe(original.apps);
     expect(JSON.stringify(hidden)).not.toContain("client-x");
-    const label = createFilm(hidden, TEXT, FORMAT).scenes.find((s) => s.id === "projects")?.label;
-    expect(label).toBe("WHAT YOU WORKED ON: Mar Project B, Apr Project A");
+    const labels = createFilm(hidden, TEXT, FORMAT).months.map((m) => m.label);
+    expect(labels[0]).toContain("WORKED ON MOST: Project B");
+    expect(labels[1]).toContain("WORKED ON MOST: Project A");
   });
 });
 

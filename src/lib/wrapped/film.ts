@@ -33,6 +33,12 @@ const ON_PAPER: Record<string, string> = {
 };
 /** Grounds for the full-bleed scenes, in the order they are used. */
 const GROUNDS = ["deep", "comms", "research", "personal"];
+/** The band behind each month's project, in turn. */
+const BANDS = ["deep", "research", "comms", "personal", "breaks"];
+/** The row of month bars at the foot of the months scene, in canvas units. */
+const STRIP = { left: 60, width: 960, gap: 12, base: 1000, tallest: 96 };
+/** Where that row sits in the picture, as fractions of its height: the months are buttons there. */
+export const MONTH_STRIP = { top: 880 / W, height: 170 / W };
 
 /** The words drawn on the canvas, in the app's language. */
 export interface FilmText {
@@ -46,7 +52,15 @@ export interface FilmText {
   hours: string;
   onDays: (days: number, from: string, to: string) => string;
   whereItWent: string;
-  workedOn: string;
+  monthByMonth: string;
+  /** "28 days", or "13 days so far" for a month that isn't over. */
+  monthDays: (days: number, soFar: boolean) => string;
+  /** "182h". */
+  hoursShort: (hours: string) => string;
+  workedOnMost: string;
+  noProject: string;
+  appUsedMost: string;
+  siteOnMost: string;
   mostTimeIn: string;
   topSite: string;
   hoursIn: (hours: string) => string;
@@ -75,6 +89,8 @@ export interface FilmFormat {
   shortDate: (unixSecs: number) => string;
   /** Unix seconds → "12 July". */
   dayMonth: (unixSecs: number) => string;
+  /** 1–12 → "October". */
+  month: (month: number) => string;
 }
 
 export interface Scene {
@@ -88,10 +104,19 @@ export interface Scene {
   draw: (g: CanvasRenderingContext2D, lt: number, t: number) => void;
 }
 
+/** One month's bar in the months scene: what it says, and where it is across the picture (0–1). */
+export interface MonthBar {
+  label: string;
+  x: number;
+  width: number;
+}
+
 export interface Film {
   duration: number;
   scenes: Scene[];
-  render: (g: CanvasRenderingContext2D, t: number) => void;
+  months: MonthBar[];
+  /** Draws the frame at `t`. In the months scene, `month` holds on that month instead. */
+  render: (g: CanvasRenderingContext2D, t: number, month?: number) => void;
 }
 
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -463,32 +488,86 @@ export function createFilm(view: WrappedView, text: FilmText, fmt: FilmFormat): 
     });
   }
 
-  if (view.months.length > 0) {
+  // Month by month: flicks through once and rests on the latest. `render` can hold on any of them.
+  const months = view.months;
+  const barWidth = (STRIP.width - STRIP.gap * (months.length - 1)) / Math.max(1, months.length);
+  const barX = (i: number) => STRIP.left + i * (barWidth + STRIP.gap);
+  const busiest = Math.max(1, ...months.map((m) => m.active_secs));
+  const year = String(new Date(first.day_start * 1000).getFullYear());
+  const hoursShort = (secs: number) => text.hoursShort(hoursOf(secs));
+  const drawMonth = (i: number, since: number) => {
+    const m = months[i];
+    bg(INK);
+    txt(text.monthByMonth, 60, 104, 28, jost(600, { color: MUTED, spacing: 6 }));
+    txt(year, 1020, 104, 28, jost(600, { color: MUTED, spacing: 6, align: "right" }));
+    const name = fmt.month(m.month).toUpperCase();
+    slam(name, 60, 268, fit(name, 640, 150), since, { scale: 0.1 });
+    slam(hoursShort(m.active_secs), 1020, 218, 74, since, { align: "right", scale: 0.1 });
+    txt(text.monthDays(m.days_with_activity, m.so_far), 1020, 262, 26, jost(500, { color: MUTED, align: "right" }));
+
+    const top = 350;
+    const height = 270;
+    if (m.project) {
+      const band = height * pop(since, 0.1, 0.05);
+      g.fillStyle = ON_INK[BANDS[i % BANDS.length]];
+      g.fillRect(0, top + (height - band) / 2, W, band);
+      const project = m.project.name.toUpperCase();
+      const size = fit(project, 960, 150);
+      // How tall the capitals stand at this size, so the label above clears them.
+      g.font = `400 ${size}px Anton`;
+      const cap = g.measureText("H").actualBoundingBoxAscent || size * 0.86;
+      const y = top + (height - (86 + cap)) / 2;
+      txt(text.workedOnMost, 60, y + 20, 23, jost(600, { color: INK, spacing: 4.6 }));
+      slam(project, 60, y + 39 + cap, size, since, { color: INK, scale: 0.12 });
+      const line = [hoursShort(m.project.secs)];
+      if (m.then) line.push(text.then([`${m.then.name} ${hoursShort(m.then.secs)}`]));
+      txt(line.join(" · "), 60, y + 81 + cap, 29, jost(500, { color: INK }));
+    } else {
+      g.strokeStyle = TRACK;
+      g.lineWidth = 2;
+      g.setLineDash([10, 8]);
+      g.strokeRect(12, top + 12, W - 24, height - 24);
+      g.setLineDash([]);
+      txt(text.noProject, 60, top + height / 2 + 12, 36, jost(500));
+    }
+
+    const pair: [string, typeof m.app, boolean][] = [
+      [text.appUsedMost, m.app, true],
+      [text.siteOnMost, m.site, false],
+    ];
+    pair.forEach(([label, place, upper], k) => {
+      if (!place) return;
+      const x = 60 + k * 500;
+      const value = upper ? place.name.toUpperCase() : place.name;
+      txt(label, x, 674, 20, jost(600, { color: MUTED, spacing: 3.6 }));
+      txt(value, x, 732, fit(value, 440, 50));
+      txt(hoursShort(place.secs), x, 768, 26, jost(500, { color: MUTED }));
+    });
+
+    months.forEach((other, k) => {
+      const tall = Math.max(6, (STRIP.tallest * other.active_secs) / busiest);
+      g.fillStyle = k === i ? PAPER : TRACK;
+      g.fillRect(barX(k), STRIP.base - tall, barWidth, tall);
+      const short = (text.monthsShort[other.month - 1] ?? "").toUpperCase();
+      txt(short, barX(k) + barWidth / 2, STRIP.base + 30, 20, jost(600, { color: k === i ? PAPER : MUTED, align: "center", spacing: 2 }));
+    });
+  };
+  const monthLabel = (m: (typeof months)[number]) =>
+    [
+      `${fmt.month(m.month)}: ${text.hoursIn(hoursOf(m.active_secs))}, ${text.monthDays(m.days_with_activity, m.so_far)}`,
+      m.project ? `${text.workedOnMost}: ${m.project.name}` : text.noProject,
+      m.app && `${text.appUsedMost}: ${m.app.name}`,
+      m.site && `${text.siteOnMost}: ${m.site.name}`,
+    ]
+      .filter(Boolean)
+      .join(". ");
+  if (months.length > 0) {
     const step = 0.375;
-    const names = view.months.map((m) => ({
-      month: (text.monthsShort[m.month - 1] ?? "").toUpperCase(),
-      project: m.project.name.toUpperCase(),
-      hours: `${hoursOf(m.project.secs)}h`,
-    }));
-    const label = `${text.workedOn}: ${view.months.map((m) => `${text.monthsShort[m.month - 1]} ${m.project.name}`).join(", ")}`;
-    const length = names.length * step + 1;
-    add("projects", length, length - 0.1, label, (_g, lt) => {
-      bg(INK);
-      const i = Math.min(names.length - 1, Math.floor(lt / step));
-      const since = lt - i * step;
-      const row = names[i];
-      const band = 380 * pop(since, 0.1, 0.05);
-      g.fillStyle = ON_INK[["deep", "research", "comms", "personal", "breaks"][i % 5]];
-      g.fillRect(0, 560 - band / 2, W, band);
-      txt(text.workedOn, 60, 104, 28, jost(600, { color: MUTED, spacing: 6 }));
-      slam(row.month, 60, 330, 150, since, { scale: 0.1 });
-      const size = fit(row.project, 960, 300);
-      slam(row.project, 540, 560 + size * 0.36, size, since, { color: INK, align: "center", scale: 0.2 });
-      slam(row.hours, 1020, 900, 150, since, { align: "right", scale: 0.1 });
-      names.forEach((_, k) => {
-        g.fillStyle = k <= i ? FG : TRACK;
-        g.fillRect(60 + k * 42, 990, 30, 30);
-      });
+    const length = months.length * step + 1;
+    const label = `${text.monthByMonth}. ${monthLabel(months[months.length - 1])}`;
+    add("months", length, length - 0.1, label, (_g, lt) => {
+      const i = Math.min(months.length - 1, Math.floor(lt / step));
+      drawMonth(i, lt - i * step);
     });
   }
 
@@ -599,7 +678,8 @@ export function createFilm(view: WrappedView, text: FilmText, fmt: FilmFormat): 
   return {
     duration,
     scenes,
-    render(context, time) {
+    months: months.map((m, i) => ({ label: monthLabel(m), x: barX(i) / W, width: barWidth / W })),
+    render(context, time, month) {
       g = context;
       const t = clamp(time, 0, duration - 1e-6);
       const scene = scenes.find((s) => t >= s.t0 && t < s.t1) ?? scenes[scenes.length - 1];
@@ -607,7 +687,8 @@ export function createFilm(view: WrappedView, text: FilmText, fmt: FilmFormat): 
       g.globalAlpha = 1;
       g.lineCap = "butt";
       g.setLineDash([]);
-      scene.draw(g, t - scene.t0, t);
+      if (scene.id === "months" && month != null && months[month]) drawMonth(month, 99);
+      else scene.draw(g, t - scene.t0, t);
     },
   };
 }
@@ -623,7 +704,7 @@ export function hideProjectNames(view: WrappedView, label: (letter: string) => s
   const hide = <P extends { name: string }>(p: P): P => ({ ...p, name: label(String.fromCharCode(65 + (order.indexOf(p.name) % 26))) });
   return {
     ...view,
-    months: view.months.map((m) => ({ ...m, project: hide(m.project), then: m.then ? hide(m.then) : null })),
+    months: view.months.map((m) => ({ ...m, project: m.project && hide(m.project), then: m.then && hide(m.then) })),
   };
 }
 

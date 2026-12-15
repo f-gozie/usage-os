@@ -197,7 +197,7 @@ export const settings: Strings["settings"] = {
     fill: "补全过去的日子",
     fillDescription: (since) => `日志最早可追溯到 ${since}。也用它们来补全 UsageOS 已经记录的日子。`,
     fillDescriptionNoDate: "也用这些日志来补全 UsageOS 已经记录的日子。",
-    fillTurnOnFirst: "请先开启一个工具。",
+    fillTurnOnFirst: "请先在上方开启 Claude Code 或 Codex，然后这里会补全你已经记录的日子。",
     filling: "正在补全… 可能需要一分钟。",
     filled: (days, duration) =>
       `到目前为止已补全 ${days} 天，现在有 ${duration} 归到了项目下。这些工具过一段时间会删除自己的旧日志；这里已经补全的内容会保留。`,

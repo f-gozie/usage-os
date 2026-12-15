@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { WrappedEntry } from "@/components/wrapped/WrappedEntry";
 import { DateStepper } from "@/components/common/DateStepper";
 import { ErrorState } from "@/components/common/ErrorState";
 import { Chip } from "@/components/ui/Chip";
@@ -26,9 +27,11 @@ export interface DayViewProps {
   onDateChange: (date: Date) => void;
   /** Set when the day was opened from the Week or Calendar: a link back to where you came from. */
   back?: { label: string; onBack: () => void };
+  /** Open a year's Wrapped (D80). The row offering it shows on today only. */
+  onOpenWrapped?: (year: number) => void;
 }
 
-export function DayView({ date, onDateChange, back }: DayViewProps) {
+export function DayView({ date, onDateChange, back, onOpenWrapped }: DayViewProps) {
   const { start, end } = useMemo(() => dayBounds(date), [date]);
   const isToday = isSameDay(date, new Date());
   const nowMinutes = isToday ? (Date.now() / 1000 - start) / 60 : null;
@@ -103,6 +106,8 @@ export function DayView({ date, onDateChange, back }: DayViewProps) {
         prevLabel={t.common.previousDay}
         nextLabel={t.common.nextDay}
       />
+
+      {isToday && onOpenWrapped && <WrappedEntry dismissible onOpen={onOpenWrapped} />}
 
       {captureProblem && (
         <div className="mb-5">
