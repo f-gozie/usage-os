@@ -3,6 +3,13 @@ import { describe, it, expect, vi } from "vitest";
 import "@testing-library/jest-dom";
 import { render, screen, fireEvent } from "@testing-library/react";
 
+const { saveWrappedPicture, revealItemInDir } = vi.hoisted(() => ({
+  saveWrappedPicture: vi.fn().mockResolvedValue("/Users/x/Downloads/UsageOS Wrapped 2027 one-day.png"),
+  revealItemInDir: vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock("@/lib/tauri", () => ({ saveWrappedPicture }));
+vi.mock("@tauri-apps/plugin-opener", () => ({ revealItemInDir }));
+
 import { WrappedStage } from "./WrappedStage";
 import type { WrappedView } from "@/lib/tauri";
 
@@ -33,7 +40,19 @@ const VIEW: WrappedView = {
   longest_stretch: null,
 };
 
-const MONTH = { then: null, app: { name: "Zed", secs: 3600 }, site: null, so_far: false };
+/** jsdom has no canvas: give it one that accepts every call and hands back a tiny PNG. */
+function withCanvas() {
+  const context = new Proxy({ measureText: () => ({ width: 400 }) } as Record<string, unknown>, {
+    get: (obj, key: string) => (key in obj ? obj[key] : () => undefined),
+    set: (obj, key: string, value) => ((obj[key] = value), true),
+  });
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context as unknown as CanvasRenderingContext2D);
+  vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation((done) =>
+    done(new Blob([new Uint8Array([137, 80, 78, 71])], { type: "image/png" })),
+  );
+}
+
+const MONTH = { then: null, app: { name: "Zed", secs: 3600 }, browser_secs: 0, site: null, so_far: false };
 const WITH_MONTHS: WrappedView = {
   ...VIEW,
   months: [
@@ -43,6 +62,33 @@ const WITH_MONTHS: WrappedView = {
 };
 
 describe("WrappedStage", () => {
+  it("saves the scene on screen as a picture and shows it in Finder", async () => {
+    withCanvas();
+    render(<WrappedStage view={VIEW} onDone={vi.fn()} />);
+    // No projects this year, so there are no names to hide.
+    expect(screen.queryByRole("switch", { name: "Hide project names" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Save picture" }));
+    expect(await screen.findByText("Saved to your Downloads folder.")).toBeInTheDocument();
+    expect(saveWrappedPicture).toHaveBeenCalledWith([137, 80, 78, 71], new Date(D0 * 1000).getFullYear(), "one-day");
+    expect(revealItemInDir).toHaveBeenCalledWith("/Users/x/Downloads/UsageOS Wrapped 2027 one-day.png");
+    vi.restoreAllMocks();
+  });
+
+  it("offers to hide project names when there are some, and says so when saving fails", async () => {
+    saveWrappedPicture.mockRejectedValueOnce(new Error("disk full"));
+    withCanvas();
+    render(<WrappedStage view={WITH_MONTHS} onDone={vi.fn()} />);
+    const hide = screen.getByRole("switch", { name: "Hide project names" });
+    fireEvent.click(hide);
+    expect(hide).toHaveAttribute("aria-checked", "true");
+
+    fireEvent.click(screen.getByRole("button", { name: "Save picture" }));
+    expect(await screen.findByText("Couldn’t save the picture.")).toBeInTheDocument();
+    vi.restoreAllMocks();
+  });
+
+
   it("steps through the scenes and hands back at the end", () => {
     const onDone = vi.fn();
     render(<WrappedStage view={VIEW} onDone={onDone} />);
@@ -64,7 +110,7 @@ describe("WrappedStage", () => {
     expect(onDone).toHaveBeenCalledOnce();
   });
 
-  it("lets you pick a month in the months scene, and only there", () => {
+  it("lets you pick a month in the months scene, and only there", async () => {
     render(<WrappedStage view={WITH_MONTHS} onDone={() => {}} />);
     expect(screen.queryByRole("button", { name: /^September/ })).not.toBeInTheDocument();
 
@@ -79,6 +125,14 @@ describe("WrappedStage", () => {
     expect(september).toHaveAttribute("aria-pressed", "true");
     expect(october).toHaveAttribute("aria-pressed", "false");
     expect(screen.getByRole("img")).toHaveAccessibleName(/^September: 30 hours.*WORKED ON MOST: kiln/);
+
+    // Saving here saves the month that is picked.
+    withCanvas();
+    saveWrappedPicture.mockResolvedValueOnce("/Users/me/Downloads/x.png");
+    fireEvent.click(screen.getByRole("button", { name: "Save picture" }));
+    expect(await screen.findByText("Saved to your Downloads folder.")).toBeInTheDocument();
+    expect(saveWrappedPicture).toHaveBeenLastCalledWith(expect.any(Array), expect.any(Number), "month-9");
+    vi.restoreAllMocks();
 
     // Leaving the scene and coming back starts from the latest month again.
     fireEvent.click(screen.getByRole("button", { name: "Next" }));

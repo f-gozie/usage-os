@@ -61,14 +61,25 @@ picture (PR #59) is not in it.
       numbers were run against a copy of the owner's database (the months add up to the year);
       the drawing was checked in a browser with made-up data. Shipped in the signed 0.1.8 build
       the owner installed; no one else has seen it running.
+- [x] The month's site corner shows browser time with the top site under it (D80 addendum 5)
 - [ ] The data screens from the board that the film doesn't have: apps and sites as lists,
       "A few more things", the four days, and the opening guess
 - [ ] A sound decision for the app (silent today)
 
-### 3. Keeping it
-- [ ] Save a card as a picture (canvas to PNG, written through a save dialog)
-- [ ] Hide names on the project card
+### 3. Keeping it — pictures done on `feat/wrapped-save`
+- [x] "Save picture" on every scene: the resting frame goes to Downloads as a PNG and is shown
+      in Finder. Rust checks it is a PNG, picks the name and never replaces a file.
+- [x] "Hide project names" renames projects "Project A", "Project B"… on screen and in the
+      saved picture
+- [x] A Private app counts in every total and is named nowhere in the Wrapped
+- [x] Seen in a running dev build on a copy of the owner's database (2026-12-15): Save picture
+      wrote a 1080 px PNG to Downloads; a picked month saved as `month-7`; Hide project names
+      renamed the projects in it. The window is read by setting `AXManualAccessibility` on the
+      process first, and addressed by name, not as window 1.
+- [x] A picked month is saved as the month on screen, and hiding names covers each month's
+      project and runner-up
 - [ ] Save the video (record the canvas); decide whether it carries the soundtrack
+- [ ] Site and app names in a saved picture: today only project names can be hidden
 
 ### 4. Outside the app
 - [ ] A public sample page on the website, drawn from the made-up year

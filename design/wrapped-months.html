@@ -177,7 +177,7 @@ nav.tabs a[aria-current]{color:var(--fg);}
 
   <section class="slab">
     <h2>A · Pick a month (recommended)</h2>
-    <p class="frame-note">The row of small squares at the bottom of today’s screen becomes <b>one bar per month, as tall as the month was long</b>, so you can compare months before clicking anything. Click a bar and the picture changes to that month: hours, the project you worked on most, and the app and site you used most. The screen still opens with the quick flick through the months, then rests on the latest one. Back and Next still move between Wrapped screens.</p>
+    <p class="frame-note">The row of small squares at the bottom of today’s screen becomes <b>one bar per month, as tall as the month was long</b>, so you can compare months before clicking anything. Click a bar and the picture changes to that month: hours, the project you worked on most, the app you used most, and your time in the browser with the site that took the most of it. The screen still opens with the quick flick through the months, then rests on the latest one. Back and Next still move between Wrapped screens.</p>
     <div class="boardtools">
       <span class="lbl">Example</span>
       <div class="switch" id="cases">
@@ -233,8 +233,8 @@ nav.tabs a[aria-current]{color:var(--fg);}
     <div class="verdict"><span class="tag">Decide</span>
       <ol>
         <li><b>A or B.</b> I’d build A.</li>
-        <li><b>What a month shows.</b> Proposed: hours and days, the project you worked on most (and the runner-up), the app you used most, the site you were on most. Say if anything should go or be added.</li>
-        <li><b>The wording:</b> “Month by month”, “Worked on most”, “App you used most”, “Site you were on most”, “No project this month”.</li>
+        <li><b>What a month shows.</b> Proposed: hours and days, the project you worked on most (and the runner-up), the app you used most, and time in the browser with its top site. Say if anything should go or be added.</li>
+        <li><b>The wording:</b> “Month by month”, “Worked on most”, “App you used most”, “In the browser”, “most on github.com, 22h”, “No project this month”.</li>
       </ol>
       <p style="margin-top:8px">Left open on purpose: saving a month as a picture, and whether the film for posting gets the same screen.</p>
     </div>
@@ -278,7 +278,7 @@ function draw(){
    <div class="c-month"><b>${LONG[r.m]}</b></div>
    <div class="c-hours"><b>${r.h}h</b><i>${r.d} days${last?" so far":""}</i></div>
    ${band}
-   <div class="c-pair"><div><small>App you used most</small><b>${r.a}</b><i>${r.ah}h</i></div><div><small>Site you were on most</small><b style="text-transform:none">${r.s}</b><i>${r.sh}h</i></div></div>
+   <div class="c-pair"><div><small>App you used most</small><b>${r.a}</b><i>${r.ah}h</i></div><div><small>In the browser</small><b>${Math.max(r.sh,Math.round(r.h*0.36))}h</b><i>most on ${r.s}, ${r.sh}h</i></div></div>
    <div class="strip">${rows.map((x,i)=>`<button aria-pressed="${i===sel}" aria-label="${LONG[x.m]}, ${x.h} hours" data-i="${i}"><u style="height:calc(var(--strip) * 1em / 10 * ${(x.h/top).toFixed(3)})"></u><s>${NAMES[x.m]}</s></button>`).join("")}</div>`;
 }
 card.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;clearInterval(timer);sel=+b.dataset.i;draw();});

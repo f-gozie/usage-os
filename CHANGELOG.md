@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.9 — save your Wrapped as pictures (2026)
+
+- **Save a Wrapped screen as a picture** — every screen of the Wrapped has a Save picture button. It writes a square picture to your Downloads folder and shows it in Finder. On the month screen it saves the month you've picked.
+- **Hide project names** — a switch under the picture renames your projects "Project A", "Project B" and so on, on screen and in the pictures you save. Site and app names stay as they are.
+- **Private apps are never named** — an app you've marked Private still counts toward your hours, but the Wrapped no longer names it anywhere.
+- **Browser time on the month screen** — each month now shows your time in the browser, with the site that took the most of it underneath. It used to show that one site alone, which is a small number when a month's browsing is spread over a hundred sites.
+
 ## v0.1.8 — projects for your AI time, and your year as rings (2026)
 
 - **Projects for time in AI tools** — time in Claude, ChatGPT or a terminal used to show with no project, because the window only says "Claude". If you use Claude Code or Codex, UsageOS can now use the logs they already keep on your Mac to put that time under the right project. It reads two things from them, when you sent a message and which folder you were in, and never what you wrote or what came back. It is off until you turn it on in Settings → Projects from AI tools. "Fill in past days" there does the same for days you've already recorded, and the Timeline marks those stretches "from Claude Code".

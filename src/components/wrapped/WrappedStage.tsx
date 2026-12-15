@@ -1,9 +1,11 @@
+import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Pill } from "@/components/settings/primitives";
+import { Toggle } from "@/components/ui/Toggle";
 import { formatClock } from "@/lib/format";
-import { createFilm, FILM_SIZE, MONTH_STRIP, type FilmFormat } from "@/lib/wrapped/film";
-import type { WrappedView } from "@/lib/tauri";
+import { createFilm, FILM_SIZE, hideProjectNames, MONTH_STRIP, type FilmFormat } from "@/lib/wrapped/film";
+import { saveWrappedPicture, type WrappedView } from "@/lib/tauri";
 import { cn } from "@/lib/utils";
 import { dateLocale, strings } from "@/locales";
 
@@ -30,10 +32,18 @@ const reducedMotion = () =>
  * In the months scene the bars along the foot of the picture are buttons: one per month.
  */
 export function WrappedStage({ view, onDone }: { view: WrappedView; onDone: () => void }) {
+  // What is on screen is what gets saved, so hiding names changes both.
+  const [hideNames, setHideNames] = useState(false);
   const film = useMemo(
-    () => createFilm(view, { ...t.film, monthsShort: strings.views.calendar.monthsShort }, FORMAT),
-    [view],
+    () =>
+      createFilm(
+        hideNames ? hideProjectNames(view, t.hiddenProject) : view,
+        { ...t.film, monthsShort: strings.views.calendar.monthsShort },
+        FORMAT,
+      ),
+    [view, hideNames],
   );
+  const [saving, setSaving] = useState<"idle" | "saving" | "saved" | "failed">("idle");
   const canvas = useRef<HTMLCanvasElement>(null);
   const [index, setIndex] = useState(0);
   // The month picked in the months scene; none until one is, and none again on leaving it.
@@ -74,11 +84,34 @@ export function WrappedStage({ view, onDone }: { view: WrappedView; onDone: () =
 
   const go = useCallback(
     (to: number) => {
+      setSaving("idle");
       setMonth(null);
       setIndex(Math.max(0, Math.min(film.scenes.length - 1, to)));
     },
     [film],
   );
+
+  /** Save this scene's resting frame as a picture, whatever the animation is doing. */
+  const save = async () => {
+    setSaving("saving");
+    try {
+      const still = document.createElement("canvas");
+      still.width = still.height = FILM_SIZE;
+      const g = still.getContext("2d");
+      if (!g) throw new Error("no canvas");
+      film.render(g, scene.hold, month ?? undefined);
+      const blob = await new Promise<Blob | null>((resolve) => still.toBlob(resolve, "image/png"));
+      if (!blob) throw new Error("no picture");
+      const year = new Date(view.days[0].day_start * 1000).getFullYear();
+      // A picked month is saved under its own name, so one month doesn't land on another.
+      const name = month != null && pickable ? `month-${view.months[month].month}` : scene.id;
+      const path = await saveWrappedPicture([...new Uint8Array(await blob.arrayBuffer())], year, name);
+      setSaving("saved");
+      void revealItemInDir(path).catch(() => undefined);
+    } catch {
+      setSaving("failed");
+    }
+  };
 
   return (
     <div
@@ -108,7 +141,10 @@ export function WrappedStage({ view, onDone }: { view: WrappedView; onDone: () =
               type="button"
               aria-label={bar.label}
               aria-pressed={i === (month ?? film.months.length - 1)}
-              onClick={() => setMonth(i)}
+              onClick={() => {
+                setSaving("idle");
+                setMonth(i);
+              }}
               className="absolute cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-c-deep"
               style={{
                 left: `${bar.x * 100}%`,
@@ -119,7 +155,25 @@ export function WrappedStage({ view, onDone }: { view: WrappedView; onDone: () =
             />
           ))}
       </div>
-      <div className="mt-5 flex items-center justify-between border-t-[3px] border-edge pt-3.5">
+      <div className="mx-auto mt-3 flex max-w-[620px] items-center justify-between gap-3">
+        {view.months.some((m) => m.project) ? (
+          <label className="flex items-center gap-2.5 text-sm font-semibold">
+            <Toggle checked={hideNames} onChange={setHideNames} aria-label={t.hideNames} />
+            {t.hideNames}
+          </label>
+        ) : (
+          <span />
+        )}
+        <div className="flex items-center gap-3">
+          <span className="text-xs text-muted" role="status">
+            {saving === "saved" ? t.saved : saving === "failed" ? t.saveFailed : ""}
+          </span>
+          <Pill onClick={() => void save()} disabled={saving === "saving"}>
+            {saving === "saving" ? t.saving : t.savePicture}
+          </Pill>
+        </div>
+      </div>
+      <div className="mt-4 flex items-center justify-between border-t-[3px] border-edge pt-3.5">
         <Pill onClick={() => go(index - 1)} disabled={index === 0}>
           {t.back}
         </Pill>

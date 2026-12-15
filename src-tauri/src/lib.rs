@@ -73,6 +73,8 @@ pub enum AppError {
     Autostart(String),
     #[error("couldn't use the AI tools' logs: {0}")]
     AgentLog(String),
+    #[error("couldn't save the picture: {0}")]
+    Save(String),
 }
 
 impl From<agentlog::FillError> for AppError {
@@ -395,6 +397,26 @@ fn get_wrapped(
         &unwatched,
         db::now_unix(),
     ))
+}
+
+/// Save a picture of one Wrapped scene to the Downloads folder and return its path, for the
+/// frontend to show in Finder. The page draws the picture; Rust only checks it is a PNG and
+/// chooses the name (see `wrapped::save_picture`). Nothing leaves the machine.
+#[tauri::command]
+#[specta::specta]
+fn save_wrapped_picture(
+    app: tauri::AppHandle,
+    png: Vec<u8>,
+    year: i32,
+    scene: String,
+) -> Result<String, AppError> {
+    let dir = app
+        .path()
+        .download_dir()
+        .map_err(|e| AppError::Save(e.to_string()))?;
+    wrapped::save_picture(&dir, &png, year, &scene)
+        .map(|path| path.to_string_lossy().into_owned())
+        .map_err(|e| AppError::Save(e.to_string()))
 }
 
 /// Build the Timeline view — the day's category-runs, each with its inner app-switch
@@ -1174,6 +1196,7 @@ fn make_builder() -> Builder<tauri::Wry> {
         get_month,
         get_year,
         get_wrapped,
+        save_wrapped_picture,
         get_timeline,
         get_categories,
         create_category,
