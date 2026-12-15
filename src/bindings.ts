@@ -661,10 +661,6 @@ icon: string | null;
  */
 suggested_slug: string | null }
 /**
- * The project with the most Work in one month, and the one after it.
- */
-export type MonthProject = { month: number; project: Place; then: Place | null }
-/**
  * Everything the Month grid needs: one slice per day plus the two facts that are statements,
  * not scores. Deliberately no "busiest day" and no category share — a superlative and a
  * percentage are the first step toward a scoreboard, and this product cut scoring on purpose.
@@ -808,6 +804,22 @@ export type WrappedDay = { day_start: number; active_secs: number;
  */
 unrecorded: boolean; runs: RingRun[] }
 /**
+ * One month with something tracked: how much, and what led it.
+ */
+export type WrappedMonth = { month: number; active_secs: number; days_with_activity: number; 
+/**
+ * The month isn't over yet.
+ */
+so_far: boolean; 
+/**
+ * The project with the most Work, and the one after it.
+ */
+project: Place | null; then: Place | null; 
+/**
+ * The app with the most time, browsers left out, and the site.
+ */
+app: Place | null; site: Place | null }
+/**
  * Everything the Wrapped shows. `days` runs from the first day with anything tracked to the
  * last day that has begun; every figure below is over those days only.
  */
@@ -823,7 +835,7 @@ categories: CategorySlice[];
 /**
  * Browsers are left out: the sites say where that time went.
  */
-apps: Place[]; app_count: number; sites: Place[]; site_count: number; months: MonthProject[]; project_count: number; 
+apps: Place[]; app_count: number; sites: Place[]; site_count: number; months: WrappedMonth[]; project_count: number; 
 /**
  * Work that had no project.
  */

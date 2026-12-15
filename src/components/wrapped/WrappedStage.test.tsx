@@ -33,6 +33,15 @@ const VIEW: WrappedView = {
   longest_stretch: null,
 };
 
+const MONTH = { then: null, app: { name: "Zed", secs: 3600 }, site: null, so_far: false };
+const WITH_MONTHS: WrappedView = {
+  ...VIEW,
+  months: [
+    { ...MONTH, month: 9, active_secs: 30 * 3600, days_with_activity: 9, project: { name: "kiln", secs: 7200 } },
+    { ...MONTH, month: 10, active_secs: 50 * 3600, days_with_activity: 20, project: null },
+  ],
+};
+
 describe("WrappedStage", () => {
   it("steps through the scenes and hands back at the end", () => {
     const onDone = vi.fn();
@@ -53,5 +62,28 @@ describe("WrappedStage", () => {
     expect(screen.getByRole("img")).toHaveAccessibleName(/Completely local/);
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
     expect(onDone).toHaveBeenCalledOnce();
+  });
+
+  it("lets you pick a month in the months scene, and only there", () => {
+    render(<WrappedStage view={WITH_MONTHS} onDone={() => {}} />);
+    expect(screen.queryByRole("button", { name: /^September/ })).not.toBeInTheDocument();
+
+    // one-day, year, kinds, hours, where, then the months
+    for (let i = 0; i < 5; i++) fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByRole("img")).toHaveAccessibleName(/^MONTH BY MONTH\. October: 50 hours, 20 days/);
+    const september = screen.getByRole("button", { name: /^September: 30 hours, 9 days/ });
+    const october = screen.getByRole("button", { name: /^October/ });
+    expect(october).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(september);
+    expect(september).toHaveAttribute("aria-pressed", "true");
+    expect(october).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("img")).toHaveAccessibleName(/^September: 30 hours.*WORKED ON MOST: kiln/);
+
+    // Leaving the scene and coming back starts from the latest month again.
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.queryByRole("button", { name: /^September/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByRole("button", { name: /^October/ })).toHaveAttribute("aria-pressed", "true");
   });
 });
