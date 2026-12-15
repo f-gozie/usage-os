@@ -71,8 +71,12 @@ picture (PR #59) is not in it.
 - [x] "Hide project names" renames projects "Project A", "Project B"… on screen and in the
       saved picture
 - [x] A Private app counts in every total and is named nowhere in the Wrapped
-- [ ] See a picture saved from a running build. Covered by tests only: the Rust write, and the
-      stage with a stand-in canvas. A dev build ran, but its window couldn't be read reliably.
+- [x] Seen in a running dev build on a copy of the owner's database (2026-12-15): Save picture
+      wrote a 1080 px PNG to Downloads; a picked month saved as `month-7`; Hide project names
+      renamed the projects in it. The window is read by setting `AXManualAccessibility` on the
+      process first, and addressed by name, not as window 1.
+- [x] A picked month is saved as the month on screen, and hiding names covers each month's
+      project and runner-up
 - [ ] Save the video (record the canvas); decide whether it carries the soundtrack
 - [ ] Site and app names in a saved picture: today only project names can be hidden
 
