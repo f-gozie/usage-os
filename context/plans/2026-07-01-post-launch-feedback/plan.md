@@ -374,6 +374,8 @@ own session logs say when a message was sent and in which folder.
 - [ ] See the Timeline's "from Claude Code" note in a running build (covered by a component
       test only)
 - [x] `/usageos-review` ([review](reviews/2026-12-14-agent-projects.md): 0 critical, 5 warnings fixed; Codex unavailable)
+- [x] **Shipped in [v0.1.8](https://github.com/f-gozie/usage-os/releases/tag/v0.1.8)** (2026-12-15), with the Wrapped. Installed on the owner's Mac from the signed DMG
+      (database backed up first as `usage.db.pre-0.1.8.bak`). The Settings wording for "Fill in past days" was made clearer after that first install (PR #61).
 - [ ] Correct a stretch's project by hand
 - [ ] The recap names the project when one carries most of the Work
 - [ ] Localhost and dashboards; Cursor

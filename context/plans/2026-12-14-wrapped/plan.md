@@ -7,6 +7,10 @@ your own year from `design/_local/` (git-ignored).
 
 Dates matter: the row in the Calendar shows from 1 December to 31 January.
 
+**Shipped in [v0.1.8](https://github.com/f-gozie/usage-os/releases/tag/v0.1.8)** (2026-12-15): the
+numbers, the screens, the entry on the Day view and the Calendar, and month by month. Saving a
+picture (PR #59) is not in it.
+
 ## Designed (2026-12-14)
 
 - [x] The rings: one ring of the day-dial per day, on ink in every theme
@@ -55,7 +59,8 @@ Dates matter: the row in the Calendar shows from 1 December to 31 January.
       shows each month's hours, days, top project and runner-up, top app and top site; the bars
       along its foot are buttons, one per month. `get_wrapped` returns these per month. The
       numbers were run against a copy of the owner's database (the months add up to the year);
-      the drawing was checked in a browser with made-up data. Not yet seen in a running build.
+      the drawing was checked in a browser with made-up data. Shipped in the signed 0.1.8 build
+      the owner installed; no one else has seen it running.
 - [ ] The data screens from the board that the film doesn't have: apps and sites as lists,
       "A few more things", the four days, and the opening guess
 - [ ] A sound decision for the app (silent today)
@@ -71,6 +76,8 @@ Dates matter: the row in the Calendar shows from 1 December to 31 January.
 
 ## Open
 
+- The film's soundtrack. The owner does not like the generated track; the plan is a real piece of
+  music they choose, with the cuts re-timed to it.
 - Sound in the app. The film has a track; the in-app version is silent on the board.
 - Whether a past year's Wrapped stays reachable after January.
 - A tall 9:16 cut and a 15-second cut of the film.
