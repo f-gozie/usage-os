@@ -1,0 +1,34 @@
+name: Something's wrong
+description: A bug, a crash, or numbers that don't look right.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen
+      description: Steps, if you know them.
+  - type: input
+    id: version
+    attributes:
+      label: UsageOS version
+      description: Settings → About shows it.
+      placeholder: "0.1.9"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: "26.1"
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: "Please don't paste window titles or addresses you wouldn't want public. If it's about privacy, see SECURITY.md instead."

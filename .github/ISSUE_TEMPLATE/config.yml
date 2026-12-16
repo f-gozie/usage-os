@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A question
+    url: https://github.com/f-gozie/usage-os/discussions
+    about: Ask in Discussions.

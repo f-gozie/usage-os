@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UsageOS — landing redesign (board)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root,[data-theme="paper"]{
+  --bg:#EEEBE1; --surface:#F6F3EA; --fg:#161616; --muted:#6A6A66;
+  --edge:#161616; --rule:rgba(22,22,22,.16); --track:#D7D3C7;
+  --c-deep:#1B45BE; --c-research:#E0241B; --c-comms:#EAB308; --c-breaks:#161616; --c-personal:#2E8B57;
+  --casing:#161616; --on-ink:#EEEBE1; --bar-bg:#161616; --bar-fg:#EEEBE1;
+  --accent:#1B45BE;
+}
+[data-theme="warm"]{
+  --bg:#1A1916; --surface:#24221A; --fg:#EDE9DD; --muted:#938E81;
+  --edge:#4A453B; --rule:rgba(237,233,221,.14); --track:#39342B;
+  --c-deep:#3358E0; --c-research:#F0463C; --c-comms:#F2BC0C; --c-breaks:#CFC9B8; --c-personal:#46B97E;
+  --casing:transparent; --on-ink:#1A1916; --bar-bg:#100F0C; --bar-fg:#EDE9DD;
+  --accent:#5C82F0;
+}
+[data-theme="black"]{
+  --bg:#0E0E0E; --surface:#171719; --fg:#F4F4F2; --muted:#8C8C8A;
+  --edge:#2F2F2F; --rule:rgba(244,244,242,.12); --track:#252525;
+  --c-deep:#3A6BF0; --c-research:#FF4B40; --c-comms:#F5C518; --c-breaks:#C6C6C4; --c-personal:#4FCB8A;
+  --casing:transparent; --on-ink:#0E0E0E; --bar-bg:#000000; --bar-fg:#F4F4F2;
+  --accent:#5C8BFF;
+}
+/* The year's rings always sit on ink, so they take the black theme's category values (as wrapped.html). */
+.ink{--c-deep:#3A6BF0;--c-research:#FF4B40;--c-comms:#F5C518;--c-breaks:#C6C6C4;--c-personal:#4FCB8A;--muted:#8C8C8A;}
+
+/* tunables — the sliders write these */
+:root{--h1:84px;--h2:52px;--ring:15;--gap:160px;--head:40px;--win:1080px;--prose:30px;}
+html.big{font-size:125%;}
+html.big body{font-size:1.25em;}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+[hidden]{display:none!important;}
+html{background:var(--bg);color:var(--fg);transition:background .25s,color .25s;}
+body{font-family:'Jost',system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;}
+a{color:inherit;}
+button{font:inherit;color:inherit;cursor:pointer;}
+
+/* ─────────────── board chrome (not part of the page) ─────────────── */
+.board{position:sticky;top:0;z-index:100;background:#2B2B2B;color:#EEE;font-size:13px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:9px 18px;border-bottom:1px solid #000;}
+.board b{font-weight:600;letter-spacing:.04em;}
+.board .grp{display:flex;gap:4px;align-items:center;}
+.board .grp span{opacity:.6;margin-right:4px;}
+.board button{background:#3A3A3A;border:1px solid #555;color:#EEE;padding:4px 10px;font-size:12px;}
+.board button[aria-pressed="true"]{background:#EEE;color:#111;border-color:#EEE;}
+.notes{background:#F3EBD3;color:#222;border-bottom:1px solid #000;padding:18px 24px;font-size:14px;line-height:1.55;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px 32px;}
+.notes h4{font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;}
+.notes ul{padding-left:18px;}
+.notes.hide{display:none;}
+.notes code{font-size:12px;}
+.tune{position:fixed;right:14px;bottom:14px;z-index:120;width:280px;background:#2B2B2B;color:#EEE;font-size:12px;padding:12px 14px;border:1px solid #000;}
+.tune.hide{display:none;}
+.tune h4{font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;opacity:.7;}
+.tune label{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin-bottom:8px;}
+.tune input{grid-column:1/-1;width:100%;}
+.tune output{font-variant-numeric:tabular-nums;opacity:.8;}
+.tune button{width:100%;background:#EEE;color:#111;border:0;padding:6px;margin-top:4px;}
+.phoneframe .page{max-width:390px;margin:0 auto;border-left:1px solid var(--rule);border-right:1px solid var(--rule);}
+
+/* ─────────────── the page ─────────────── */
+.page{overflow:hidden;}
+.wrapx{max-width:1200px;margin:0 auto;padding:0 32px;}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 32px;max-width:1264px;margin:0 auto;}
+.wm{font-family:'Anton';font-size:26px;letter-spacing:.01em;display:inline-flex;align-items:center;line-height:1;}
+.wm .o{display:inline-block;width:.74em;height:.74em;margin:0 .02em;}
+.wm .o svg{width:100%;height:100%;display:block;}
+.nav .lks{display:flex;gap:26px;font-weight:500;font-size:15px;}
+.nav .lks a{text-decoration:none;color:var(--muted);}
+.nav .lks a:hover{color:var(--fg);}
+.btn{display:inline-flex;align-items:center;gap:9px;font-weight:600;font-size:16px;padding:13px 22px;text-decoration:none;border:2px solid transparent;}
+.btn-p{background:var(--accent);color:#fff;}
+.btn-s{border-color:var(--edge);}
+.btn:focus-visible,.tabs button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;}
+.btn-p:hover{filter:brightness(1.08);}
+.btn svg{width:16px;height:16px;}
+.eyebrow{font-weight:600;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted);}
+.facts span::before{content:"";display:inline-block;width:7px;height:7px;background:var(--fg);margin-right:8px;vertical-align:1px;}
+h1,h2{font-family:'Anton';font-weight:400;line-height:.98;letter-spacing:.005em;text-transform:uppercase;}
+h1{font-size:var(--h1);}
+h2{font-size:var(--h2);}
+.lead{font-size:20px;line-height:1.5;max-width:40em;}
+section.wrapx{padding-top:calc(var(--gap)/2);padding-bottom:calc(var(--gap)/2);}
+.sec-head{max-width:720px;}
+.sec-head h2{margin-top:12px;}
+.sec-head .lead{margin-top:16px;}
+.sec-head + *{margin-top:var(--head)!important;}
+
+/* the app window, drawn */
+.win{border:3px solid var(--edge);border-radius:5px;overflow:hidden;background:var(--bg);max-width:var(--win);margin:0 auto;text-align:left;}
+.win .tb{background:var(--bar-bg);color:var(--bar-fg);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:10px 14px;font-size:12px;letter-spacing:.24em;font-weight:600;}
+.win .lights{display:flex;gap:7px;}.win .lights i{width:11px;height:11px;border-radius:50%;display:block;}
+.win .trk{justify-self:end;display:flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.14em;}
+.win .trk em{width:7px;height:7px;border-radius:50%;background:var(--c-personal);animation:pulse 2.4s ease-in-out infinite;}
+@keyframes pulse{50%{opacity:.35}}
+.win .navr{display:flex;gap:28px;padding:16px 28px 0;font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border-bottom:3px solid var(--edge);margin:0 28px;padding-left:0;padding-right:0;}
+.win .navr span{padding-bottom:10px;}
+.win .navr .on{color:var(--fg);box-shadow:inset 0 -3px 0 var(--fg);margin-bottom:-3px;}
+.win .body{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:28px;padding:24px 28px 28px;}
+.win .hd{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;}
+.win .hd .t{font-family:'Anton';font-size:28px;text-transform:uppercase;}
+.win .hd .clock{font-family:'Anton';font-size:28px;font-variant-numeric:tabular-nums;}
+.recap{grid-column:1/-1;border:3px solid var(--edge);background:var(--surface);padding:16px 18px;min-height:112px;}
+.recap .top{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px;}
+.recap .lbl{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);}
+.recap .badge{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;border:2px solid var(--accent);color:var(--accent);padding:2px 8px;}
+.recap p{font-size:17px;line-height:1.55;}
+.recap p span{transition:opacity .5s;}
+.recap p span.off{opacity:0;}
+.dialbox svg{width:100%;height:auto;display:block;overflow:visible;}
+.ledger{display:flex;flex-direction:column;gap:2px;align-self:center;}
+.lrow{display:grid;grid-template-columns:20px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule);}
+.lrow .sw{width:14px;height:14px;border:1px solid var(--casing);}
+.lrow .nm{font-weight:600;font-size:14px;letter-spacing:.1em;text-transform:uppercase;}
+.lrow .nm small{display:block;font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted);font-size:13px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34ch;}
+.lrow .v{font-family:'Anton';font-size:22px;font-variant-numeric:tabular-nums;}
+.lrow .bar{grid-column:2/-1;height:6px;background:var(--track);}
+.lrow .bar i{display:block;height:100%;transition:width .3s;}
+.now{font-size:14px;color:var(--muted);margin-top:10px;display:flex;gap:10px;align-items:center;}
+.now .app{display:flex;gap:8px;align-items:center;color:var(--fg);}
+.now img{width:20px;height:20px;}
+.play{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:14px;font-size:14px;color:var(--muted);}
+.play button{border:2px solid var(--edge);background:none;padding:5px 12px;font-weight:600;font-size:13px;}
+.play input{width:260px;accent-color:var(--fg);}
+
+/* ── A · Product ── */
+.heroA{text-align:center;padding-top:56px;}
+.heroA h1{max-width:12ch;margin:18px auto 0;}
+.heroA h1 .u{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:.09em;text-underline-offset:.06em;}
+.heroA .lead{margin:22px auto 0;}
+.heroA .ctas{display:flex;gap:12px;justify-content:center;margin-top:30px;flex-wrap:wrap;}
+.heroA .facts{justify-content:center;margin-top:18px;}
+.heroA .stage{margin-top:56px;padding:0 32px;}
+
+/* ── B · Recap ── */
+.heroB{padding-top:64px;}
+.heroB .grid{display:grid;grid-template-columns:1.25fr 1fr;gap:56px;align-items:center;}
+.heroB h1{font-size:calc(var(--h1)*.78);max-width:13ch;}
+.heroB .prose{font-size:var(--prose);line-height:1.35;margin-top:30px;min-height:6.8em;font-weight:500;}
+.heroB .prose span{transition:opacity .6s;}
+.heroB .prose span.off{opacity:.12;}
+.heroB .meta{display:flex;justify-content:space-between;margin-top:18px;font-size:14px;color:var(--muted);border-top:3px solid var(--edge);padding-top:12px;}
+.heroB .ctas{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap;}
+.heroB .facts{margin-top:16px;}
+.heroB .bigdial{position:relative;}
+.heroB .bigdial .fig{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;}
+.heroB .bigdial .fig b{font-family:'Anton';font-weight:400;font-size:64px;line-height:1;font-variant-numeric:tabular-nums;}
+.heroB .bigdial .fig small{font-weight:600;letter-spacing:.2em;font-size:12px;color:var(--muted);text-transform:uppercase;margin-top:6px;}
+.heroB .after{margin-top:calc(var(--gap)*.7);}
+
+/* ── C · Poster ── */
+.heroC{background:var(--bar-bg);color:var(--bar-fg);position:relative;overflow:hidden;}
+.heroC .grid{display:grid;grid-template-columns:1fr 1fr;min-height:640px;max-width:1264px;margin:0 auto;}
+.heroC .copy{padding:72px 0 64px 32px;position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;}
+.heroC h1{font-size:var(--h1);line-height:.94;max-width:9ch;}
+.heroC h1 .b{color:#5C8BFF;}
+.heroC .lead{color:var(--bar-fg);opacity:.85;margin-top:24px;max-width:30em;}
+.heroC .ctas{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap;}
+.heroC .btn-s{border-color:var(--bar-fg);}
+.heroC .facts{color:var(--bar-fg);opacity:.7;margin-top:16px;}
+.heroC .facts span::before{background:var(--bar-fg);}
+.heroC .disc{position:relative;}
+.heroC .disc canvas{position:absolute;width:600px;height:600px;left:20px;top:50%;transform:translateY(-50%);}
+.heroC .axis{position:absolute;width:600px;height:600px;left:20px;top:50%;transform:translateY(-50%);overflow:visible;pointer-events:none;}
+.axis text{font-family:'Jost';font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase;fill:#F4F4F2;}
+.axis line{stroke:#F4F4F2;stroke-width:1.5;}
+.blocks{display:grid;grid-template-columns:repeat(5,1fr);height:14px;}
+.blocks i:nth-child(1){background:var(--c-deep)}.blocks i:nth-child(2){background:var(--c-research)}.blocks i:nth-child(3){background:var(--c-comms)}.blocks i:nth-child(4){background:var(--c-breaks)}.blocks i:nth-child(5){background:var(--c-personal)}
+.heroC + .afterC{padding-top:calc(var(--gap)/2);}
+.afterC .intro{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:end;margin-bottom:var(--head);}
+
+/* ── shared lower page ── */
+.reads{display:grid;grid-template-columns:1fr 1fr;border:3px solid var(--edge);}
+.reads > div{padding:28px 30px;}
+.reads > div + div{border-left:3px solid var(--edge);background:var(--surface);}
+.reads h3{font-family:'Anton';font-weight:400;font-size:30px;text-transform:uppercase;margin-bottom:14px;}
+.reads li{list-style:none;display:grid;grid-template-columns:26px 1fr;gap:6px;padding:11px 0;border-top:1px solid var(--rule);font-size:16px;}
+.reads li b{font-weight:600;}
+.reads li small{display:block;color:var(--muted);font-size:14px;}
+.reads .mk{font-family:'Anton';font-size:18px;line-height:1.3;}
+.never .mk{color:var(--c-research);}
+.reads-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:18px;font-size:15px;color:var(--muted);}
+.reads-foot a{color:var(--fg);font-weight:600;}
+
+.tabs{display:flex;gap:0;border-bottom:3px solid var(--edge);overflow-x:auto;}
+.tabs button{background:none;border:0;padding:12px 22px 12px 0;margin-right:22px;font-weight:600;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap;}
+.tabs button[aria-selected="true"]{color:var(--fg);box-shadow:inset 0 -4px 0 var(--fg);margin-bottom:-3px;}
+.scales{display:grid;grid-template-columns:1fr 600px;gap:56px;padding-top:32px;align-items:start;}
+.txtcol{display:flex;flex-direction:column;min-height:400px;}
+.txt h3{font-family:'Anton';font-weight:400;font-size:32px;text-transform:uppercase;line-height:1.05;}
+.txt p{margin-top:12px;font-size:18px;max-width:26em;}
+.frame{width:600px;height:400px;border:3px solid var(--edge);background:var(--surface);position:relative;}
+.view{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:28px;}
+.inkv{background:var(--bar-bg);color:var(--bar-fg);}
+.wk{width:552px;}
+.wkh{display:flex;align-items:baseline;gap:10px;font-size:14px;color:var(--muted);margin-bottom:20px;}
+.wkh b{font-family:'Anton';font-weight:400;font-size:40px;line-height:1;color:var(--fg);}
+.minis{display:grid;grid-template-columns:repeat(7,70px);gap:10px;}
+.wkbar{display:flex;height:12px;margin-top:24px;border:1px solid var(--casing);}
+.wkl{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:13px;color:var(--muted);}
+.wkl b{color:var(--fg);font-weight:600;}
+.minis .c{text-align:center;font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--muted);}
+.minis .c b{display:block;font-family:'Anton';font-weight:400;font-size:15px;letter-spacing:0;color:var(--fg);margin-top:2px;}
+.month{display:grid;grid-template-columns:repeat(7,40px);gap:0 26px;}
+.month .dw{font-size:10px;font-weight:600;letter-spacing:.14em;color:var(--muted);text-align:center;margin-bottom:4px;}
+.month .d{font-size:10px;line-height:1;color:var(--muted);text-align:center;margin-top:1px;}
+.inkv canvas{width:320px;height:320px;display:block;}
+.inkv .yk{font-size:14px;line-height:1.5;opacity:.8;width:150px;}
+.inkv .yk b{font-family:'Anton';font-weight:400;font-size:40px;display:block;line-height:1;opacity:1;margin-bottom:6px;}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-top:auto;padding-top:24px;max-width:28em;}
+.legend span{display:flex;align-items:center;gap:7px;}
+.legend i{width:11px;height:11px;border:1px solid var(--casing);display:block;}
+
+.cmp{width:100%;border-collapse:collapse;font-size:15px;}
+.cmp th,.cmp td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--rule);vertical-align:top;}
+.cmp thead th{font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;border-bottom:3px solid var(--edge);}
+.cmp tbody th{font-weight:500;color:var(--muted);width:19%;}
+.cmp .us{background:var(--surface);font-weight:600;border-left:3px solid var(--edge);border-right:3px solid var(--edge);}
+.cmp thead .us{background:var(--fg);color:var(--bg);}
+.cmp tr:last-child .us{border-bottom:3px solid var(--edge);}
+.cmpwrap{overflow-x:auto;}
+.cmpnote{font-size:13px;color:var(--muted);margin-top:12px;}
+.cmpnote a{color:var(--fg);}
+
+.faq{border-top:3px solid var(--edge);max-width:860px;}
+.faq details{border-bottom:1px solid var(--rule);}
+.faq summary{list-style:none;cursor:pointer;padding:18px 0;font-weight:600;font-size:18px;display:flex;justify-content:space-between;gap:20px;}
+.faq summary::after{content:"+";font-family:'Anton';font-size:24px;line-height:1;}
+.faq details[open] summary::after{content:"–";}
+.faq p{padding:0 0 20px;max-width:46em;font-size:16px;color:var(--fg);}
+
+.final{text-align:center;padding:calc(var(--gap)*.6) 0;border-top:3px solid var(--edge);}
+.final h2{margin-top:10px;}
+.final .ctas{display:flex;gap:12px;justify-content:center;margin-top:28px;flex-wrap:wrap;}
+.final code{font-size:15px;background:var(--surface);border:1px solid var(--rule);padding:3px 8px;}
+.final .or{margin-top:16px;color:var(--muted);font-size:15px;}
+
+.foot{background:var(--bar-bg);color:var(--bar-fg);padding:56px 0 34px;}
+.foot .cols{display:grid;grid-template-columns:1.6fr repeat(2,1fr);gap:28px;}
+.foot h5{font-size:12px;letter-spacing:.16em;text-transform:uppercase;opacity:.6;margin-bottom:12px;font-weight:600;}
+.foot a{display:block;text-decoration:none;opacity:.9;padding:3px 0;font-size:15px;}
+.foot a:hover{opacity:1;text-decoration:underline;}
+.foot .tag{opacity:.7;font-size:15px;margin-top:12px;max-width:22em;}
+.foot .base{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:44px;padding-top:18px;border-top:1px solid rgba(255,255,255,.15);font-size:13px;opacity:.65;}
+
+/* phone width */
+.phoneframe h1{font-size:calc(var(--h1)*.6)!important;}
+.phoneframe .win .body,.phoneframe .heroB .grid,.phoneframe .heroC .grid,.phoneframe .reads,.phoneframe .scale,.phoneframe .afterC .intro,.phoneframe .foot .cols,.phoneframe .scales{grid-template-columns:1fr;}
+.phoneframe .reads > div + div{border-left:0;border-top:3px solid var(--edge);}
+.phoneframe .nav .lks{display:none;}
+.phoneframe .heroC .disc{height:380px;}
+.phoneframe .heroC .axis{display:none}
+.phoneframe .heroC .disc canvas{width:420px;height:420px;left:50%;transform:translate(-50%,-50%);}
+.phoneframe .heroC .copy{padding:56px 20px 10px;}
+.phoneframe .wrapx,.phoneframe .heroA .stage{padding:0 16px;}
+.phoneframe .minis{grid-template-columns:repeat(4,56px);}
+.phoneframe .wk{width:auto;padding:0 12px;}
+.phoneframe .frame{width:100%;height:360px;}
+.phoneframe .txtcol{min-height:0;}
+.phoneframe .inkv canvas{width:220px;height:220px;}
+.phoneframe .inkv{gap:12px;}
+.phoneframe .month{gap:2px 10px;}
+.phoneframe{--gap:96px;--h2:36px;}
+.phoneframe .heroB .prose{font-size:22px;}
+
+@media (max-width:1000px){.scales,.heroC .grid,.afterC .intro{grid-template-columns:1fr}.txtcol{min-height:0}.heroC .disc{height:420px}.heroC .disc canvas{width:520px;height:520px;left:50%;transform:translate(-50%,-50%)}}
+@media (prefers-reduced-motion:reduce){.win .trk em{animation:none}}
+html.still .win .trk em{animation:none}
+</style>
+</head>
+<body>
+
+<div class="board" role="region" aria-label="Board controls">
+  <b>LANDING REDESIGN · BOARD</b>
+  <div class="grp" id="dirSw"><span>Hero</span>
+    <button data-d="C" aria-pressed="true">C · The year (picked)</button>
+    <button data-d="A" aria-pressed="false">A</button>
+    <button data-d="B" aria-pressed="false">B</button>
+  </div>
+  <div class="grp"><span>Headline</span><select id="tagSel" style="background:#3A3A3A;color:#EEE;border:1px solid #555;padding:4px 6px;font:inherit;font-size:12px"></select></div>
+  <div class="grp" id="themeSw"><span>Theme</span>
+    <button data-t="paper" aria-pressed="true">Paper</button><button data-t="warm" aria-pressed="false">Warm</button><button data-t="black" aria-pressed="false">Black</button>
+  </div>
+  <div class="grp"><span>View</span>
+    <button id="tStill" aria-pressed="false">Reduced motion</button>
+    <button id="tBig" aria-pressed="false">Large text</button>
+    <button id="tPhone" aria-pressed="false">Phone width</button>
+    <button id="tNotes" aria-pressed="true">Notes</button>
+    <button id="tTune" aria-pressed="true">Tune</button>
+  </div>
+</div>
+
+<div class="notes" id="notes">
+  <div>
+    <h4>The landing page</h4>
+    <ul>
+      <li>Hero C: the year as rings on an ink band, months along the midnight line. A and B were the other directions explored.</li>
+      <li>Headline: “See where your time goes.” The closing line is “Look back on your day.”</li>
+      <li>A made-up day plays in a drawn app window. Pause or scrub it under the window.</li>
+    </ul>
+  </div>
+  <div>
+    <h4>Layout rules</h4>
+    <ul>
+      <li>Lots of space between sections, little inside them. Boxes fit their content.</li>
+      <li>Day, week, month and year share one fixed frame, so switching tabs never moves the page.</li>
+      <li>Colour is never the only cue: every category carries its name.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="tune" id="tune">
+  <h4>Tune by eye</h4>
+  <label>Hero headline size <output data-for="h1"></output><input type="range" data-var="h1" data-unit="px" min="48" max="128" value="84"></label>
+  <label>Section heading size <output data-for="h2"></output><input type="range" data-var="h2" data-unit="px" min="32" max="72" value="52"></label>
+  <label>Heading to content <output data-for="head"></output><input type="range" data-var="head" data-unit="px" min="16" max="96" value="40"></label>
+  <label>Dial ring width <output data-for="ring"></output><input type="range" data-var="ring" data-unit="" min="6" max="28" value="15"></label>
+  <label>A day plays in (seconds) <output data-for="dayLen"></output><input type="range" data-js="dayLen" min="6" max="40" value="16"></label>
+  <label>Recap size (B) <output data-for="prose"></output><input type="range" data-var="prose" data-unit="px" min="20" max="44" value="30"></label>
+  <label>Space between sections <output data-for="gap"></output><input type="range" data-var="gap" data-unit="px" min="64" max="280" value="160"></label>
+  <label>App window width (A) <output data-for="win"></output><input type="range" data-var="win" data-unit="px" min="820" max="1240" value="1080"></label>
+  <button id="copyVals">Copy current values</button>
+</div>
+
+<div id="frame">
+<div class="page">
+
+  <nav class="nav" aria-label="Main">
+    <span class="wm" aria-label="UsageOS">USAGE<span class="o"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34" fill="none" stroke="var(--track)" stroke-width="13"/><path d="M55.90 16.52 A34 34 0 0 1 80.02 65.96" fill="none" stroke="var(--c-deep)" stroke-width="13"/><path d="M71.85 76.04 A34 34 0 0 1 27.25 75.27" fill="none" stroke="var(--c-research)" stroke-width="13"/><path d="M19.44 64.91 A34 34 0 0 1 44.10 16.52" fill="none" stroke="var(--c-comms)" stroke-width="13"/></svg></span>S</span>
+    <div class="lks"><a href="#scales">What it shows</a><a href="#privacy">Privacy</a><a href="#compare">Compare</a><a href="#faq">FAQ</a><a href="#">GitHub</a></div>
+    <a class="btn btn-p" href="#" style="padding:9px 16px;font-size:14px">Download</a>
+  </nav>
+
+  <!-- ═════════ A · THE PRODUCT ═════════ -->
+  <div class="dir" data-d="A">
+    <header class="heroA wrapx">
+      <div class="eyebrow">A free, open-source time tracker for Mac</div>
+      <h1 class="tagline"></h1>
+      <p class="lead">UsageOS shows you where your time on your Mac goes: which apps and websites, and for how long. It never takes a screenshot, and everything stays on your Mac.</p>
+      <div class="ctas"><a class="btn btn-p" href="#">↓ Download for Mac</a><a class="btn btn-s" href="#">Read the code</a></div>
+      <div class="facts"><span>Free</span><span>Open source, MIT</span><span>No account</span><span>macOS 13+</span></div>
+    </header>
+    <div class="stage" id="stageA"></div>
+  </div>
+
+  <!-- ═════════ B · THE RECAP ═════════ -->
+  <div class="dir" data-d="B" hidden>
+    <header class="heroB wrapx">
+      <div class="grid">
+        <div>
+          <div class="eyebrow">A free, open-source time tracker for Mac</div>
+          <h1 class="tagline"></h1>
+          <p class="prose" id="proseB" aria-live="off"></p>
+          <div class="meta"><span id="clockB">8:00 am</span><span>Written on your Mac, from your own day</span></div>
+          <div class="ctas"><a class="btn btn-p" href="#">↓ Download for Mac</a><a class="btn btn-s" href="#">Read the code</a></div>
+          <div class="facts"><span>Free</span><span>Open source, MIT</span><span>No account</span><span>Never takes a screenshot</span></div>
+        </div>
+        <div class="bigdial"><div class="dialbox" id="dialB"></div><div class="fig"><b id="figB">0m</b><small>On screen</small></div></div>
+      </div>
+    </header>
+    <div class="after wrapx"><div class="stage" id="stageB"></div></div>
+  </div>
+
+  <!-- ═════════ C · THE YEAR ═════════ -->
+  <div class="dir" data-d="C" hidden>
+    <header class="heroC">
+      <div class="grid">
+        <div class="copy">
+          <div class="eyebrow" style="color:var(--bar-fg);opacity:.7">A free, open-source time tracker for Mac</div>
+          <h1 style="margin-top:16px" class="tagline"></h1>
+          <p class="lead">UsageOS shows you where your time on your Mac goes: which apps and websites, and for how long. It never takes a screenshot, and everything stays on your Mac.</p>
+          <div class="ctas"><a class="btn btn-p" href="#">↓ Download for Mac</a><a class="btn btn-s" href="#">Read the code</a></div>
+          <div class="facts"><span>Free</span><span>Open source, MIT</span><span>No account</span><span>macOS 13+</span></div>
+        </div>
+        <div class="disc ink"><canvas id="discC" role="img" aria-label="A made-up year: one ring for each day, coloured by kind of work"></canvas><svg class="axis" id="axisC" aria-hidden="true"></svg></div>
+      </div>
+      <div class="blocks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    </header>
+    <div class="afterC wrapx">
+      <div class="intro"><h2>Today, so far</h2><p class="lead">Open it any time to see your day so far, with a short summary of where it went.</p></div>
+      <div class="stage" id="stageC"></div>
+    </div>
+  </div>
+
+  <!-- ═════════ shared lower page ═════════ -->
+  <section id="privacy" class="wrapx">
+    <div class="sec-head"><div class="eyebrow">Privacy</div>
+    <h2>It never takes a screenshot</h2>
+    <p class="lead">It only reads the app you’re in, the window title and the website, and keeps them in one file on your Mac.</p></div>
+    <div class="reads">
+      <div>
+        <h3>What it reads</h3>
+        <ul>
+          <li><span class="mk">✓</span><span><b>The app you’re using</b><small>and for how long</small></span></li>
+          <li><span class="mk">✓</span><span><b>The window title</b><small>if you allow it</small></span></li>
+          <li><span class="mk">✓</span><span><b>The website</b><small>in Chrome, Brave, Edge, Arc, Vivaldi and Opera, if you allow it</small></span></li>
+          <li><span class="mk">✓</span><span><b>The project</b><small>from the folder open in your code editor or terminal</small></span></li>
+        </ul>
+      </div>
+      <div class="never">
+        <h3>What it never reads</h3>
+        <ul>
+          <li><span class="mk">✕</span><span><b>Your screen</b><small>no screenshots or recordings</small></span></li>
+          <li><span class="mk">✕</span><span><b>What you type</b><small>messages, passwords, anything</small></span></li>
+          <li><span class="mk">✕</span><span><b>Private windows</b><small>no titles or addresses</small></span></li>
+          <li><span class="mk">✕</span><span><b>Apps you leave out</b><small>like your bank or password manager</small></span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="reads-foot"><span>No account. No analytics. Export or delete your history any time.</span><a href="#">Read the code on GitHub →</a></div>
+  </section>
+
+  <section id="scales" class="wrapx">
+    <div class="sec-head"><div class="eyebrow">What it shows</div>
+    <h2>Your day, week, month and year</h2></div>
+    <div class="tabs" role="tablist" aria-label="Views">
+      <button role="tab" aria-selected="true" data-s="day">Day</button>
+      <button role="tab" aria-selected="false" data-s="week">Week</button>
+      <button role="tab" aria-selected="false" data-s="month">Month</button>
+      <button role="tab" aria-selected="false" data-s="year">Year</button>
+    </div>
+    <div class="scales">
+      <div class="txtcol">
+        <div class="txt" data-s="day"><h3>Your day</h3><p>Your day on a 24-hour clock, coloured by the kind of work. Click any part to see what you were doing.</p></div>
+        <div class="txt" data-s="week" hidden><h3>Your week</h3><p>Seven days side by side, so you can see the shape of your week.</p></div>
+        <div class="txt" data-s="month" hidden><h3>Your month</h3><p>Every day of the month as a small dial. Click one to open it.</p></div>
+        <div class="txt" data-s="year" hidden><h3>Your year</h3><p>Each December, your year as one picture: a ring for every day. Save it and share it.</p></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="frame">
+        <div class="view" data-s="day"><div class="dialbox" id="dialDay" style="width:300px"></div></div>
+        <div class="view" data-s="week" hidden><div class="wk"><div class="wkh" id="wkh"></div><div class="minis" id="minis"></div><div class="wkbar" id="wkbar"></div><div class="wkl" id="wkl"></div></div></div>
+        <div class="view" data-s="month" hidden><div class="month" id="month"></div></div>
+        <div class="view inkv ink" data-s="year" hidden><canvas id="discY" role="img" aria-label="One ring per day of a made-up year"></canvas><div class="yk" id="yk"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="compare" class="wrapx">
+    <div class="sec-head"><div class="eyebrow">How it compares</div>
+    <h2>What makes UsageOS different</h2></div>
+    <div class="cmpwrap">
+    <table class="cmp">
+      <thead><tr><th scope="col"></th><th scope="col" class="us">UsageOS</th><th scope="col">ActivityWatch</th><th scope="col">Apple Screen Time</th><th scope="col">RescueTime</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Takes screenshots</th><td class="us">Never</td><td>Never</td><td>Never</td><td>Never</td></tr>
+        <tr><th scope="row">Account</th><td class="us">None</td><td>None</td><td>Your Apple ID</td><td>Yes</td></tr>
+        <tr><th scope="row">Where your history lives</th><td class="us">One file on your Mac</td><td>Your computer</td><td>Your devices and iCloud</td><td>Their cloud</td></tr>
+        <tr><th scope="row">Window titles and websites</th><td class="us">Yes</td><td>Yes; websites need an extension</td><td>Apps and websites, no titles</td><td>Yes</td></tr>
+        <tr><th scope="row">A written summary of your day</th><td class="us">Yes, written on your Mac</td><td>No</td><td>No</td><td>Daily and weekly summaries</td></tr>
+        <tr><th scope="row">Price</th><td class="us">Free</td><td>Free</td><td>Built in</td><td>From $7 a month</td></tr>
+        <tr><th scope="row">Open source</th><td class="us">Yes, MIT</td><td>Yes, MPL-2.0</td><td>No</td><td>No</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="cmpnote">Checked December 2026. Spot a mistake? <a href="#">Tell us on GitHub</a>.</p>
+  </section>
+
+  <section id="faq" class="wrapx">
+    <div class="sec-head"><div class="eyebrow">FAQ</div>
+    <h2>Common questions</h2></div>
+    <div class="faq">
+      <details open><summary>Is it really free?</summary><p>Yes. No paid plan, no account. It’s open source under the MIT license.</p></details>
+      <details><summary>Will it slow my Mac down?</summary><p>No. It mostly waits for you to switch apps or windows, and it never looks at your screen.</p></details>
+      <details><summary>What does it need permission for?</summary><p>Accessibility, to read window titles, and Automation, to read website addresses. Both are optional. Without them it still records which apps you used and for how long. It never asks to record your screen.</p></details>
+      <details><summary>Which Macs does it run on?</summary><p>Any Mac on macOS 13 or later, Apple silicon or Intel.</p></details>
+      <details><summary>How is it different from Screen Time?</summary><p>Screen Time shows time per app. UsageOS also shows which windows and websites, sorts your time into categories you choose, and groups your work by project.</p></details>
+      <details><summary>Can I delete my history?</summary><p>Yes, any time, from Settings. You can also have it delete old history automatically.</p></details>
+    </div>
+  </section>
+
+  <section class="final">
+    <span class="wm" style="font-size:40px">USAGE<span class="o"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34" fill="none" stroke="var(--track)" stroke-width="13"/><path d="M55.90 16.52 A34 34 0 0 1 80.02 65.96" fill="none" stroke="var(--c-deep)" stroke-width="13"/><path d="M71.85 76.04 A34 34 0 0 1 27.25 75.27" fill="none" stroke="var(--c-research)" stroke-width="13"/><path d="M19.44 64.91 A34 34 0 0 1 44.10 16.52" fill="none" stroke="var(--c-comms)" stroke-width="13"/></svg></span>S</span>
+    <h2>Look back on your day</h2>
+    <div class="ctas"><a class="btn btn-p" href="#">↓ Download for Mac</a><a class="btn btn-s" href="#">Star on GitHub</a></div>
+    <p class="or">Free · macOS 13 or later · about 15 MB &nbsp;·&nbsp; or <code>brew install --cask f-gozie/tap/usageos</code></p>
+  </section>
+
+  <footer class="foot">
+    <div class="wrapx">
+      <div class="cols">
+        <div><span class="wm">USAGE<span class="o"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34" fill="none" stroke="#39342B" stroke-width="13"/><path d="M55.90 16.52 A34 34 0 0 1 80.02 65.96" fill="none" stroke="#5C8BFF" stroke-width="13"/><path d="M71.85 76.04 A34 34 0 0 1 27.25 75.27" fill="none" stroke="#FF4B40" stroke-width="13"/><path d="M19.44 64.91 A34 34 0 0 1 44.10 16.52" fill="none" stroke="#F5C518" stroke-width="13"/></svg></span>S</span>
+          <p class="tag">A free, open-source time tracker for Mac that keeps everything on your machine.</p></div>
+        <div><h5>UsageOS</h5><a href="#">Download</a><a href="#">Changelog</a><a href="#">Privacy</a><a href="#">Your year as rings</a></div>
+                        <div><h5>Open source</h5><a href="#">GitHub</a><a href="#">Discussions</a><a href="#">Translate it</a><a href="#">Sponsor</a></div>
+      </div>
+      <div class="base"><span>© 2026 · Made by Littleworks</span><span>MIT license</span></div>
+    </div>
+  </footer>
+
+</div>
+</div>
+
+<script src="wrapped-year.js"></script>
+<script>
+/* ───────────── a made-up day (synthetic: no real person) ───────────── */
+const H=(h,m=0)=>h*60+m;
+const DAY=[
+  {s:H(8,5),e:H(8,22),cat:'comms',app:'Slack',icon:'slack',t:'#product — 4 new'},
+  {s:H(8,22),e:H(10,41),cat:'deep',app:'Zed',icon:'zed',t:'invoice.rs — ledger-api',p:'ledger-api'},
+  {s:H(10,41),e:H(10,58),cat:'research',app:'Chrome',icon:'chrome',site:'docs.rs',t:'docs.rs — chrono::NaiveDate'},
+  {s:H(10,58),e:H(11,52),cat:'deep',app:'Ghostty',icon:'ghostty',t:'cargo test — ledger-api',p:'ledger-api'},
+  {s:H(11,52),e:H(12,6),cat:'comms',app:'WhatsApp',icon:'whatsapp',t:'Family'},
+  {s:H(12,6),e:H(12,48),cat:'breaks',app:'Chrome',icon:'chrome',site:'youtube.com',t:'youtube.com — How Lisbon’s trams work'},
+  {s:H(13,31),e:H(15,9),cat:'deep',app:'Figma',icon:'figma',t:'Onboarding, v3 — Fieldnotes',p:'fieldnotes'},
+  {s:H(15,9),e:H(15,33),cat:'research',app:'Chrome',icon:'chrome',site:'reddit.com',t:'reddit.com — r/rust'},
+  {s:H(15,33),e:H(17,38),cat:'deep',app:'Claude',icon:'claude',t:'Refactor the invoice export',p:'ledger-api'},
+  {s:H(17,38),e:H(17,59),cat:'comms',app:'Mail',icon:'mail',t:'Re: March invoices'},
+  {s:H(18,34),e:H(19,12),cat:'personal',app:'Notion',icon:'notion',t:'Lisbon — packing list'},
+  {s:H(21,2),e:H(22,16),cat:'breaks',app:'Prime Video',icon:'primevideo',t:'Prime Video'},
+];
+const CATL={deep:'Work',research:'Browsing',comms:'Messaging',breaks:'Entertainment',personal:'Personal'};
+const ORDER=['deep','research','comms','breaks','personal'];
+const RECAP=[ // [shows from minute, sentence] — the app writes these from the facts; numbers match DAY
+  [H(9,30),'You started at 8:05 in Slack, then settled into ledger-api in Zed.'],
+  [H(12,50),' The morning went to ledger-api, a little over three hours of it, with a YouTube break over lunch.'],
+  [H(17,40),' The afternoon split between Fieldnotes in Figma and ledger-api in Claude. Your longest stretch ran 2 hours 19 minutes, from 8:22.'],
+  [H(22,16),' The evening was a packing list in Notion and a film. You finished at 10:16 pm.'],
+];
+const START=H(7,40), END=H(22,40);
+
+/* ───────────── drawing ───────────── */
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const polar=(m,r)=>{const a=m/1440*2*Math.PI;return[100+r*Math.sin(a),100-r*Math.cos(a)];};
+const arc=(r,a,b)=>{const[x0,y0]=polar(a,r),[x1,y1]=polar(b,r);return`M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${b-a>720?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;};
+const fmt=m=>{m=Math.round(m);const h=Math.floor(m/60),mm=m%60;return h?`${h}h ${mm}m`:`${mm}m`;};
+const clk=m=>{const h=Math.floor(m/60)%24,mm=String(Math.floor(m%60)).padStart(2,'0');return`${(h%12)||12}:${mm} ${h<12?'am':'pm'}`;};
+function dial(el,segs,o={}){
+  const r=o.r??76, sw=o.sw??+css('--ring'), upto=o.upto??1440;
+  let h=`<svg viewBox="-14 -14 228 228" role="img" aria-label="${o.label||'A day on a 24-hour dial'}"><circle cx="100" cy="100" r="${r}" fill="none" stroke="var(--track)" stroke-width="${sw}"/>`;
+  if(o.ticks!==false)[0,6,12,18].forEach(t=>{const[xi,yi]=polar(t*60,r-sw/2-3),[xo,yo]=polar(t*60,r+sw/2+3),[xt,yt]=polar(t*60,r+sw/2+12);
+    h+=`<line x1="${xi}" y1="${yi}" x2="${xo}" y2="${yo}" stroke="var(--edge)" stroke-width="2"/>`;
+    if(o.nums)h+=`<text x="${xt}" y="${yt+4}" text-anchor="middle" font-family="Anton" font-size="11" fill="var(--muted)">${t||24}</text>`;});
+  for(const x of segs){if(x.s>=upto)continue;const e=Math.min(x.e,upto);if(e-x.s<1)continue;const d=arc(r,x.s,e);
+    // the 1px casing: paper only (transparent in the dark themes)
+    h+=`<path d="${d}" fill="none" stroke="var(--casing)" stroke-width="${sw+2}"/><path d="${d}" fill="none" stroke="var(--c-${x.cat})" stroke-width="${sw}"><title>${CATL[x.cat]} · ${x.app||''} ${fmt(x.e-x.s)}</title></path>`;}
+  if(o.now!=null){const[nx,ny]=polar(o.now,r+sw/2+3),a=o.now/1440*2*Math.PI,ux=Math.sin(a),uy=-Math.cos(a),px=-uy,py=ux;
+    h+=`<polygon points="${nx},${ny} ${nx+ux*9+px*5},${ny+uy*9+py*5} ${nx+ux*9-px*5},${ny+uy*9-py*5}" fill="var(--fg)"/>`;}
+  if(o.figure)h+=`<text x="100" y="104" text-anchor="middle" font-family="Anton" font-size="30" fill="var(--fg)">${o.figure}</text><text x="100" y="122" text-anchor="middle" font-family="Jost" font-weight="600" font-size="8.5" letter-spacing="2" fill="var(--muted)">ON SCREEN</text>`;
+  el.innerHTML=h+'</svg>';
+}
+const totals=upto=>{const t={};let all=0;for(const x of DAY){if(x.s>=upto)continue;const d=Math.min(x.e,upto)-x.s;t[x.cat]=(t[x.cat]||0)+d;all+=d;}return{t,all};};
+const nowSeg=m=>DAY.find(x=>m>=x.s&&m<x.e);
+
+/* the app window (A, B, C all reuse it) */
+function windowHTML(id){return`
+<div class="win" id="${id}">
+  <div class="tb"><div class="lights"><i style="background:#E0241B"></i><i style="background:#EAB308"></i><i style="background:#2E8B57"></i></div><span>USAGEOS</span><span class="trk"><em></em>TRACKING</span></div>
+  <div class="navr"><span class="on">Day</span><span>Week</span><span>Calendar</span><span>Timeline</span><span>Settings</span></div>
+  <div class="body">
+    <div class="hd"><span class="t">Today</span><span class="clock" data-k="clock">8:00 am</span></div>
+    <div class="recap"><div class="top"><span class="lbl">Daily recap</span><span class="badge" data-k="badge">So far</span></div><p data-k="recap"></p></div>
+    <div><div class="dialbox" data-k="dial"></div><div class="now" data-k="now"></div></div>
+    <div class="ledger" data-k="ledger"></div>
+  </div>
+</div>
+<div class="play"><button data-k="pp" aria-label="Pause">❚❚ Pause</button><input type="range" min="${START}" max="${END}" value="${START}" data-k="scrub" aria-label="Time of day"><span>a made-up day</span></div>`;}
+
+const W={}; // windows by direction
+function mountWindow(stage){
+  stage.innerHTML=windowHTML('w'+stage.id);
+  const q=k=>stage.querySelector(`[data-k="${k}"]`);
+  return {q, pp:q('pp'), scrub:q('scrub')};
+}
+function renderWindow(w,m){
+  const {t,all}=totals(m);
+  w.q('clock').textContent=clk(m);
+  dial(w.q('dial'),DAY,{upto:m,now:m,figure:fmt(all),nums:true,label:`The day so far: ${fmt(all)} on screen`});
+  const done=m>=END-1;
+  w.q('badge').textContent=done?'Written on your Mac':'So far';
+  w.q('recap').innerHTML=RECAP.map(([at,s])=>`<span class="${m>=at?'':'off'}">${s}</span>`).join('');
+  const cur=nowSeg(m);
+  w.q('now').innerHTML=cur?`<span>Now</span><span class="app"><img src="assets/app-icons/${cur.icon}.png" alt="">${cur.app}</span><span>· ${CATL[cur.cat]}</span>`:'<span>Away from the Mac</span>';
+  const rows=ORDER.filter(k=>t[k]).sort((a,b)=>t[b]-t[a]);
+  w.q('ledger').innerHTML=rows.map(k=>{
+    const top=DAY.filter(x=>x.cat===k&&x.s<m).reduce((o,x)=>{const key=x.p||x.site||x.app;o[key]=(o[key]||0)+Math.min(x.e,m)-x.s;return o;},{});
+    const sub=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([n,v])=>`${n} ${fmt(v)}`).join(' · ');
+    return`<div class="lrow"><span class="sw" style="background:var(--c-${k})"></span><span class="nm">${CATL[k]}<small>${sub}</small></span><span class="v">${fmt(t[k])}</span><span class="bar"><i style="width:${(t[k]/Math.max(all,1)*100).toFixed(1)}%;background:var(--c-${k})"></i></span></div>`;}).join('')||'<div class="lrow" style="grid-template-columns:1fr"><span class="nm" style="text-transform:none;letter-spacing:0;font-weight:400;color:var(--muted)">Nothing yet today.</span></div>';
+}
+
+/* B's own big dial + prose */
+function renderB(m){
+  const {all}=totals(m);
+  dial(document.getElementById('dialB'),DAY,{upto:m,now:m,nums:true,r:80});
+  document.getElementById('figB').textContent=fmt(all);
+  document.getElementById('clockB').textContent=m>=END-1?'The whole day':`It’s ${clk(m)}`;
+  document.getElementById('proseB').innerHTML=RECAP.map(([at,s])=>`<span class="${m>=at?'':'off'}">${s}</span>`).join('');
+}
+
+/* ───────────── the clock that plays the day ───────────── */
+let dir='C', m=START, playing=true, last=null, hold=0;
+let dayLen=16; // seconds for START→END
+const still=()=>document.documentElement.classList.contains('still')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(){
+  const w=W[dir]; if(w){renderWindow(w,m);w.scrub.value=m;w.pp.textContent=playing?'❚❚ Pause':'▶ Play';}
+  if(dir==='B')renderB(m);
+}
+function tick(ts){
+  if(last!=null&&playing&&!still()){
+    const dt=(ts-last)/1000;
+    if(m>=END){hold+=dt;if(hold>3.5){m=START;hold=0;}}
+    else m=Math.min(END,m+dt*(END-START)/dayLen);
+    draw();
+  }
+  last=ts; requestAnimationFrame(tick);
+}
+function setDir(d){
+  dir=d; document.querySelectorAll('.dir').forEach(x=>x.hidden=x.dataset.d!==d);
+  document.querySelectorAll('#dirSw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===d));
+  if(still())m=END;
+  draw(); if(d==='C')growC();
+}
+
+/* ───────────── C's disc and the Year tab (from wrapped-year.js) ───────────── */
+function drawDiscOn(cv,days,upto){
+  const w=cv.clientWidth; if(!w)return; const dpr=Math.min(devicePixelRatio||1,2);
+  cv.width=cv.height=Math.round(w*dpr); const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+  const st=getComputedStyle(cv),C={};ORDER.forEach(k=>C[k]=st.getPropertyValue('--c-'+k).trim());
+  const R=w/2*.92,r0=R*.16,rw=(R-r0)/days.length,cx=w/2;
+  for(let i=0;i<Math.min(upto,days.length);i++){const d=days[i],r=r0+(i+.5)*rw;
+    if(d.gap){g.setLineDash([1.5,5]);g.strokeStyle=st.getPropertyValue('--muted');g.lineWidth=Math.max(rw*.4,.7);g.beginPath();g.arc(cx,cx,r,0,7);g.stroke();g.setLineDash([]);continue;}
+    g.lineWidth=Math.max(rw*.8,.7);
+    for(const x of d.segs){g.strokeStyle=C[x.cat];g.beginPath();g.arc(cx,cx,r,x.s/1440*2*Math.PI-Math.PI/2,x.e/1440*2*Math.PI-Math.PI/2);g.stroke();}}
+}
+function axisC(){
+  const W=600,cx=W/2,R=W/2*.92,r0=R*.16,y0=cx-r0,y1=cx-R;
+  const first=FULL[0].date.toLocaleString('en',{month:'short'}), last=FULL[FULL.length-1].date.toLocaleString('en',{month:'short'});
+  document.getElementById('axisC').setAttribute('viewBox',`0 0 ${W} ${W}`);
+  document.getElementById('axisC').innerHTML=`<line x1="${cx}" y1="${y0}" x2="${cx}" y2="${y1-14}"/><polygon points="${cx},${y1-22} ${cx-5},${y1-12} ${cx+5},${y1-12}" fill="#F4F4F2"/>
+    <text x="${cx+10}" y="${y0+4}">${first}</text><text x="${cx+10}" y="${y1-8}">${last}</text>`;
+}
+function growC(){axisC();
+  const cv=document.getElementById('discC'); cancelAnimationFrame(cv._raf);
+  if(still()){drawDiscOn(cv,FULL,FULL.length);return;}
+  let t0=null;const f=t=>{t0??=t;const p=Math.min(1,(t-t0)/2600),e=1-Math.pow(1-p,2);drawDiscOn(cv,FULL,Math.round(e*FULL.length));if(p<1)cv._raf=requestAnimationFrame(f);};
+  cv._raf=requestAnimationFrame(f);
+}
+
+/* week, month, year panels */
+function buildScales(){
+  dial(document.getElementById('dialDay'),DAY,{figure:fmt(totals(1440).all),nums:true,label:'A whole made-up day'});
+  const last7=YEAR.slice(-7), DW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  document.getElementById('minis').innerHTML=last7.map((d,i)=>{const tot=d.segs.reduce((s,x)=>s+x.e-x.s,0);
+    return`<div class="c"><div class="dialbox" data-mini="${i}"></div>${DW[d.date.getDay()].toUpperCase()}<b>${tot?fmt(tot):'—'}</b></div>`;}).join('');
+  last7.forEach((d,i)=>dial(document.querySelector(`[data-mini="${i}"]`),d.segs,{sw:24,r:70,ticks:false,label:`${d.date.toDateString()}: ${fmt(d.segs.reduce((s,x)=>s+x.e-x.s,0))}`}));
+  const wt={};let wall=0;last7.forEach(d=>d.segs.forEach(x=>{wt[x.cat]=(wt[x.cat]||0)+x.e-x.s;wall+=x.e-x.s;}));
+  document.getElementById('wkh').innerHTML=`<b>${fmt(wall)}</b>this week`;
+  const wk=ORDER.filter(k=>wt[k]).sort((a,b)=>wt[b]-wt[a]);
+  document.getElementById('wkbar').innerHTML=wk.map(k=>`<i style="display:block;width:${(wt[k]/wall*100).toFixed(1)}%;background:var(--c-${k})"></i>`).join('');
+  document.getElementById('wkl').innerHTML=wk.map(k=>`<span><b>${CATL[k]}</b> ${fmt(wt[k])}</span>`).join('');
+  // November of the made-up year
+  const nov=YEAR.filter(d=>d.date.getMonth()===10), lead=(nov[0].date.getDay()+6)%7;
+  let h=['M','T','W','T','F','S','S'].map(x=>`<div class="dw">${x}</div>`).join('')+'<div></div>'.repeat(lead);
+  h+=nov.map((d,i)=>`<div class="${d.gap?'gap':''}"><div class="dialbox" data-md="${i}"></div><div class="d">${d.date.getDate()}</div></div>`).join('');
+  const mo=document.getElementById('month'); mo.innerHTML=h;
+  nov.forEach((d,i)=>{const el=mo.querySelector(`[data-md="${i}"]`);if(d.gap){el.innerHTML=`<svg viewBox="-14 -14 228 228" role="img" aria-label="${d.date.getDate()}: UsageOS wasn’t running"><circle cx="100" cy="100" r="70" fill="none" stroke="var(--muted)" stroke-width="10" stroke-dasharray="14 18"/></svg>`;return;}dial(el,d.segs,{sw:22,r:70,ticks:false,label:d.date.toDateString()});});
+  document.getElementById('yk').innerHTML=`<b>${Math.round(FULL.reduce((s,d)=>s+d.segs.reduce((a,x)=>a+x.e-x.s,0),0)/60).toLocaleString('en')} hours</b>over ${FULL.filter(d=>d.segs.length).length} days. A made-up year.`;
+  drawDiscOn(document.getElementById('discY'),FULL,FULL.length);
+  document.getElementById('legend').innerHTML=ORDER.map(k=>`<span><i style="background:var(--c-${k})"></i>${CATL[k]}</span>`).join('')+'<span><svg viewBox="0 0 20 20" width="13" height="13" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="3 3"/></svg>Not running</span>';
+}
+
+/* ───────────── headlines to pick from ───────────── */
+const TAGS=['See where your time goes.','See where your time went.','Where did your day go?','See how you spend your time.','Know where your time goes.','Look back on your day.'];
+const tagSel=document.getElementById('tagSel');
+tagSel.innerHTML=TAGS.map((t,i)=>`<option value="${i}">${t}</option>`).join('');
+const setTag=()=>document.querySelectorAll('.tagline').forEach(h=>h.textContent=TAGS[tagSel.value]);
+tagSel.onchange=setTag; setTag();
+
+/* ───────────── board controls ───────────── */
+document.querySelectorAll('#dirSw button').forEach(b=>b.onclick=()=>setDir(b.dataset.d));
+document.querySelectorAll('#themeSw button').forEach(b=>b.onclick=()=>{document.documentElement.dataset.theme=b.dataset.t;
+  document.querySelectorAll('#themeSw button').forEach(x=>x.setAttribute('aria-pressed',x===b));redrawAll();});
+const tog=(id,fn)=>{const b=document.getElementById(id);b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);fn(on);};};
+tog('tStill',on=>{document.documentElement.classList.toggle('still',on);if(on){m=END;}draw();if(dir==='C')growC();});
+tog('tBig',on=>{document.documentElement.classList.toggle('big',on);redrawAll();});
+tog('tPhone',on=>{document.getElementById('frame').classList.toggle('phoneframe',on);redrawAll();});
+tog('tNotes',on=>document.getElementById('notes').classList.toggle('hide',!on));
+tog('tTune',on=>document.getElementById('tune').classList.toggle('hide',!on));
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('.txt,.view').forEach(s=>s.hidden=s.dataset.s!==b.dataset.s);
+  if(b.dataset.s==='year')drawDiscOn(document.getElementById('discY'),FULL,FULL.length);});
+document.querySelectorAll('.tune input').forEach(inp=>{
+  const out=document.querySelector(`output[data-for="${inp.dataset.var||inp.dataset.js}"]`);
+  const apply=()=>{out.textContent=inp.value+(inp.dataset.unit??(inp.dataset.js?' s':''));
+    if(inp.dataset.var){document.documentElement.style.setProperty('--'+inp.dataset.var,inp.value+inp.dataset.unit);if(inp.dataset.var==='ring')redrawAll();}
+    else dayLen=+inp.value;};
+  inp.oninput=apply; apply();});
+document.getElementById('copyVals').onclick=e=>{const v=[...document.querySelectorAll('.tune input')].map(i=>`${i.closest('label').childNodes[0].textContent.trim()}: ${i.value}${i.dataset.unit??''}`).join('\n')+`\ndirection: ${dir}\ntheme: ${document.documentElement.dataset.theme}`;
+  navigator.clipboard?.writeText(v+`\nheadline: ${TAGS[tagSel.value]}`);e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy current values',1200);};
+function redrawAll(){buildScales();draw();if(dir==='C')drawDiscOn(document.getElementById('discC'),FULL,FULL.length);}
+
+for(const d of ['A','B','C']){const st=document.getElementById('stage'+d);const w=mountWindow(st);W[d]=w;
+  w.pp.onclick=()=>{playing=!playing;if(m>=END&&playing)m=START;draw();};
+  w.scrub.oninput=()=>{playing=false;m=+w.scrub.value;draw();};}
+document.fonts.ready.then(()=>{buildScales();setDir('C');requestAnimationFrame(tick);});
+</script>
+</body>
+</html>

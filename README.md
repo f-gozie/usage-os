@@ -6,7 +6,11 @@
   <a href="https://github.com/f-gozie/usage-os/actions/workflows/ci.yml"><img src="https://github.com/f-gozie/usage-os/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/license-MIT-1B45BE.svg" alt="License: MIT">
   <img src="https://img.shields.io/badge/platform-macOS-161616.svg" alt="Platform: macOS">
+  <a href="https://github.com/f-gozie/usage-os/releases/latest"><img src="https://img.shields.io/github/v/release/f-gozie/usage-os?color=1B45BE" alt="Latest release"></a>
+  <a href="https://github.com/f-gozie/usage-os/releases"><img src="https://img.shields.io/github/downloads/f-gozie/usage-os/total?color=161616" alt="Downloads"></a>
 </p>
+
+<p align="center"><a href="https://usageos.app"><b>usageos.app</b></a> · <a href="https://github.com/f-gozie/usage-os/releases/latest">Download for Mac</a> · <code>brew install --cask f-gozie/tap/usageos</code></p>
 
 UsageOS is a private, on-device time tracker. It runs quietly in the background, keeps track of which app and window you're using, and shows you where your time actually went — by the hour, and by the kind of work it was. Everything stays on your machine — macOS is the first platform it runs on.
 
@@ -15,6 +19,8 @@ UsageOS is a private, on-device time tracker. It runs quietly in the background,
 - **A day dial.** Your whole day on a 24-hour clock, with each stretch coloured by the kind of work it was.
 - **A daily recap.** A few plain sentences about your day, written on your machine.
 - **A week and a timeline.** Seven days side by side, and a scrollable list when you want the detail.
+- **A calendar.** Each month as a dial per day, and the year as a bar per day. Click any day to open it.
+- **Your year as rings.** In December and January, your year as one picture: a ring for every day, with the months, the apps and sites you used most, and pictures you can save. Project names can be hidden, and apps you've marked private are never named.
 - **Two ways to read it.** By category — work, browsing, messaging, entertainment, personal — and by project, recognised from the repo you're working in, so the same work doesn't fragment across your editor, terminal, and browser.
 
 <p align="center">

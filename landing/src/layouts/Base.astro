@@ -1,0 +1,72 @@
+---
+// The page shell: head tags, structured data and the fonts every page preloads.
+import "../styles/landing.css";
+import { SITE, REPO, MAKER, ONE_LINE, VERSION, MIN_MACOS, DOWNLOAD_PATH } from "../lib/site";
+
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  app?: boolean; // add the SoftwareApplication block (the home page)
+}
+const { title, description, path = "/", app = false } = Astro.props;
+const url = new URL(path, SITE).href;
+const ogImage = `${SITE}/og.png`;
+
+const org = { "@type": "Organization", "@id": `${MAKER.url}/#org`, name: MAKER.name, url: MAKER.url };
+const graph: object[] = [
+  org,
+  { "@type": "WebSite", "@id": `${SITE}/#site`, name: "UsageOS", url: SITE, inLanguage: "en", publisher: { "@id": org["@id"] } },
+];
+if (app) {
+  graph.push({
+    "@type": "SoftwareApplication",
+    name: "UsageOS",
+    description: ONE_LINE,
+    url: SITE,
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: `macOS ${MIN_MACOS.replace(/\.0$/, "")} or later`,
+    softwareVersion: VERSION,
+    downloadUrl: new URL(DOWNLOAD_PATH, SITE).href,
+    license: `${REPO}/blob/main/LICENSE`,
+    isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    author: { "@id": org["@id"] },
+    codeRepository: REPO,
+  });
+}
+// Escape "<" so no string can close the script tag.
+const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
+---
+
+<!doctype html>
+<html lang="en" data-theme="paper">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/anton-latin-400-normal.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/jost-latin-400-normal.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/jost-latin-600-normal.woff2" crossorigin />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta name="theme-color" content="#EEEBE1" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="UsageOS" />
+    <meta property="og:url" content={url} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script is:inline type="application/ld+json" set:html={jsonLd} />
+    <!-- Visit counts: GoatCounter, cookie-free, served from this site (public/js/count.js). -->
+    <script is:inline data-goatcounter="https://usageos.goatcounter.com/count" async src="/js/count.js"></script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

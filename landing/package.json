@@ -6,7 +6,7 @@
   "description": "The usageos.app marketing site — static Astro, deployed to Cloudflare Pages.",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/write-redirects.mjs",
     "preview": "astro preview"
   },
   "dependencies": {

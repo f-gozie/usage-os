@@ -14,6 +14,17 @@
         "design"
       ],
       "port": 4173
+    },
+    {
+      "name": "landing",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "landing",
+        "run",
+        "dev"
+      ],
+      "port": 4321
     }
   ]
 }
