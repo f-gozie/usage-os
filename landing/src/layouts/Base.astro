@@ -8,8 +8,9 @@ interface Props {
   description: string;
   path?: string;
   app?: boolean; // add the SoftwareApplication block (the home page)
+  schema?: object[]; // extra structured data for this page
 }
-const { title, description, path = "/", app = false } = Astro.props;
+const { title, description, path = "/", app = false, schema = [] } = Astro.props;
 const url = new URL(path, SITE).href;
 const ogImage = `${SITE}/og.png`;
 
@@ -35,6 +36,7 @@ if (app) {
     codeRepository: REPO,
   });
 }
+graph.push(...schema);
 // Escape "<" so no string can close the script tag.
 const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
 ---
@@ -68,5 +70,6 @@ const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": grap
   </head>
   <body>
     <slot />
+    <script src="../scripts/theme.ts"></script>
   </body>
 </html>

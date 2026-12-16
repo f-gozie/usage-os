@@ -1,0 +1,30 @@
+---
+import Base from "../../layouts/Base.astro";
+import Nav from "../../components/Nav.astro";
+import Footer from "../../components/Footer.astro";
+import Cta from "../../components/Cta.astro";
+import { COMPARE } from "../../data/compare";
+---
+
+<Base
+  title="UsageOS compared: Dayflow, ActivityWatch, Screen Time, RescueTime, Timing"
+  description="How UsageOS compares with other time trackers for Mac: what each one records, where your data lives, and what it costs."
+  path="/compare/"
+>
+  <a class="skip" href="#main">Skip to content</a>
+  <Nav />
+  <main id="main" class="doc">
+    <header class="wrapx doc-head">
+      <div class="eyebrow">Compare</div>
+      <h1>How UsageOS compares</h1>
+      <p class="lead">What each time tracker records, where your data lives, and what it costs. Each page says plainly where the other app is better.</p>
+    </header>
+    <section class="wrapx">
+      <div class="cards">
+        {COMPARE.map((c) => <a href={`/compare/${c.slug}/`}><b>vs {c.name}</b><span>{c.card}</span></a>)}
+      </div>
+    </section>
+    <Cta />
+  </main>
+  <Footer />
+</Base>

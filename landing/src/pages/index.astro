@@ -1,25 +1,20 @@
 ---
 import Base from "../layouts/Base.astro";
-import { DOWNLOAD_PATH, DMG_DETAIL, BREW, REPO, MAKER, MIN_MACOS } from "../lib/site";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import Cta from "../components/Cta.astro";
+import { DOWNLOAD_PATH, REPO, MIN_MACOS } from "../lib/site";
+import { mark } from "../lib/mark";
 
 const title = "UsageOS — a free, open-source time tracker for Mac";
 const description =
   "See where your time on your Mac goes: which apps and websites, and for how long. It never takes a screenshot, and everything stays on your Mac.";
 const minOS = MIN_MACOS.replace(/\.0$/, "");
-const mark = (track = "var(--track)") =>
-  `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="34" fill="none" stroke="${track}" stroke-width="13"/><path d="M55.90 16.52 A34 34 0 0 1 80.02 65.96" fill="none" stroke="var(--c-deep)" stroke-width="13"/><path d="M71.85 76.04 A34 34 0 0 1 27.25 75.27" fill="none" stroke="var(--c-research)" stroke-width="13"/><path d="M19.44 64.91 A34 34 0 0 1 44.10 16.52" fill="none" stroke="var(--c-comms)" stroke-width="13"/></svg>`;
 ---
 
 <Base title={title} description={description} app>
   <a class="skip" href="#main">Skip to content</a>
-  <nav class="nav" aria-label="Main">
-    <a class="wm" href="/" aria-label="UsageOS home">USAGE<span class="o" set:html={mark()} />S</a>
-    <div class="lks"><a href="#shows">What it shows</a><a href="#privacy">Privacy</a><a href="#compare">Compare</a><a href="#faq">FAQ</a><a href={REPO}>GitHub</a></div>
-    <div class="right">
-      <div class="themesw" role="group" aria-label="Theme"><button class="sw" data-t="paper" aria-label="Paper theme" title="Paper" aria-pressed="true"></button><button class="sw" data-t="warm" aria-label="Warm theme" title="Warm" aria-pressed="false"></button><button class="sw" data-t="black" aria-label="Black theme" title="Black" aria-pressed="false"></button></div>
-      <a class="btn btn-p" href={DOWNLOAD_PATH} data-goatcounter-click="download-nav" style="padding:9px 16px;font-size:14px">Download</a>
-    </div>
-  </nav>
+  <Nav home />
 
   <main id="main">
     <header class="heroC">
@@ -116,12 +111,12 @@ const mark = (track = "var(--track)") =>
             <tr><th scope="row">Where your history lives</th><td class="us">One file on your Mac</td><td>Your computer</td><td>Your devices and iCloud</td><td>Their cloud</td></tr>
             <tr><th scope="row">Window titles and websites</th><td class="us">Yes</td><td>Yes; websites need an extension</td><td>Apps and websites, no titles</td><td>Yes</td></tr>
             <tr><th scope="row">A written summary of your day</th><td class="us">Yes, written on your Mac</td><td>No</td><td>No</td><td>Daily and weekly summaries</td></tr>
-            <tr><th scope="row">Price</th><td class="us">Free</td><td>Free</td><td>Built in</td><td>From $7 a month</td></tr>
+            <tr><th scope="row">Price</th><td class="us">Free</td><td>Free</td><td>Built in</td><td>From $9 a month</td></tr>
             <tr><th scope="row">Open source</th><td class="us">Yes, MIT</td><td>Yes, MPL-2.0</td><td>No</td><td>No</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="cmpnote">Checked December 2026. Spot a mistake? <a href={`${REPO}/issues/new/choose`}>Tell us on GitHub</a>.</p>
+      <p class="cmpnote">Checked December 2026. Spot a mistake? <a href={`${REPO}/issues/new/choose`}>Tell us on GitHub</a>. More detail: <a href="/compare/">all comparisons</a>.</p>
     </section>
 
     <section id="faq" class="wrapx">
@@ -136,26 +131,10 @@ const mark = (track = "var(--track)") =>
       </div>
     </section>
 
-    <section class="final" id="download">
-      <span class="wm" style="font-size:40px">USAGE<span class="o" set:html={mark()} />S</span>
-      <h2>Look back on your day</h2>
-      <div class="ctas"><a class="btn btn-p" href={DOWNLOAD_PATH} data-goatcounter-click="download-bottom">↓ Download for Mac</a><a class="btn btn-s" href={REPO} data-goatcounter-click="github-bottom">Star on GitHub</a></div>
-      <p class="or">{DMG_DETAIL} · free &nbsp;·&nbsp; or <code>{BREW}</code></p>
-    </section>
+    <Cta />
   </main>
 
-  <footer class="foot">
-    <div class="wrapx">
-      <div class="cols">
-        <div><span class="wm">USAGE<span class="o" set:html={mark("#39342B")} />S</span>
-          <p class="tag">A free, open-source time tracker for Mac that keeps everything on your machine.</p></div>
-        <div><h5>UsageOS</h5><a href={DOWNLOAD_PATH}>Download</a><a href={`${REPO}/blob/main/CHANGELOG.md`}>What’s new</a><a href="#privacy">Privacy</a></div>
-        <div><h5>Open source</h5><a href={REPO}>GitHub</a><a href={`${REPO}/issues/new/choose`}>Report a problem</a><a href={`${REPO}#languages`}>Translate it</a><a href="https://github.com/sponsors/f-gozie">Sponsor</a></div>
-        <div><h5>Made by</h5><a href={MAKER.url}>{MAKER.name}</a></div>
-      </div>
-      <div class="base"><span>© 2026 {MAKER.name}</span><span>This site counts visits with <a href="https://www.goatcounter.com" style="display:inline;padding:0;font-size:inherit;text-decoration:underline">GoatCounter</a>: no cookies, nothing personal.</span><span>MIT license</span></div>
-    </div>
-  </footer>
+  <Footer />
 
   <script src="../scripts/page.ts"></script>
 </Base>

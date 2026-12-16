@@ -1,0 +1,76 @@
+---
+import Base from "../../layouts/Base.astro";
+import Nav from "../../components/Nav.astro";
+import Footer from "../../components/Footer.astro";
+import Cta from "../../components/Cta.astro";
+import { COMPARE, ROWS, type Compare } from "../../data/compare";
+import { SITE } from "../../lib/site";
+
+export function getStaticPaths() {
+  return COMPARE.map((c) => ({ params: { slug: c.slug }, props: { c } }));
+}
+const { c } = Astro.props as { c: Compare };
+const path = `/compare/${c.slug}/`;
+const schema = [
+  {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "UsageOS", item: `${SITE}/` },
+      { "@type": "ListItem", position: 2, name: "Compare", item: `${SITE}/compare/` },
+      { "@type": "ListItem", position: 3, name: `UsageOS vs ${c.name}`, item: `${SITE}${path}` },
+    ],
+  },
+  {
+    "@type": "FAQPage",
+    mainEntity: c.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+  },
+];
+---
+
+<Base title={c.title} description={c.description} path={path} schema={schema}>
+  <a class="skip" href="#main">Skip to content</a>
+  <Nav />
+  <main id="main" class="doc">
+    <header class="wrapx doc-head">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/compare/">Compare</a> <span aria-hidden="true">/</span> {c.name}</nav>
+      <h1>UsageOS vs {c.name}</h1>
+      <p class="lead">{c.intro}</p>
+    </header>
+
+    <section class="wrapx">
+      <div class="cmpwrap">
+        <table class="cmp cmp2">
+          <thead><tr><th scope="col"><span class="vh">Feature</span></th><th scope="col" class="us">UsageOS</th><th scope="col">{c.name}</th></tr></thead>
+          <tbody>
+            {ROWS.map(([key, label]) => <tr><th scope="row">{label}</th><td class="us">{c.us[key]}</td><td>{c.them[key]}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <p class="cmpnote">Checked {c.checked} against <a href={c.source}>{c.name}’s own site</a>. Spot a mistake? <a href="https://github.com/f-gozie/usage-os/issues/new/choose">Tell us on GitHub</a>.</p>
+    </section>
+
+    <section class="wrapx two">
+      <div>
+        <h2 class="h3">Where {c.name} is better</h2>
+        <ul class="points">{c.better.map((x) => <li>{x}</li>)}</ul>
+      </div>
+      <div>
+        <h2 class="h3">Where UsageOS is different</h2>
+        <ul class="points">{c.different.map((x) => <li>{x}</li>)}</ul>
+      </div>
+    </section>
+
+    <section class="wrapx">
+      <h2 class="h3">Which one to pick</h2>
+      <p class="prose">{c.pick}</p>
+    </section>
+
+    <section class="wrapx">
+      <h2 class="h3">Questions</h2>
+      <div class="faq">{c.faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+    </section>
+
+    <Cta />
+  </main>
+  <Footer />
+</Base>

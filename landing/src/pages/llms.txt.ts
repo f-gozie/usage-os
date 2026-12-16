@@ -1,5 +1,7 @@
 import type { APIRoute } from "astro";
 import { SITE, REPO, MAKER, ONE_LINE, VERSION, MIN_MACOS, DOWNLOAD_PATH, BREW } from "../lib/site";
+import { COMPARE } from "../data/compare";
+import { GUIDES } from "../data/guides";
 
 const body = `# UsageOS
 
@@ -25,6 +27,14 @@ const body = `# UsageOS
 - Download: ${new URL(DOWNLOAD_PATH, SITE).href}
 - Homebrew: \`${BREW}\`
 - Releases: ${REPO}/releases
+
+## Comparisons
+
+${COMPARE.map((c) => `- [UsageOS vs ${c.name}](${SITE}/compare/${c.slug}/): ${c.card}`).join("\n")}
+
+## Guides
+
+${GUIDES.map((g) => `- [${g.title}](${SITE}/guides/${g.slug}/)`).join("\n")}
 
 ## Links
 

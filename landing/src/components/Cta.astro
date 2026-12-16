@@ -1,0 +1,11 @@
+---
+import { DOWNLOAD_PATH, DMG_DETAIL, BREW, REPO } from "../lib/site";
+import { mark } from "../lib/mark";
+---
+
+<section class="final" id="download">
+  <span class="wm" style="font-size:40px">USAGE<span class="o" set:html={mark()} />S</span>
+  <h2>Look back on your day</h2>
+  <div class="ctas"><a class="btn btn-p" href={DOWNLOAD_PATH} data-goatcounter-click="download-bottom">↓ Download for Mac</a><a class="btn btn-s" href={REPO} data-goatcounter-click="github-bottom">Star on GitHub</a></div>
+  <p class="or">{DMG_DETAIL} · free &nbsp;·&nbsp; or <code>{BREW}</code></p>
+</section>
