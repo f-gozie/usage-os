@@ -1,0 +1,11 @@
+name: An idea
+description: Something UsageOS could do, or do better.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What you'd like, and the moment in your day it would help with.
+    validations:
+      required: true

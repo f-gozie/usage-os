@@ -1,0 +1,16 @@
+name: A new language
+description: Offer to translate UsageOS, or report a wrong translation.
+labels: [translation]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      placeholder: "French"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Are you offering to translate it, or fixing a line? The README's Languages section explains how to add one.
