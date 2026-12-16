@@ -14,6 +14,10 @@
 
 UsageOS is a private, on-device time tracker. It runs quietly in the background, keeps track of which app and window you're using, and shows you where your time actually went — by the hour, and by the kind of work it was. Everything stays on your machine — macOS is the first platform it runs on.
 
+<p align="center">
+  <img src="docs/dial.gif" alt="A made-up day in UsageOS: the dial fills hour by hour, the recap writes itself and the totals grow" width="820">
+</p>
+
 ## What it shows
 
 - **A day dial.** Your whole day on a 24-hour clock, with each stretch coloured by the kind of work it was.
