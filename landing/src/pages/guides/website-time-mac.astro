@@ -1,0 +1,62 @@
+---
+import Base from "../../layouts/Base.astro";
+import Nav from "../../components/Nav.astro";
+import Footer from "../../components/Footer.astro";
+import Cta from "../../components/Cta.astro";
+import { GUIDES } from "../../data/guides";
+import { SITE, MAKER } from "../../lib/site";
+
+const g = GUIDES.find((x) => x.slug === "website-time-mac")!;
+const path = `/guides/${g.slug}/`;
+const updated = new Date(g.updated + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const schema = [
+  {
+    "@type": "Article",
+    headline: g.title,
+    description: g.description,
+    dateModified: g.updated,
+    datePublished: g.updated,
+    mainEntityOfPage: `${SITE}${path}`,
+    author: { "@type": "Organization", name: MAKER.name, url: MAKER.url },
+    publisher: { "@id": `${MAKER.url}/#org` },
+  },
+];
+---
+
+<Base title={g.title} description={g.description} path={path} schema={schema}>
+  <a class="skip" href="#main">Skip to content</a>
+  <Nav />
+  <main id="main" class="doc">
+    <article class="wrapx doc-head article">
+      <nav class="crumbs" aria-label="Breadcrumb">Guides</nav>
+      <h1>How much time do you spend on each website?</h1>
+      <p class="meta">Updated {updated}</p>
+
+      <div class="answer">
+        <p><b>Screen Time can show it, if App &amp; Website Activity is on.</b> Open System Settings, click Screen Time, then click Daily Average, and pick a website to see its time for the day or the week. For more detail, such as which page, or sites sorted into kinds of work, you need a browser extension or a separate time tracker.</p>
+      </div>
+
+      <h2>1. Screen Time, already on your Mac</h2>
+      <ol>
+        <li>Open System Settings and click Screen Time in the sidebar.</li>
+        <li>If you haven’t yet, turn on App &amp; Website Activity (under Screen Time Schedule on current macOS).</li>
+        <li>Click Daily Average, then choose Day or Week above the chart. Scroll left or right to see earlier days.</li>
+        <li>Pick a website to see the time spent on it.</li>
+      </ol>
+      <p>Screen Time only counts from the day you turned it on, and Apple doesn’t say which browsers it counts. If you use more than one browser and a site seems low, check it in each one. To include your iPhone and iPad, turn on Share Across Devices on each of them.</p>
+
+      <h2>2. A browser extension</h2>
+      <p>Most browsers have extensions that count time per site, and some show it per page. They only see the browser they’re installed in, and they can see every page you visit, so check who makes one and where it keeps your history before you install it.</p>
+
+      <h2>3. A time tracker that reads your browser</h2>
+      <p><a href="/">UsageOS</a> is a free, open-source time tracker for Mac. With your permission, it reads the address of the page open in Chrome, Brave, Edge, Arc, Vivaldi or Opera, and shows your time per website next to your time in apps, hour by hour. You can sort sites into your own categories, so YouTube counts as entertainment while the rest of the browser counts as work.</p>
+      <p>It keeps everything in one file on your Mac and never takes a screenshot. Safari and Firefox are recorded as time in the browser, without the site, and it never stores the title or address of a private window.</p>
+
+      <h2>Which one to use</h2>
+      <p>For a quick total across your Apple devices, use Screen Time. To see websites alongside everything else you did on your Mac, and to sort them by kind of work, use a tracker like UsageOS.</p>
+      <p>See also: <a href="/guides/screen-time-not-working-mac/">Screen Time shows zero on your Mac?</a> and <a href="/compare/screen-time/">UsageOS vs Apple Screen Time</a>.</p>
+    </article>
+    <Cta />
+  </main>
+  <Footer />
+</Base>
