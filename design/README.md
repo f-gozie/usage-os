@@ -55,10 +55,16 @@ The **Contexts** dial-mark on every surface (`contexts.html`), the dial-O wordma
 alignment sliders (`wordmark.html`), and the splash-motion studies. See the
 [branding plan](../context/plans/2026-06-26-branding-launch/plan.md).
 
-## Landing explorations (superseded)
+## Landing
 
-`landing-*.html` are the directions explored for the landing page — **`landing-product.html`** was
-chosen; `landing-calm` / `landing-monument` / `landing-bold` and the others were set aside. The
+**`landing-2.html`** is the live landing design (December 2026): the year as rings on an ink band,
+"See where your time goes.", a made-up day playing in the app window, what it reads and never
+reads, day to year in one fixed frame, a comparison table, FAQ. Its A and B heroes were set aside
+for C. It's built in [`../landing/`](../landing/).
+
+### Earlier explorations (superseded)
+
+`landing-*.html` are the earlier directions — **`landing-product.html`** was chosen in June; `landing-calm` / `landing-monument` / `landing-bold` and the others were set aside. The
 **shipped** landing is the Astro site in [`../landing/`](../landing/), not these. They're kept for
 the record of how the page was found, not as live source.
 
