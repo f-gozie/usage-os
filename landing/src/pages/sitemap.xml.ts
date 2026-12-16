@@ -1,9 +1,16 @@
 import type { APIRoute } from "astro";
 import { SITE } from "../lib/site";
+import { COMPARE } from "../data/compare";
+import { GUIDES } from "../data/guides";
 
 // One row per page. `updated` is the day the page's content last changed, set by hand:
 // a date that moves on every deploy teaches crawlers to ignore it.
-const PAGES = [{ path: "/", updated: "2026-12-16" }];
+const PAGES = [
+  { path: "/", updated: "2026-12-16" },
+  { path: "/compare/", updated: "2026-12-16" },
+  ...COMPARE.map((c) => ({ path: `/compare/${c.slug}/`, updated: "2026-12-16" })),
+  ...GUIDES.map((g) => ({ path: `/guides/${g.slug}/`, updated: g.updated })),
+];
 
 export const GET: APIRoute = () => {
   const urls = PAGES.map(

@@ -1,0 +1,63 @@
+---
+import Base from "../../layouts/Base.astro";
+import Nav from "../../components/Nav.astro";
+import Footer from "../../components/Footer.astro";
+import Cta from "../../components/Cta.astro";
+import { GUIDES } from "../../data/guides";
+import { SITE, MAKER } from "../../lib/site";
+
+const g = GUIDES.find((x) => x.slug === "screen-time-not-working-mac")!;
+const path = `/guides/${g.slug}/`;
+const updated = new Date(g.updated + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const schema = [
+  {
+    "@type": "Article",
+    headline: g.title,
+    description: g.description,
+    dateModified: g.updated,
+    datePublished: g.updated,
+    mainEntityOfPage: `${SITE}${path}`,
+    author: { "@type": "Organization", name: MAKER.name, url: MAKER.url },
+    publisher: { "@id": `${MAKER.url}/#org` },
+  },
+];
+---
+
+<Base title={g.title} description={g.description} path={path} schema={schema}>
+  <a class="skip" href="#main">Skip to content</a>
+  <Nav />
+  <main id="main" class="doc">
+    <article class="wrapx doc-head article">
+      <nav class="crumbs" aria-label="Breadcrumb">Guides</nav>
+      <h1>Screen Time shows zero on your Mac?</h1>
+      <p class="meta">Updated {updated}</p>
+
+      <div class="answer">
+        <p><b>Most often, App &amp; Website Activity is off, or your devices aren’t sharing.</b> Open System Settings, click Screen Time, and turn on App &amp; Website Activity. If you’re looking at totals from your iPhone too, turn on Share Across Devices on <em>every</em> device, signed in to the same Apple Account.</p>
+      </div>
+
+      <h2>1. Turn on App &amp; Website Activity</h2>
+      <p>Screen Time keeps no reports until this is on. Go to System Settings, then Screen Time, then App &amp; Website Activity, and turn it on. Days before that will stay empty: Screen Time can’t fill in time it didn’t record.</p>
+
+      <h2>2. Share Across Devices, on every device</h2>
+      <p>If you expect to see your iPhone or iPad in the Mac’s numbers, each device needs Share Across Devices turned on in its own Screen Time settings, and all of them need to be signed in to the same Apple Account with two-factor authentication on. Turning it on for one device doesn’t turn it on for the others.</p>
+      <p>Then check the Device menu at the top of Screen Time. If it’s set to this Mac, you’ll only see this Mac.</p>
+
+      <h2>3. Update every device</h2>
+      <p>Apple says the newest Screen Time features need the latest macOS, iOS and iPadOS on all your devices. A Mac on a newer version than your iPhone, or the other way round, can show gaps.</p>
+
+      <h2>4. Check you didn’t clear it</h2>
+      <p>Clearing your Safari history, or deleting an app, removes that app’s or site’s usage from Screen Time on the Mac and on every device it syncs with. That can look like a day that went missing.</p>
+
+      <h2>Still zero on macOS 26?</h2>
+      <p>Some people on macOS 26 (Tahoe) report that Screen Time shows zero, or stops recording after a day, even with everything above turned on. In those reports, turning Screen Time off, restarting and turning it back on, or signing out of the Apple Account and back in, sometimes helped and sometimes didn’t. These are reports from Apple’s community forums, not fixes from Apple. If none of them work, the remaining step is to contact Apple Support.</p>
+      <p class="note">Turning Screen Time off and on again can clear the history kept on that Mac.</p>
+
+      <h2>A second record of your time</h2>
+      <p>If you mostly want to know where your hours on the Mac go, <a href="/">UsageOS</a> keeps its own record, separate from Screen Time. It’s free and open source, never takes a screenshot, and keeps everything on your Mac. It shows each day as a 24-hour dial, with the windows, websites and projects behind it. It doesn’t cover your iPhone, and it can’t recover days Screen Time missed.</p>
+      <p>See also: <a href="/compare/screen-time/">UsageOS vs Apple Screen Time</a>.</p>
+    </article>
+    <Cta />
+  </main>
+  <Footer />
+</Base>

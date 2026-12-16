@@ -1,0 +1,20 @@
+---
+import { DOWNLOAD_PATH, REPO, MAKER } from "../lib/site";
+import { mark } from "../lib/mark";
+import { COMPARE } from "../data/compare";
+import { GUIDES } from "../data/guides";
+---
+
+  <footer class="foot">
+    <div class="wrapx">
+      <div class="cols">
+        <div><span class="wm">USAGE<span class="o" set:html={mark("#39342B")} />S</span>
+          <p class="tag">A free, open-source time tracker for Mac that keeps everything on your machine. Made by <a href={MAKER.url} style="display:inline;padding:0;font-size:inherit;text-decoration:underline">{MAKER.name}</a>.</p></div>
+        <div><h5>UsageOS</h5><a href={DOWNLOAD_PATH}>Download</a><a href={`${REPO}/blob/main/CHANGELOG.md`}>What’s new</a><a href="/#privacy">Privacy</a><a href="/#faq">FAQ</a></div>
+        <div><h5>Compare</h5>{COMPARE.map((c) => <a href={`/compare/${c.slug}/`}>vs {c.name}</a>)}</div>
+        <div><h5>Guides</h5>{GUIDES.map((g) => <a href={`/guides/${g.slug}/`}>{g.short}</a>)}</div>
+        <div><h5>Open source</h5><a href={REPO}>GitHub</a><a href={`${REPO}/discussions`}>Discussions</a><a href={`${REPO}/issues/new/choose`}>Report a problem</a><a href={`${REPO}#languages`}>Translate it</a><a href="https://github.com/sponsors/f-gozie">Sponsor</a></div>
+      </div>
+      <div class="base"><span>© 2026 {MAKER.name}</span><span>This site counts visits with <a href="https://www.goatcounter.com" style="display:inline;padding:0;font-size:inherit;text-decoration:underline">GoatCounter</a>: no cookies, nothing personal.</span><span>MIT license</span></div>
+    </div>
+  </footer>

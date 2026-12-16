@@ -1,5 +1,5 @@
 // The home page's moving parts: the year's rings, a made-up day playing in the app window,
-// the day/week/month/year tabs and the theme switcher. All data here is made up.
+// and the day/week/month/year tabs. All data here is made up.
 import { YEAR, type Cat, type Day, type Seg } from "./sample-year";
 
 const H = (h: number, m = 0) => h * 60 + m;
@@ -204,26 +204,10 @@ function tabs() {
   });
 }
 
-/* ───────── theme ───────── */
-function theme() {
-  const KEY = "usageos-theme";
-  const apply = (t: string) => {
-    document.documentElement.dataset.theme = t;
-    document.querySelectorAll<HTMLButtonElement>(".themesw button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.t === t)));
-  };
-  apply(localStorage.getItem(KEY) ?? "paper");
-  document.querySelectorAll<HTMLButtonElement>(".themesw button").forEach((b) =>
-    b.addEventListener("click", () => {
-      const t = b.dataset.t || "paper";
-      apply(t);
-      localStorage.setItem(KEY, t);
-      scales();
-      rings($<HTMLCanvasElement>("#discC"), YEAR);
-    }),
-  );
-}
-
-theme();
+document.addEventListener("themechange", () => {
+  scales();
+  rings($<HTMLCanvasElement>("#discC"), YEAR);
+});
 document.fonts.ready.then(() => {
   axis($<SVGElement>("#axisC"), YEAR);
   growRings($<HTMLCanvasElement>("#discC"), YEAR);

@@ -1,0 +1,17 @@
+---
+import { DOWNLOAD_PATH, REPO } from "../lib/site";
+import { mark } from "../lib/mark";
+
+// On the home page the section links scroll; elsewhere they lead back to it.
+const { home = false } = Astro.props as { home?: boolean };
+const at = (id: string) => (home ? `#${id}` : `/#${id}`);
+---
+
+  <nav class="nav" aria-label="Main">
+    <a class="wm" href="/" aria-label="UsageOS home">USAGE<span class="o" set:html={mark()} />S</a>
+    <div class="lks"><a href={at("shows")}>What it shows</a><a href={at("privacy")}>Privacy</a><a href="/compare/">Compare</a><a href={at("faq")}>FAQ</a><a href={REPO}>GitHub</a></div>
+    <div class="right">
+      <div class="themesw" role="group" aria-label="Theme"><button class="sw" data-t="paper" aria-label="Paper theme" title="Paper" aria-pressed="true"></button><button class="sw" data-t="warm" aria-label="Warm theme" title="Warm" aria-pressed="false"></button><button class="sw" data-t="black" aria-label="Black theme" title="Black" aria-pressed="false"></button></div>
+      <a class="btn btn-p" href={DOWNLOAD_PATH} data-goatcounter-click="download-nav" style="padding:9px 16px;font-size:14px">Download</a>
+    </div>
+  </nav>
