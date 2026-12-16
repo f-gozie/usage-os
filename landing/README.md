@@ -36,4 +36,8 @@ auto-creates the record and provisions TLS — no nameserver change needed.
 - The brand surface is monochrome (ink + paper) with **blue as the only accent**; the three category
   colours live **inside the dial** only. No green. See `../context/design-system.md`.
 - `public/og.png` is the social card (1200×630). Regenerate from `../design/` if the brand changes.
-- The Download CTA points to the notarized DMG once it ships (Phase 5 tail).
+- `/download` redirects to the DMG of the version in `src-tauri/tauri.conf.json` (written to
+  `dist/_redirects` by `scripts/write-redirects.mjs`).
+- Visits are counted with [GoatCounter](https://www.goatcounter.com): no cookies, nothing personal.
+  Its script is served from this site (`public/js/count.js`, ISC), and download clicks carry
+  `data-goatcounter-click`. It doesn't count on localhost. The app itself has no analytics.

@@ -63,6 +63,8 @@ const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": grap
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <script is:inline type="application/ld+json" set:html={jsonLd} />
+    <!-- Visit counts: GoatCounter, cookie-free, served from this site (public/js/count.js). -->
+    <script is:inline data-goatcounter="https://usageos.goatcounter.com/count" async src="/js/count.js"></script>
   </head>
   <body>
     <slot />

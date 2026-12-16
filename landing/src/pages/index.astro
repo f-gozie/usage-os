@@ -17,7 +17,7 @@ const mark = (track = "var(--track)") =>
     <div class="lks"><a href="#shows">What it shows</a><a href="#privacy">Privacy</a><a href="#compare">Compare</a><a href="#faq">FAQ</a><a href={REPO}>GitHub</a></div>
     <div class="right">
       <div class="themesw" role="group" aria-label="Theme"><button class="sw" data-t="paper" aria-label="Paper theme" title="Paper" aria-pressed="true"></button><button class="sw" data-t="warm" aria-label="Warm theme" title="Warm" aria-pressed="false"></button><button class="sw" data-t="black" aria-label="Black theme" title="Black" aria-pressed="false"></button></div>
-      <a class="btn btn-p" href={DOWNLOAD_PATH} style="padding:9px 16px;font-size:14px">Download</a>
+      <a class="btn btn-p" href={DOWNLOAD_PATH} data-goatcounter-click="download-nav" style="padding:9px 16px;font-size:14px">Download</a>
     </div>
   </nav>
 
@@ -28,7 +28,7 @@ const mark = (track = "var(--track)") =>
           <div class="eyebrow" style="color:var(--bar-fg);opacity:.7">A free, open-source time tracker for Mac</div>
           <h1 style="margin-top:16px">See where your time goes.</h1>
           <p class="lead">UsageOS shows you where your time on your Mac goes: which apps and websites, and for how long. It never takes a screenshot, and everything stays on your Mac.</p>
-          <div class="ctas"><a class="btn btn-p" href={DOWNLOAD_PATH}>↓ Download for Mac</a><a class="btn btn-s" href={REPO}>Read the code</a></div>
+          <div class="ctas"><a class="btn btn-p" href={DOWNLOAD_PATH} data-goatcounter-click="download-hero">↓ Download for Mac</a><a class="btn btn-s" href={REPO} data-goatcounter-click="github-hero">Read the code</a></div>
           <div class="facts"><span>Free</span><span>Open source, MIT</span><span>No account</span><span>macOS {minOS}+</span></div>
         </div>
         <div class="disc ink">
@@ -77,7 +77,7 @@ const mark = (track = "var(--track)") =>
           </ul>
         </div>
       </div>
-      <div class="reads-foot"><span>No account. No analytics. Export or delete your history any time.</span><a href={REPO}>Read the code on GitHub →</a></div>
+      <div class="reads-foot"><span>No account, and no analytics in the app. Export or delete your history any time.</span><a href={REPO}>Read the code on GitHub →</a></div>
     </section>
 
     <section id="shows" class="wrapx">
@@ -139,7 +139,7 @@ const mark = (track = "var(--track)") =>
     <section class="final" id="download">
       <span class="wm" style="font-size:40px">USAGE<span class="o" set:html={mark()} />S</span>
       <h2>Look back on your day</h2>
-      <div class="ctas"><a class="btn btn-p" href={DOWNLOAD_PATH}>↓ Download for Mac</a><a class="btn btn-s" href={REPO}>Star on GitHub</a></div>
+      <div class="ctas"><a class="btn btn-p" href={DOWNLOAD_PATH} data-goatcounter-click="download-bottom">↓ Download for Mac</a><a class="btn btn-s" href={REPO} data-goatcounter-click="github-bottom">Star on GitHub</a></div>
       <p class="or">{DMG_DETAIL} · free &nbsp;·&nbsp; or <code>{BREW}</code></p>
     </section>
   </main>
@@ -153,7 +153,7 @@ const mark = (track = "var(--track)") =>
         <div><h5>Open source</h5><a href={REPO}>GitHub</a><a href={`${REPO}/issues/new/choose`}>Report a problem</a><a href={`${REPO}#languages`}>Translate it</a><a href="https://github.com/sponsors/f-gozie">Sponsor</a></div>
         <div><h5>Made by</h5><a href={MAKER.url}>{MAKER.name}</a></div>
       </div>
-      <div class="base"><span>© 2026 {MAKER.name}</span><span>MIT license</span></div>
+      <div class="base"><span>© 2026 {MAKER.name}</span><span>This site counts visits with <a href="https://www.goatcounter.com" style="display:inline;padding:0;font-size:inherit;text-decoration:underline">GoatCounter</a>: no cookies, nothing personal.</span><span>MIT license</span></div>
     </div>
   </footer>
 
