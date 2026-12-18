@@ -62,6 +62,8 @@ alignment sliders (`wordmark.html`), and the splash-motion studies. See the
 reads, day to year in one fixed frame, a comparison table, FAQ. Its A and B heroes were set aside
 for C. It's built in [`../landing/`](../landing/).
 
+**`landing-rings.html`** is the hero's year, made readable: point at a ring to light up that day and see a card with a small dial, the hours and a sentence; left alone, it shows a day every few seconds. Picked: the card follows the pointer, dial and sentence, no month labels. Built in `landing/src/scripts/year-rings.ts`.
+
 ### Earlier explorations (superseded)
 
 `landing-*.html` are the earlier directions — **`landing-product.html`** was chosen in June; `landing-calm` / `landing-monument` / `landing-bold` and the others were set aside. The

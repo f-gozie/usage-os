@@ -27,8 +27,10 @@ const minOS = MIN_MACOS.replace(/\.0$/, "");
           <div class="facts"><span>Free</span><span>Open source, MIT</span><span>No account</span><span>macOS {minOS}+</span></div>
         </div>
         <div class="disc ink">
-          <canvas id="discC" role="img" aria-label="A made-up year in UsageOS: one ring for each day, January at the centre and December at the edge, coloured by kind of work"></canvas>
-          <svg class="axis" id="axisC" aria-hidden="true"></svg>
+          <div class="stage" id="stage" tabindex="0" role="img" aria-label="A made-up year in UsageOS: one ring for each day, January at the centre and December at the edge. Use the arrow keys to read a day.">
+            <canvas class="base"></canvas><canvas class="over"></canvas>
+          </div>
+          <div class="daycard off" id="dayCard" aria-live="off"></div>
         </div>
       </div>
       <div class="blocks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>

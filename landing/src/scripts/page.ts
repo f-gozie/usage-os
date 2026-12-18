@@ -1,6 +1,7 @@
-// The home page's moving parts: the year's rings, a made-up day playing in the app window,
-// and the day/week/month/year tabs. All data here is made up.
+// The home page's moving parts: a made-up day playing in the app window and the
+// day/week/month/year tabs. The hero's rings are in year-rings.ts. All data here is made up.
 import { YEAR, type Cat, type Day, type Seg } from "./sample-year";
+import { mountRings } from "./year-rings";
 
 const H = (h: number, m = 0) => h * 60 + m;
 type Stretch = Seg & { app: string; site?: string; p?: string };
@@ -87,24 +88,6 @@ function rings(cv: HTMLCanvasElement, days: Day[], upto = days.length) {
     for (const x of d.segs) { g.strokeStyle = C[x.cat]; g.beginPath(); g.arc(c, c, r, ang(x.s), ang(x.e)); g.stroke(); }
   }
 }
-function growRings(cv: HTMLCanvasElement, days: Day[]) {
-  if (reduced()) return rings(cv, days);
-  let t0: number | null = null;
-  const f = (t: number) => {
-    t0 ??= t;
-    const p = Math.min(1, (t - t0) / 2600);
-    rings(cv, days, Math.round((1 - (1 - p) ** 2) * days.length));
-    if (p < 1) requestAnimationFrame(f);
-  };
-  requestAnimationFrame(f);
-}
-function axis(svg: SVGElement, days: Day[]) {
-  const W = 600, c = W / 2, R = c * 0.92, r0 = R * 0.16, y0 = c - r0, y1 = c - R;
-  const mon = (d: Day) => d.date.toLocaleString("en", { month: "short" });
-  svg.setAttribute("viewBox", `0 0 ${W} ${W}`);
-  svg.innerHTML = `<line x1="${c}" y1="${y0}" x2="${c}" y2="${y1 - 14}"/><polygon points="${c},${y1 - 22} ${c - 5},${y1 - 12} ${c + 5},${y1 - 12}" fill="#F4F4F2"/><text x="${c + 10}" y="${y0 + 4}">${mon(days[0])}</text><text x="${c + 10}" y="${y1 - 8}">${mon(days[days.length - 1])}</text>`;
-}
-
 /* ───────── the day in the app window ───────── */
 const total = (upto: number) => {
   const t = {} as Record<Cat, number>;
@@ -206,11 +189,9 @@ function tabs() {
 
 document.addEventListener("themechange", () => {
   scales();
-  rings($<HTMLCanvasElement>("#discC"), YEAR);
 });
 document.fonts.ready.then(() => {
-  axis($<SVGElement>("#axisC"), YEAR);
-  growRings($<HTMLCanvasElement>("#discC"), YEAR);
+  mountRings(YEAR, $("#stage"), $("#dayCard"));
   scales();
   tabs();
   playDay();
@@ -218,5 +199,5 @@ document.fonts.ready.then(() => {
 let resizeT = 0;
 addEventListener("resize", () => {
   clearTimeout(resizeT);
-  resizeT = window.setTimeout(() => { rings($<HTMLCanvasElement>("#discC"), YEAR); rings($<HTMLCanvasElement>("#discY"), YEAR); }, 150);
+  resizeT = window.setTimeout(() => rings($<HTMLCanvasElement>("#discY"), YEAR), 150);
 });
