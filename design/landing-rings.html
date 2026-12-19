@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UsageOS — landing hero: a ring you can read (board)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root,[data-theme="paper"]{
+  --bg:#EEEBE1; --surface:#F6F3EA; --fg:#161616; --muted:#6A6A66; --edge:#161616; --rule:rgba(22,22,22,.16); --track:#D7D3C7;
+  --c-deep:#1B45BE; --c-research:#E0241B; --c-comms:#EAB308; --c-breaks:#161616; --c-personal:#2E8B57;
+  --casing:#161616; --bar-bg:#161616; --bar-fg:#EEEBE1; --accent:#1B45BE;
+}
+[data-theme="warm"]{
+  --bg:#1A1916; --surface:#24221A; --fg:#EDE9DD; --muted:#938E81; --edge:#4A453B; --rule:rgba(237,233,221,.14); --track:#39342B;
+  --c-deep:#3358E0; --c-research:#F0463C; --c-comms:#F2BC0C; --c-breaks:#CFC9B8; --c-personal:#46B97E;
+  --casing:transparent; --bar-bg:#100F0C; --bar-fg:#EDE9DD; --accent:#5C82F0;
+}
+[data-theme="black"]{
+  --bg:#0E0E0E; --surface:#171719; --fg:#F4F4F2; --muted:#8C8C8A; --edge:#2F2F2F; --rule:rgba(244,244,242,.12); --track:#252525;
+  --c-deep:#3A6BF0; --c-research:#FF4B40; --c-comms:#F5C518; --c-breaks:#C6C6C4; --c-personal:#4FCB8A;
+  --casing:transparent; --bar-bg:#000000; --bar-fg:#F4F4F2; --accent:#5C8BFF;
+}
+/* The rings sit on ink in every theme, so they use the black theme's category values (as wrapped.html). */
+.ink{--c-deep:#3A6BF0;--c-research:#FF4B40;--c-comms:#F5C518;--c-breaks:#C6C6C4;--c-personal:#4FCB8A;}
+:root{--h1:84px;--disc:600px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+[hidden]{display:none!important;}
+html{background:var(--bg);color:var(--fg);}
+body{font-family:'Jost',system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;}
+button,select{font:inherit;color:inherit;cursor:pointer;}
+
+/* board chrome */
+.board{position:sticky;top:0;z-index:100;background:#2B2B2B;color:#EEE;font-size:13px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:9px 18px;}
+.board b{font-weight:600;letter-spacing:.04em;}
+.board .grp{display:flex;gap:4px;align-items:center;}
+.board .grp span{opacity:.6;margin-right:4px;}
+.board button{background:#3A3A3A;border:1px solid #555;color:#EEE;padding:4px 10px;font-size:12px;}
+.board button[aria-pressed="true"]{background:#EEE;color:#111;border-color:#EEE;}
+.notes{background:#F3EBD3;color:#222;padding:16px 24px;font-size:14px;line-height:1.55;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 32px;border-bottom:1px solid #000;}
+.notes h4{font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;}
+.notes ul{padding-left:18px;}
+.tune{position:fixed;right:14px;bottom:14px;z-index:120;width:270px;background:#2B2B2B;color:#EEE;font-size:12px;padding:12px 14px;}
+.tune h4{font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;opacity:.7;}
+.tune label{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin-bottom:8px;}
+.tune input{grid-column:1/-1;width:100%;}
+.tune button{width:100%;background:#EEE;color:#111;border:0;padding:6px;margin-top:4px;}
+
+/* the page */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:18px 32px;max-width:1264px;margin:0 auto;}
+.wm{font-family:'Anton';font-size:26px;display:inline-flex;align-items:center;line-height:1;}
+.wm .o{display:inline-block;width:.74em;height:.74em;margin:0 .02em;}
+.wm .o svg{width:100%;height:100%;display:block;}
+.nav .lks{display:flex;gap:26px;font-weight:500;font-size:15px;color:var(--muted);}
+.btn{display:inline-flex;align-items:center;gap:9px;font-weight:600;font-size:16px;padding:13px 22px;text-decoration:none;border:2px solid transparent;}
+.btn-p{background:var(--accent);color:#fff;}
+.eyebrow{font-weight:600;font-size:13px;letter-spacing:.16em;text-transform:uppercase;}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;}
+.facts span::before{content:"";display:inline-block;width:7px;height:7px;background:currentColor;margin-right:8px;vertical-align:1px;}
+h1{font-family:'Anton';font-weight:400;line-height:.94;text-transform:uppercase;font-size:var(--h1);max-width:9ch;}
+
+.hero{background:var(--bar-bg);color:var(--bar-fg);position:relative;overflow:hidden;}
+.hero .grid{display:grid;grid-template-columns:1fr 1fr;min-height:680px;max-width:1264px;margin:0 auto;}
+.copy{padding:72px 0 64px 32px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:2;}
+.copy .lead{font-size:20px;opacity:.85;margin-top:24px;max-width:30em;}
+.copy .ctas{display:flex;gap:12px;margin-top:32px;flex-wrap:wrap;}
+.copy .btn-s{border-color:var(--bar-fg);color:var(--bar-fg);}
+.copy .facts{opacity:.7;margin-top:16px;}
+.blocks{display:grid;grid-template-columns:repeat(5,1fr);height:14px;}
+.blocks i:nth-child(1){background:var(--c-deep)}.blocks i:nth-child(2){background:var(--c-research)}.blocks i:nth-child(3){background:var(--c-comms)}.blocks i:nth-child(4){background:var(--c-breaks)}.blocks i:nth-child(5){background:var(--c-personal)}
+
+/* the disc */
+.disc{position:relative;}
+.stage{position:absolute;width:var(--disc);height:var(--disc);left:20px;top:50%;transform:translateY(-50%);touch-action:manipulation;}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.stage:focus-visible{outline:2px solid #F4F4F2;outline-offset:6px;border-radius:50%;}
+.axis{position:absolute;inset:0;pointer-events:none;font-family:'Jost';font-weight:600;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#F4F4F2;transition:opacity .2s;}
+.axis span{position:absolute;transform:translate(8px,-50%);opacity:.38;}
+
+/* the card for one day */
+.card{position:absolute;z-index:5;width:300px;background:#0B0B0B;color:#F4F4F2;border:2px solid #F4F4F2;padding:16px 18px 16px;pointer-events:none;
+  transition:opacity .16s ease;}
+.card.off{opacity:0;}
+.card.docked{left:auto;right:16px;top:28px;}
+.card .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;}
+.card .date{font-weight:600;font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.75;white-space:nowrap;}
+.card .tot{font-family:'Anton';font-size:28px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.card .mid{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:center;margin-top:12px;}
+.card .mid svg{width:76px;height:76px;display:block;}
+.card .rows{display:flex;flex-direction:column;gap:5px;font-size:13px;}
+.card .rows div{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center;}
+.card .rows i{width:10px;height:10px;display:block;}
+.card .rows b{font-weight:500;}
+.card .rows em{font-style:normal;opacity:.7;font-variant-numeric:tabular-nums;}
+.card .say{font-size:14px;line-height:1.45;margin-top:12px;opacity:.92;}
+.card .at{font-size:12px;margin-top:10px;padding-top:8px;border-top:1px solid rgba(244,244,242,.18);opacity:.7;}
+.card.mode-dial .say{display:none;}
+.card.mode-say .mid{display:none;}
+
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+.phone .page{max-width:390px;margin:0 auto;}
+.phone .hero .grid{grid-template-columns:1fr;}
+.phone .nav .lks{display:none;}
+.phone h1{font-size:52px;}
+.phone .copy{padding:40px 20px 8px;}
+.phone .disc{height:470px;}
+.phone .stage{--disc:340px;left:50%;top:16px;transform:translateX(-50%);}
+.phone .card,.phone .card.docked{left:20px;right:20px;width:auto;top:auto;bottom:12px;}
+</style>
+</head>
+<body>
+
+<div class="board">
+  <b>HERO RINGS · BOARD</b>
+  <div class="grp" id="gCard"><span>Card</span>
+    <button data-v="both" aria-pressed="true">Dial + sentence</button><button data-v="dial" aria-pressed="false">Dial + numbers</button><button data-v="say" aria-pressed="false">Sentence</button></div>
+  <div class="grp" id="gPos"><span>Card sits</span>
+    <button data-v="docked" aria-pressed="true">In the corner</button><button data-v="follow" aria-pressed="false">By the pointer</button></div>
+  <div class="grp" id="gAxis"><span>Months</span>
+    <button data-v="none" aria-pressed="true">None</button><button data-v="subtle" aria-pressed="false">Faint</button><button data-v="hover" aria-pressed="false">On hover</button></div>
+  <div class="grp"><span>View</span>
+    <button id="tTour" aria-pressed="true">Shows days on its own</button>
+    <button id="tStill" aria-pressed="false">Reduced motion</button>
+    <button id="tPhone" aria-pressed="false">Phone</button>
+    <button id="tNotes" aria-pressed="true">Notes</button>
+  </div>
+</div>
+
+<div class="notes" id="notes">
+  <div>
+    <h4>What this is</h4>
+    <ul>
+      <li>Every ring is one made-up day. Point at one and it lights up while the rest dim, and a card shows that day: its date, hours, a small dial of the day, and a sentence about it.</li>
+      <li>Where the pointer sits on the ring is a time of day, so the card’s last line says what was on screen then.</li>
+      <li>Left alone, it shows a different day every few seconds: the busiest, a quiet Sunday, a late night. Point at it and it stops.</li>
+    </ul>
+  </div>
+  <div>
+    <h4>Keeping it steady</h4>
+    <ul>
+      <li>A ring is under a pixel wide, so the day only changes once the pointer has clearly moved past it (the “steadiness” slider). No flicker between neighbours.</li>
+      <li>All 365 rings are drawn once. Hovering redraws one ring on top, at most once a frame.</li>
+      <li>Keyboard: tab to the rings, then ← → move a day, ↑ ↓ a week. On a phone, tap a ring.</li>
+    </ul>
+  </div>
+  <div>
+    <h4>Decide</h4>
+    <ul>
+      <li>Card: dial + sentence, dial + numbers, or sentence only.</li>
+      <li>Where it sits: in the corner (steady) or by the pointer (livelier).</li>
+      <li>Months: none (the card gives the date), faint labels, or labels only while hovering.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="tune" id="tune">
+  <h4>Tune by eye</h4>
+  <label>Highlighted ring width <output data-for="hl"></output><input type="range" data-k="hl" min="1" max="6" step=".5" value="3"></label>
+  <label>Dim the other rings <output data-for="dim"></output><input type="range" data-k="dim" min="0" max="85" value="62"></label>
+  <label>Steadiness (rings) <output data-for="hyst"></output><input type="range" data-k="hyst" min="0" max="4" step=".25" value="1.5"></label>
+  <label>A new day every (s) <output data-for="tour"></output><input type="range" data-k="tour" min="2" max="8" step=".5" value="3.5"></label>
+  <label>Disc size <output data-for="disc"></output><input type="range" data-k="disc" min="460" max="700" value="600"></label>
+  <button id="copy">Copy current values</button>
+</div>
+
+<div id="frame"><div class="page">
+  <nav class="nav"><span class="wm">USAGE<span class="o"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="none" stroke="var(--track)" stroke-width="13"/><path d="M55.90 16.52 A34 34 0 0 1 80.02 65.96" fill="none" stroke="var(--c-deep)" stroke-width="13"/><path d="M71.85 76.04 A34 34 0 0 1 27.25 75.27" fill="none" stroke="var(--c-research)" stroke-width="13"/><path d="M19.44 64.91 A34 34 0 0 1 44.10 16.52" fill="none" stroke="var(--c-comms)" stroke-width="13"/></svg></span>S</span>
+    <div class="lks"><span>What it shows</span><span>Privacy</span><span>Compare</span><span>FAQ</span><span>GitHub</span></div>
+    <span class="btn btn-p" style="padding:9px 16px;font-size:14px">Download</span></nav>
+
+  <header class="hero">
+    <div class="grid">
+      <div class="copy">
+        <div class="eyebrow" style="opacity:.7">A free, open-source time tracker for Mac</div>
+        <h1 style="margin-top:16px">See where your time goes.</h1>
+        <p class="lead">UsageOS shows you where your time on your Mac goes: which apps and websites, and for how long. It never takes a screenshot, and everything stays on your Mac.</p>
+        <div class="ctas"><span class="btn btn-p">↓ Download for Mac</span><span class="btn btn-s">Read the code</span></div>
+        <div class="facts"><span>Free</span><span>Open source, MIT</span><span>No account</span><span>macOS 13+</span></div>
+      </div>
+      <div class="disc ink">
+        <div class="stage" id="stage" tabindex="0" role="img" aria-label="A made-up year: one ring for each day. Use the arrow keys to read a day.">
+          <canvas id="base"></canvas><canvas id="over"></canvas>
+          <div class="axis" id="axis"><span id="axIn">Jan</span><span id="axOut">Dec</span></div>
+        </div>
+        <div class="card docked mode-both off" id="card" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="blocks"><i></i><i></i><i></i><i></i><i></i></div>
+  </header>
+</div></div>
+
+<script src="wrapped-year.js"></script>
+<script>
+const DAYS = FULL;                       // a made-up year, 1 January to 31 December
+const N = DAYS.length;
+const KEYS = ['deep','research','comms','breaks','personal'];
+const NAME = {deep:'Work',research:'Browsing',comms:'Messaging',breaks:'Entertainment',personal:'Personal'};
+const T = {hl:3, dim:.62, hyst:1.5, tour:3.5};
+const $ = s => document.querySelector(s);
+const stage = $('#stage'), base = $('#base'), over = $('#over'), card = $('#card');
+const still = () => document.documentElement.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ── facts about one day, computed once ── */
+const fmt = m => { m = Math.round(m); const h = Math.floor(m/60); return h ? `${h}h ${m%60}m` : `${m%60}m`; };
+const clk = m => { m = Math.round(m) % 1440; const h = Math.floor(m/60), mm = m%60; return `${(h%12)||12}${mm ? ':'+String(mm).padStart(2,'0') : ''} ${h<12?'am':'pm'}`; };
+const label = x => x.proj ? `${x.proj}` : (x.site || x.app);
+const FACT = DAYS.map(d => {
+  const by = {}, things = {};
+  let total = 0, s = 1e9, e = 0, longest = null;
+  for (const x of d.segs) {
+    const len = x.e - x.s; total += len; by[x.cat] = (by[x.cat]||0) + len;
+    const k = x.cat === 'deep' && x.proj ? x.proj : (x.site || x.app); things[k] = (things[k]||0) + len;
+    s = Math.min(s, x.s); e = Math.max(e, x.e);
+    if (!longest || len > longest.e - longest.s) longest = x;
+  }
+  const cats = Object.entries(by).sort((a,b) => b[1]-a[1]);
+  const top = Object.entries(things).sort((a,b) => b[1]-a[1]);
+  return {total, by, cats, top, s, e, longest};
+});
+function sentence(i) {
+  const d = DAYS[i], f = FACT[i];
+  if (d.gap) return 'UsageOS wasn’t running this day.';
+  if (!f.total) return 'Nothing on the Mac this day.';
+  const [cat] = f.cats[0], inCat = {};
+  for (const x of d.segs) if (x.cat === cat) { const k = cat === 'deep' && x.proj ? x.proj : (x.site || x.app); inCat[k] = (inCat[k]||0) + x.e - x.s; }
+  const thing = Object.entries(inCat).sort((a,b) => b[1]-a[1])[0][0];
+  const seg = d.segs.find(x => (x.proj || x.site || x.app) === thing), on = seg && !seg.proj && !seg.site ? 'in' : 'on';
+  const what = cat === 'deep' ? `Mostly work, much of it ${on} ${thing}` :
+               cat === 'breaks' ? `Mostly time off, most of it ${on} ${thing}` :
+               cat === 'research' ? `Mostly browsing, most of it ${on} ${thing}` :
+               cat === 'comms' ? `Mostly messages, most of them in ${thing}` : `Mostly personal things, most of it in ${thing}`;
+  // The day starts at its first stretch after 4 am: anything earlier is the night before running on.
+  const start = Math.min(...d.segs.filter(x => x.s >= 240).map(x => x.s), 1e9);
+  const from = start < 1e9 ? `From ${clk(start)} ` : '';
+  const until = f.e >= 1440 ? 'until after midnight' : `to ${clk(f.e)}`;
+  return `${what}. ${from}${from ? until : until[0].toUpperCase() + until.slice(1)}. Longest stretch: ${fmt(f.longest.e - f.longest.s)} in ${label(f.longest)}.`;
+}
+
+/* ── geometry ── */
+let W = 0, R = 0, r0 = 0, rw = 0, dpr = 1;
+const ang = m => m/1440*2*Math.PI - Math.PI/2;
+function colors(el){ const st = getComputedStyle(el), C = {}; KEYS.forEach(k => C[k] = st.getPropertyValue('--c-'+k).trim()); return C; }
+function layout() {
+  W = stage.clientWidth; dpr = Math.min(devicePixelRatio||1, 2);
+  R = W/2*.92; r0 = R*.16; rw = (R - r0)/N;
+  for (const c of [base, over]) { c.width = c.height = Math.round(W*dpr); c.getContext('2d').setTransform(dpr,0,0,dpr,0,0); }
+  $('#axIn').style.cssText = `left:${W/2}px;top:${W/2 - r0}px`;
+  $('#axOut').style.cssText = `left:${W/2}px;top:${W/2 - R - 8}px`;
+}
+
+/* All 365 rings, drawn once (and grown in on load). */
+let grown = N;
+function drawBase(upto = N) {
+  const g = base.getContext('2d'), C = colors(base), c = W/2;
+  g.clearRect(0, 0, W, W);
+  g.lineWidth = Math.max(rw*.8, .7);
+  for (let i = 0; i < Math.min(upto, N); i++) {
+    const d = DAYS[i], r = r0 + (i + .5)*rw;
+    if (d.gap) continue;
+    for (const x of d.segs) { g.strokeStyle = C[x.cat]; g.beginPath(); g.arc(c, c, r, ang(x.s), ang(x.e)); g.stroke(); }
+  }
+}
+function grow() {
+  if (still()) { grown = N; drawBase(); return startTour(); }
+  let t0 = null;
+  const f = t => { t0 ??= t; const p = Math.min(1, (t-t0)/2600); grown = Math.round((1-(1-p)**2)*N); drawBase(grown); if (p < 1) requestAnimationFrame(f); else startTour(); };
+  requestAnimationFrame(f);
+}
+
+/* One ring on top of the rest. */
+let cur = null, pointerMin = null;
+function drawOver() {
+  const g = over.getContext('2d'), c = W/2;
+  g.clearRect(0, 0, W, W);
+  if (cur == null) return;
+  g.globalAlpha = T.dim; g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bar-bg').trim(); g.beginPath(); g.arc(c, c, R + 4, 0, 7); g.fill(); g.globalAlpha = 1;
+  const r = r0 + (cur + .5)*rw, C = colors(over), d = DAYS[cur];
+  g.lineWidth = 1; g.strokeStyle = 'rgba(244,244,242,.22)'; g.setLineDash(d.gap ? [2,4] : []);
+  g.beginPath(); g.arc(c, c, r, 0, 7); g.stroke(); g.setLineDash([]);
+  g.lineWidth = T.hl;
+  for (const x of d.segs) { g.strokeStyle = C[x.cat]; g.beginPath(); g.arc(c, c, r, ang(x.s), ang(x.e)); g.stroke(); }
+  if (pointerMin != null) {
+    const a = ang(pointerMin); g.fillStyle = '#F4F4F2';
+    g.beginPath(); g.arc(c + r*Math.cos(a), c + r*Math.sin(a), T.hl/2 + 2.5, 0, 7); g.fill();
+  }
+}
+
+/* ── the card ── */
+const miniDial = d => {
+  const p = (m, rr) => { const a = m/1440*2*Math.PI; return [50 + rr*Math.sin(a), 50 - rr*Math.cos(a)]; };
+  let h = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="none" stroke="#2A2A2A" stroke-width="12"/>`;
+  for (const x of d.segs) { const [x0,y0] = p(x.s,38), [x1,y1] = p(x.e,38);
+    h += `<path d="M${x0} ${y0}A38 38 0 ${x.e-x.s>720?1:0} 1 ${x1} ${y1}" fill="none" stroke="var(--c-${x.cat})" stroke-width="12"/>`; }
+  return h + '</svg>';
+};
+function at(i, m) {
+  if (m == null) return '';
+  const x = DAYS[i].segs.find(x => m >= x.s && m < x.e);
+  return `<div class="at">At ${clk(m)}: ${x ? `${label(x)} · ${NAME[x.cat]}` : 'away from the Mac'}</div>`;
+}
+let lastCardDay = -1;
+function renderCard() {
+  if (cur == null) { card.classList.add('off'); return; }
+  const d = DAYS[cur], f = FACT[cur];
+  const date = d.date.toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'long'});
+  if (lastCardDay !== cur) {
+    const rows = f.cats.slice(0,3).map(([k,v]) => `<div><i style="background:var(--c-${k})"></i><b>${NAME[k]}</b><em>${fmt(v)}</em></div>`).join('');
+    card.innerHTML = `<div class="top"><span class="date">${date}</span><span class="tot">${f.total ? fmt(f.total) : '—'}</span></div>
+      ${f.total ? `<div class="mid">${miniDial(d)}<div class="rows">${rows}</div></div>` : ''}
+      <p class="say">${sentence(cur)}</p><div class="atx"></div>`;
+    lastCardDay = cur;
+  }
+  card.querySelector('.atx').innerHTML = at(cur, pointerMin);
+  card.classList.remove('off');
+}
+
+/* ── pointing ── */
+let mode = 'docked', frame = 0, touring = true, tourT = 0, idleT = 0;
+function schedule() { if (!frame) frame = requestAnimationFrame(() => { frame = 0; drawOver(); renderCard(); }); }
+function pointAt(ev) {
+  if (grown < N) return;
+  const b = stage.getBoundingClientRect(), x = ev.clientX - b.left - W/2, y = ev.clientY - b.top - W/2;
+  const dist = Math.hypot(x, y), pos = (dist - r0)/rw;
+  if (pos < -1 || pos > N + 1) return leave();
+  // Keep the current day until the pointer has clearly moved past it: no flicker between rings.
+  if (cur == null || Math.abs(pos - (cur + .5)) > .5 + T.hyst) cur = Math.max(0, Math.min(N - 1, Math.floor(pos)));
+  pointerMin = ((Math.atan2(y, x) + Math.PI/2) / (2*Math.PI) * 1440 + 1440) % 1440;
+  if (mode === 'follow') {
+    const hb = $('.disc').getBoundingClientRect(), px = ev.clientX - hb.left + 22, py = ev.clientY - hb.top + 22;
+    card.style.left = Math.min(px, hb.width - 290) + 'px'; card.style.top = Math.min(py, hb.height - card.offsetHeight - 10) + 'px';
+  }
+  stopTour(); schedule();
+}
+function leave() { cur = null; pointerMin = null; schedule(); idleT = setTimeout(startTour, 2000); }
+stage.addEventListener('pointermove', pointAt);
+stage.addEventListener('pointerdown', pointAt);
+stage.addEventListener('pointerleave', leave);
+stage.addEventListener('keydown', e => {
+  const step = {ArrowRight:1, ArrowLeft:-1, ArrowUp:7, ArrowDown:-7}[e.key];
+  if (!step) return; e.preventDefault(); stopTour();
+  cur = Math.max(0, Math.min(N - 1, (cur ?? N - 1) + step)); pointerMin = null; schedule();
+});
+stage.addEventListener('blur', () => { if (!stage.matches(':hover')) leave(); });
+
+/* ── left alone: a different day every few seconds ── */
+const TOUR = (() => {
+  const busiest = FACT.reduce((b, f, i) => f.total > FACT[b].total ? i : b, 0);
+  const latest = FACT.reduce((b, f, i) => f.e > FACT[b].e ? i : b, 0);
+  const sunday = DAYS.findIndex((d, i) => d.date.getDay() === 0 && FACT[i].total > 60 && d.date.getMonth() === 4);
+  const ordinary = DAYS.findIndex((d, i) => d.date.getMonth() === 9 && d.date.getDay() === 3 && FACT[i].total > 300);
+  const gap = DAYS.findIndex(d => d.gap);
+  return [busiest, sunday, latest, ordinary, gap].filter(i => i >= 0);
+})();
+let tourI = 0;
+function startTour() {
+  clearTimeout(tourT); clearTimeout(idleT);
+  if (!touring || still() || stage.matches(':hover') || document.activeElement === stage) return;
+  cur = TOUR[tourI++ % TOUR.length]; pointerMin = null; schedule();
+  tourT = setTimeout(startTour, T.tour*1000);
+}
+function stopTour() { clearTimeout(tourT); clearTimeout(idleT); }
+
+/* ── board controls ── */
+const seg = (id, fn) => document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => {
+  document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute('aria-pressed', x === b)); fn(b.dataset.v); });
+seg('gCard', v => { card.className = card.className.replace(/mode-\w+/, 'mode-' + v); });
+seg('gPos', v => { mode = v; card.classList.toggle('docked', v === 'docked'); card.style.left = card.style.top = ''; });
+seg('gAxis', v => { const a = $('#axis'); a.hidden = v === 'none'; a.dataset.v = v; a.style.opacity = v === 'hover' ? 0 : 1; });
+stage.addEventListener('pointerenter', () => { if ($('#axis').dataset.v === 'hover') $('#axis').style.opacity = 1; });
+stage.addEventListener('pointerleave', () => { if ($('#axis').dataset.v === 'hover') $('#axis').style.opacity = 0; });
+$('#axis').hidden = true;
+const tog = (id, fn) => { const b = $('#' + id); b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); fn(on); }; };
+tog('tTour', on => { touring = on; on ? startTour() : (stopTour(), leave(), clearTimeout(idleT)); });
+tog('tStill', on => { document.documentElement.classList.toggle('still', on); if (on) stopTour(); else startTour(); });
+tog('tPhone', on => { $('#frame').classList.toggle('phone', on); requestAnimationFrame(() => { layout(); drawBase(); schedule(); }); });
+tog('tNotes', on => $('#notes').hidden = !on);
+document.querySelectorAll('.tune input').forEach(inp => {
+  const out = document.querySelector(`output[data-for="${inp.dataset.k}"]`), k = inp.dataset.k;
+  const apply = () => {
+    out.textContent = inp.value + (k === 'dim' ? '%' : k === 'tour' ? ' s' : k === 'disc' ? 'px' : '');
+    if (k === 'dim') T.dim = inp.value/100;
+    else if (k === 'disc') { document.documentElement.style.setProperty('--disc', inp.value + 'px'); layout(); drawBase(); }
+    else T[k] = +inp.value;
+    schedule();
+  };
+  inp.oninput = apply; apply();
+});
+$('#copy').onclick = e => {
+  const v = [...document.querySelectorAll('.tune input')].map(i => `${i.closest('label').childNodes[0].textContent.trim()}: ${i.value}`).join('\n') + '\n' +
+    ['gCard','gPos','gAxis'].map(g => `${g}: ${document.querySelector(`#${g} [aria-pressed=true]`).textContent}`).join('\n');
+  navigator.clipboard?.writeText(v); e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = 'Copy current values', 1200);
+};
+let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { layout(); drawBase(); schedule(); }, 120); });
+
+document.fonts.ready.then(() => { layout(); grow(); });
+</script>
+</body>
+</html>

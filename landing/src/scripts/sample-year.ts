@@ -1,7 +1,7 @@
 // A made-up year for the page's pictures: no real person, no real data. Seeded, so every
 // visitor sees the same year. Each day is a list of stretches (minutes from midnight) by category.
 export type Cat = "deep" | "research" | "comms" | "breaks" | "personal";
-export type Seg = { s: number; e: number; cat: Cat };
+export type Seg = { s: number; e: number; cat: Cat; app?: string; site?: string; proj?: string };
 export type Day = { date: Date; segs: Seg[]; gap: boolean };
 
 function mulberry32(a: number) {
@@ -24,6 +24,31 @@ const MODE: Record<string, [Cat, number][]> = {
   evening: [["breaks", 0.36], ["research", 0.24], ["deep", 0.24], ["comms", 0.1], ["personal", 0.06]],
 };
 const LEN: Record<Cat, [number, number]> = { deep: [12, 75], research: [4, 28], comms: [3, 20], breaks: [10, 60], personal: [5, 30] };
+
+// Which project the code editors were in, month by month.
+const ERA: [string, number][][] = [
+  [["ledger-api", 1]], [["ledger-api", 1]],
+  [["ledger-api", 0.8], ["dotfiles", 0.2]], [["ledger-api", 0.7], ["portfolio-site", 0.3]],
+  [["fieldnotes", 0.75], ["ledger-api", 0.25]], [["fieldnotes", 0.9], ["dotfiles", 0.1]],
+  [["fieldnotes", 0.6], ["kiln", 0.4]], [["kiln", 0.9], ["fieldnotes", 0.1]],
+  [["kiln", 0.7], ["ledger-api", 0.3]], [["fieldnotes-ios", 0.65], ["kiln", 0.35]],
+  [["fieldnotes-ios", 0.8], ["fieldnotes", 0.2]], [["fieldnotes-ios", 0.5], ["portfolio-site", 0.5]],
+];
+const CODE = new Set(["Zed", "Ghostty", "Cursor", "Xcode"]);
+const PLACES: Record<Cat, (late: boolean) => [string, number][]> = {
+  deep: (late) => [["Zed", late ? 0.14 : 0.3], ["Claude", 0.2], ["Ghostty", 0.15], ["Cursor", 0.08], ["Figma", 0.08], ["chatgpt.com", 0.07], ["TablePlus", 0.04], ["Notion", 0.04], ["Xcode", late ? 0.26 : 0.02]],
+  research: () => [["github.com", 0.22], ["x.com", 0.14], ["news.ycombinator.com", 0.12], ["reddit.com", 0.12], ["developer.apple.com", 0.1], ["stackoverflow.com", 0.08], ["wikipedia.org", 0.08], ["docs.rs", 0.06], ["bbc.co.uk", 0.08]],
+  comms: () => [["Slack", 0.45], ["WhatsApp", 0.22], ["Mail", 0.2], ["Telegram", 0.08], ["Zoom", 0.05]],
+  breaks: () => [["youtube.com", 0.5], ["Prime Video", 0.2], ["netflix.com", 0.15], ["Spotify", 0.08], ["twitch.tv", 0.07]],
+  personal: () => [["Messages", 0.3], ["Notion", 0.25], ["amazon.co.uk", 0.3], ["Music", 0.15]],
+};
+// What was on screen for a stretch: a site (in Chrome) or an app, and for code editors, the project.
+function place(R: () => number, cat: Cat, month: number): { app: string; site?: string; proj?: string } {
+  const v = pick(R, PLACES[cat](month >= 9));
+  const o: { app: string; site?: string; proj?: string } = v.includes(".") ? { app: "Chrome", site: v } : { app: v };
+  if (cat === "deep" && CODE.has(o.app)) o.proj = o.app === "Xcode" && month >= 9 ? "fieldnotes-ios" : pick(R, ERA[month]);
+  return o;
+}
 
 type Range = [number, number]; // month*100+day, inclusive
 export function makeYear(o: { seed: number; start: Date; end: Date; unrecorded?: Range[]; away?: Range[] }): Day[] {
@@ -55,7 +80,7 @@ export function makeYear(o: { seed: number; start: Date; end: Date; unrecorded?:
       while (t < b - 2) {
         const c = pick(R, MODE[mode]);
         const e = Math.min(b, t + rn(LEN[c][0], LEN[c][1]));
-        push({ s: t, e, cat: c });
+        push({ s: t, e, cat: c, ...place(R, c, dt.getMonth()) });
         t = e + (R() < 0.5 ? rn(4, 18) : 0);
       }
     };
